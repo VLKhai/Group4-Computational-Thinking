@@ -1,0 +1,11 @@
+{
+  "_comment": "Keyword dictionary from Report §3.2. Keys are 'Category' or 'Category/Subcategory'; keywords are lowercase, unaccented.",
+  "Food/Coffee": ["highlands", "phuc long", "cafe", "coffee", "tra sua"],
+  "Food/Delivery": ["grabfood", "shopeefood", "baemin"],
+  "Food/Meals": ["an trua", "an toi", "com", "can tin", "pho"],
+  "Transport": ["petrolimex", "xang", "grab bike", "xe buyt"],
+  "Education": ["fahasa", "sach", "hoc phi", "khoa hoc"],
+  "Entertainment": ["cgv", "lotte cinema", "netflix", "game"],
+  "Shopping": ["shopee", "lazada", "tiki"],
+  "Other": ["viettel", "mobifone", "nap the", "dien", "nuoc"]
+}

@@ -1,0 +1,27 @@
+{
+  "_comment": "Example from Report §2.4. Copy to config/user.json (gitignored) for your own values.",
+  "month": "2026-10",
+  "budget": {
+    "Food": 1000000,
+    "Transport": 300000,
+    "Education": 400000,
+    "Entertainment": 300000,
+    "Shopping": 300000,
+    "Other": 200000
+  },
+  "savings_goal": 500000,
+  "priority": {
+    "Food/Meals": "Essential",
+    "Food/Coffee": "Low",
+    "Food/Delivery": "Low",
+    "Transport": "Essential",
+    "Education": "Essential",
+    "Entertainment": "Low",
+    "Shopping": "Low",
+    "Other": "Essential"
+  },
+  "own_accounts": [
+    {"provider": "Vietcombank", "number_suffix": "0123"},
+    {"provider": "MoMo", "number_suffix": "456"}
+  ]
+}

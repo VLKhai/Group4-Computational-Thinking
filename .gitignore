@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets — never commit real credentials (course policy)
+.env
+*.key
+secrets.toml
+.streamlit/secrets.toml
+
+# Personal financial data — only synthetic samples go in git
+data/raw/*
+!data/raw/.gitkeep
+data/uploads/
+config/user.json
+*.sqlite
+*.db
+
+# Models (Vosk / Whisper / OCR weights are large)
+models/
+
+# Evaluation run outputs
+evaluation/results/
+
+# Instructor material (not ours to redistribute)
+2026_Project_Virtual_Assistant_Academic-*.pdf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Original proposal copy lives in docs/report/proposal.pdf
+/Report.pdf

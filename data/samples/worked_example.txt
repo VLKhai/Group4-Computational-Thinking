@@ -1,0 +1,9 @@
+# Synthetic sample inputs from Report §2.4 (text channels only).
+# One item per line: <channel> :: <raw content>
+bank :: VCB: TK 0123xxx +3,000,000VND luc 08:30 01/10/2026. ND: Me gui tien thang 10
+bank :: VCB: TK 0123xxx -45,000VND luc 08:12 05/10/2026. ND: HIGHLANDS COFFEE
+bank :: VCB: Account 0123xxx -80,000VND at 12:05 08/10/2026. Desc: chuyen tien an trua
+manual :: 12/10 | 35k | an trua can tin
+voice :: hom nay an trua can tin 35 nghin
+bank :: VCB: TK 0123xxx -500,000VND luc 19:40 15/10/2026. ND: Nap tien vi MoMo
+manual :: | 40k | cafe with friends
