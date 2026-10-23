@@ -1,0 +1,860 @@
+﻿sample_id,input_text,source_category,expected_type,project_category
+IND-0001,ACH/TP ACH ATM Cash Withdrawal 3713309471,ATM & Cash,Expense,Other
+IND-0002,ACH/TP ACH ATM Cash Withdrawal 5403053323,ATM & Cash,Expense,Other
+IND-0003,ACH/TP ACH HDFC ATM Withdrawal 2687446267,ATM & Cash,Expense,Other
+IND-0004,ATM Cash Withdrawal,ATM & Cash,Expense,Other
+IND-0005,ATM Cash Withdrawal cash withdrawal,ATM & Cash,Expense,Other
+IND-0006,ATM Cash Withdrawal PUNE IN,ATM & Cash,Expense,Other
+IND-0007,cash withdrawn from ATM Cash Withdrawal,ATM & Cash,Expense,Other
+IND-0008,cash withdrawn from HDFC ATM Withdrawal,ATM & Cash,Expense,Other
+IND-0009,cash withdrawn from SBI ATM Withdrawal,ATM & Cash,Expense,Other
+IND-0010,HDFC ATM Withdrawal cash withdrawal,ATM & Cash,Expense,Other
+IND-0011,IMPS-1227397464-VIKRAM REDDY-ICICI-HDFC ATM Withdrawal,ATM & Cash,Expense,Other
+IND-0012,IMPS-8560763609-SURESH PILLAI-AXIS-ATM Cash Withdrawal,ATM & Cash,Expense,Other
+IND-0013,IMPS-9439466067-AMIT VERMA-AXIS-SBI ATM Withdrawal,ATM & Cash,Expense,Other
+IND-0014,NEFT Dr-AXIS0000604-VIKRAM VERMA-SBI ATM Withdrawal,ATM & Cash,Expense,Other
+IND-0015,NEFT Dr-HDFC0000456-DIVYA GUPTA-HDFC ATM Withdrawal,ATM & Cash,Expense,Other
+IND-0016,NEFT Dr-ICICI0000749-ARJUN PILLAI-SBI ATM Withdrawal,ATM & Cash,Expense,Other
+IND-0017,NEFT Dr-YES BANK0000137-NEHA DESAI-SBI ATM Withdrawal,ATM & Cash,Expense,Other
+IND-0018,POS ATM Cash Withdrawal BANGALORE,ATM & Cash,Expense,Other
+IND-0019,POS ATM Cash Withdrawal HYDERABAD,ATM & Cash,Expense,Other
+IND-0020,POS ATM Cash Withdrawal MUMBAI,ATM & Cash,Expense,Other
+IND-0021,POS SBI ATM Withdrawal DELHI,ATM & Cash,Expense,Other
+IND-0022,SBI ATM Withdrawal BANGALORE IN,ATM & Cash,Expense,Other
+IND-0023,SBI ATM Withdrawal cash withdrawal,ATM & Cash,Expense,Other
+IND-0024,SBI ATM Withdrawal Ref#09995131,ATM & Cash,Expense,Other
+IND-0025,SBI ATM Withdrawal Ref#53014919,ATM & Cash,Expense,Other
+IND-0026,SBI ATM Withdrawal Ref#55659474,ATM & Cash,Expense,Other
+IND-0027,SBI ATM Withdrawal Ref#70944596,ATM & Cash,Expense,Other
+IND-0028,UPI-HDFC ATM Withdrawal-karan.398@okhdfcbank-KOTAK-645238315-UPI,ATM & Cash,Expense,Other
+IND-0029,UPI-HDFC ATM Withdrawal-karan.961@okhdfcbank-YES BANK-384486536-UPI,ATM & Cash,Expense,Other
+IND-0030,UPI-SBI ATM Withdrawal-sneha.110@okhdfcbank-ICICI-255554375-UPI,ATM & Cash,Expense,Other
+IND-0031,UPI/ATM Cash Withdrawal/ritu.421@oksbi/Payment/HDFC,ATM & Cash,Expense,Other
+IND-0032,UPI/HDFC ATM Withdrawal/pooja.559@oksbi/Payment/YES BANK,ATM & Cash,Expense,Other
+IND-0033,UPI/SBI ATM Withdrawal/sanjay.594@oksbi/Payment/AXIS,ATM & Cash,Expense,Other
+IND-0034,ACH/TP ACH Cafe Coffee Day 0392744995,Eating Out,Expense,Food
+IND-0035,Barbeque Nation,Eating Out,Expense,Food
+IND-0036,Behrouz Biryani,Eating Out,Expense,Food
+IND-0037,coffee at Cafe Coffee Day,Eating Out,Expense,Food
+IND-0038,coffee at Domino's Pizza,Eating Out,Expense,Food
+IND-0039,coffee at Faasos,Eating Out,Expense,Food
+IND-0040,coffee at McDonald's,Eating Out,Expense,Food
+IND-0041,coffee at Subway,Eating Out,Expense,Food
+IND-0042,coffee at Third Wave Coffee,Eating Out,Expense,Food
+IND-0043,dinner at Behrouz Biryani with friends,Eating Out,Expense,Food
+IND-0044,dinner at Domino's Pizza with friends,Eating Out,Expense,Food
+IND-0045,dinner at Starbucks Coffee with friends,Eating Out,Expense,Food
+IND-0046,dinner at Zomato with friends,Eating Out,Expense,Food
+IND-0047,Faasos CHENNAI IN,Eating Out,Expense,Food
+IND-0048,Faasos Ref#71295570,Eating Out,Expense,Food
+IND-0049,IMPS-1387882217-POOJA MALHOTRA-KOTAK-Zomato,Eating Out,Expense,Food
+IND-0050,IMPS-1914751961-PRIYA CHOPRA-AXIS-Swiggy,Eating Out,Expense,Food
+IND-0051,IMPS-2368529068-PRIYA SHARMA-AXIS-Domino's Pizza,Eating Out,Expense,Food
+IND-0052,IMPS-2632164990-ANITA MALHOTRA-ICICI-Subway,Eating Out,Expense,Food
+IND-0053,lunch bill paid at Cafe Coffee Day,Eating Out,Expense,Food
+IND-0054,lunch bill paid at Domino's Pizza,Eating Out,Expense,Food
+IND-0055,lunch bill paid at Faasos,Eating Out,Expense,Food
+IND-0056,lunch bill paid at Third Wave Coffee,Eating Out,Expense,Food
+IND-0057,NEFT Dr-AXIS0000391-ANJALI RAO-Third Wave Coffee,Eating Out,Expense,Food
+IND-0058,NEFT Dr-HDFC0000342-ANJALI PILLAI-Subway,Eating Out,Expense,Food
+IND-0059,NEFT Dr-ICICI0000650-ROHAN KAPOOR-Zomato,Eating Out,Expense,Food
+IND-0060,NEFT Dr-YES BANK0000259-ARJUN REDDY-Behrouz Biryani,Eating Out,Expense,Food
+IND-0061,NEFT Dr-YES BANK0000588-SANJAY BOSE-Barbeque Nation,Eating Out,Expense,Food
+IND-0062,NEFT Dr-YES BANK0000635-KARAN BOSE-Subway,Eating Out,Expense,Food
+IND-0063,ordered food from Zomato,Eating Out,Expense,Food
+IND-0064,POS Barbeque Nation GURGAON,Eating Out,Expense,Food
+IND-0065,POS Cafe Coffee Day DELHI,Eating Out,Expense,Food
+IND-0066,POS Subway GURGAON,Eating Out,Expense,Food
+IND-0067,UPI-Barbeque Nation-divya.726@ybl-IDFC-608269111-UPI,Eating Out,Expense,Food
+IND-0068,UPI-Behrouz Biryani-anjali.170@okicici-YES BANK-084955006-UPI,Eating Out,Expense,Food
+IND-0069,UPI-Faasos-sneha.151@ybl-KOTAK-989981424-UPI,Eating Out,Expense,Food
+IND-0070,UPI-McDonald's-karan.901@paytm-SBI-888271882-UPI,Eating Out,Expense,Food
+IND-0071,UPI/Barbeque Nation/anjali.158@ybl/Payment/YES BANK,Eating Out,Expense,Food
+IND-0072,UPI/Chai Point/meera.251@ybl/Payment/SBI,Eating Out,Expense,Food
+IND-0073,UPI/Chai Point/neha.170@oksbi/Payment/HDFC,Eating Out,Expense,Food
+IND-0074,UPI/McDonald's/pooja.125@oksbi/Payment/HDFC,Eating Out,Expense,Food
+IND-0075,Zomato,Eating Out,Expense,Food
+IND-0076,Zomato Ref#84372013,Eating Out,Expense,Food
+IND-0077,ACH/TP ACH College Tuition NEFT 7937066013,Education,Expense,Education
+IND-0078,ACH/TP ACH College Tuition NEFT 8376703261,Education,Expense,Education
+IND-0079,ACH/TP ACH Vedantu 0967282521,Education,Expense,Education
+IND-0080,College Tuition NEFT,Education,Expense,Education
+IND-0081,course payment on BYJU'S,Education,Expense,Education
+IND-0082,course payment on College Tuition NEFT,Education,Expense,Education
+IND-0083,exam fee paid to BYJU'S,Education,Expense,Education
+IND-0084,exam fee paid to College Tuition NEFT,Education,Expense,Education
+IND-0085,exam fee paid to School Fee Payment,Education,Expense,Education
+IND-0086,exam fee paid to Udemy,Education,Expense,Education
+IND-0087,exam fee paid to Unacademy,Education,Expense,Education
+IND-0088,IMPS-7339721639-NEHA PILLAI-IDFC-BYJU'S,Education,Expense,Education
+IND-0089,IMPS-7738257144-POOJA DESAI-HDFC-Udemy,Education,Expense,Education
+IND-0090,IMPS-7978876575-SANJAY DESAI-AXIS-Coursera,Education,Expense,Education
+IND-0091,IMPS-9841936905-MEERA DESAI-KOTAK-School Fee Payment,Education,Expense,Education
+IND-0092,NEFT Dr-AXIS0000143-DIVYA DESAI-BYJU'S,Education,Expense,Education
+IND-0093,NEFT Dr-SBI0000802-SANJAY BOSE-BYJU'S,Education,Expense,Education
+IND-0094,NEFT Dr-YES BANK0000261-POOJA JOSHI-College Tuition NEFT,Education,Expense,Education
+IND-0095,NEFT Dr-YES BANK0000345-KAVYA SHARMA-Udemy,Education,Expense,Education
+IND-0096,NEFT Dr-YES BANK0000893-ANITA BOSE-Udemy,Education,Expense,Education
+IND-0097,POS College Tuition NEFT HYDERABAD,Education,Expense,Education
+IND-0098,POS School Fee Payment MUMBAI,Education,Expense,Education
+IND-0099,POS School Fee Payment PUNE,Education,Expense,Education
+IND-0100,semester fee via College Tuition NEFT,Education,Expense,Education
+IND-0101,semester fee via Coursera,Education,Expense,Education
+IND-0102,semester fee via School Fee Payment,Education,Expense,Education
+IND-0103,semester fee via Udemy,Education,Expense,Education
+IND-0104,tuition fee paid to Udemy,Education,Expense,Education
+IND-0105,tuition fee paid to Vedantu,Education,Expense,Education
+IND-0106,Unacademy,Education,Expense,Education
+IND-0107,Unacademy HYDERABAD IN,Education,Expense,Education
+IND-0108,Unacademy MUMBAI IN,Education,Expense,Education
+IND-0109,Unacademy PUNE IN,Education,Expense,Education
+IND-0110,UPI-College Tuition NEFT-anjali.527@okicici-IDFC-199349998-UPI,Education,Expense,Education
+IND-0111,UPI-Coursera-divya.681@okicici-YES BANK-192954984-UPI,Education,Expense,Education
+IND-0112,UPI-School Fee Payment-priya.822@paytm-HDFC-559439455-UPI,Education,Expense,Education
+IND-0113,UPI-Udemy-divya.806@paytm-ICICI-693294493-UPI,Education,Expense,Education
+IND-0114,UPI-Vedantu-suresh.946@ybl-SBI-506113222-UPI,Education,Expense,Education
+IND-0115,UPI/School Fee Payment/arjun.724@paytm/Payment/SBI,Education,Expense,Education
+IND-0116,Vedantu,Education,Expense,Education
+IND-0117,Vedantu Ref#12529222,Education,Expense,Education
+IND-0118,Vedantu Ref#92213461,Education,Expense,Education
+IND-0119,ACH/TP ACH Apple Music 6851882729,Entertainment & Subscriptions,Expense,Entertainment
+IND-0120,EMI Amazon Prime VideoPUNE,Entertainment & Subscriptions,Expense,Entertainment
+IND-0121,EMI JioHotstar,Entertainment & Subscriptions,Expense,Entertainment
+IND-0122,EMI JioHotstarHYDERABAD,Entertainment & Subscriptions,Expense,Entertainment
+IND-0123,EMI NetflixCHENNAI,Entertainment & Subscriptions,Expense,Entertainment
+IND-0124,EMI PVR CinemasGURGAON,Entertainment & Subscriptions,Expense,Entertainment
+IND-0125,EMI Sony LIVDELHI,Entertainment & Subscriptions,Expense,Entertainment
+IND-0126,EMI YouTube PremiumPUNE,Entertainment & Subscriptions,Expense,Entertainment
+IND-0127,IMPS-0028575123-PRIYA NAIR-SBI-PVR Cinemas,Entertainment & Subscriptions,Expense,Entertainment
+IND-0128,IMPS-0393719127-SANJAY PILLAI-YES BANK-PVR Cinemas,Entertainment & Subscriptions,Expense,Entertainment
+IND-0129,IMPS-2460905595-SURESH CHOPRA-SBI-JioHotstar,Entertainment & Subscriptions,Expense,Entertainment
+IND-0130,IMPS-3073109487-RITU RAO-YES BANK-INOX Movies,Entertainment & Subscriptions,Expense,Entertainment
+IND-0131,INOX Movies Ref#56317999,Entertainment & Subscriptions,Expense,Entertainment
+IND-0132,JioHotstar Ref#29791654,Entertainment & Subscriptions,Expense,Entertainment
+IND-0133,JioHotstar subscription auto debit,Entertainment & Subscriptions,Expense,Entertainment
+IND-0134,monthly subscription renewal for Apple Music,Entertainment & Subscriptions,Expense,Entertainment
+IND-0135,monthly subscription renewal for JioHotstar,Entertainment & Subscriptions,Expense,Entertainment
+IND-0136,monthly subscription renewal for YouTube Premium,Entertainment & Subscriptions,Expense,Entertainment
+IND-0137,movie tickets booked on Apple Music,Entertainment & Subscriptions,Expense,Entertainment
+IND-0138,movie tickets booked on INOX Movies,Entertainment & Subscriptions,Expense,Entertainment
+IND-0139,movie tickets booked on PVR Cinemas,Entertainment & Subscriptions,Expense,Entertainment
+IND-0140,movie tickets booked on Sony LIV,Entertainment & Subscriptions,Expense,Entertainment
+IND-0141,movie tickets booked on YouTube Premium,Entertainment & Subscriptions,Expense,Entertainment
+IND-0142,NEFT Dr-AXIS0000771-SURESH IYER-INOX Movies,Entertainment & Subscriptions,Expense,Entertainment
+IND-0143,NEFT Dr-ICICI0000908-KARAN VERMA-YouTube Premium,Entertainment & Subscriptions,Expense,Entertainment
+IND-0144,NEFT Dr-IDFC0000856-SANJAY SHARMA-Apple Music,Entertainment & Subscriptions,Expense,Entertainment
+IND-0145,NEFT Dr-YES BANK0000825-AMIT REDDY-PVR Cinemas,Entertainment & Subscriptions,Expense,Entertainment
+IND-0146,paid for Spotify Premium membership,Entertainment & Subscriptions,Expense,Entertainment
+IND-0147,POS YouTube Premium BANGALORE,Entertainment & Subscriptions,Expense,Entertainment
+IND-0148,PVR Cinemas Ref#03373026,Entertainment & Subscriptions,Expense,Entertainment
+IND-0149,PVR Cinemas subscription auto debit,Entertainment & Subscriptions,Expense,Entertainment
+IND-0150,Sony LIV,Entertainment & Subscriptions,Expense,Entertainment
+IND-0151,Sony LIV Ref#77541168,Entertainment & Subscriptions,Expense,Entertainment
+IND-0152,Spotify Premium subscription auto debit,Entertainment & Subscriptions,Expense,Entertainment
+IND-0153,UPI-BookMyShow-anita.568@paytm-ICICI-195052146-UPI,Entertainment & Subscriptions,Expense,Entertainment
+IND-0154,UPI-INOX Movies-pooja.193@oksbi-HDFC-889433302-UPI,Entertainment & Subscriptions,Expense,Entertainment
+IND-0155,UPI-INOX Movies-sneha.671@okaxis-KOTAK-328961069-UPI,Entertainment & Subscriptions,Expense,Entertainment
+IND-0156,UPI-Netflix-karan.997@paytm-IDFC-651166970-UPI,Entertainment & Subscriptions,Expense,Entertainment
+IND-0157,UPI/Amazon Prime Video/pooja.620@okicici/Payment/AXIS,Entertainment & Subscriptions,Expense,Entertainment
+IND-0158,UPI/Spotify Premium/kavya.554@okaxis/Payment/YES BANK,Entertainment & Subscriptions,Expense,Entertainment
+IND-0159,UPI/YouTube Premium/manoj.339@okaxis/Payment/YES BANK,Entertainment & Subscriptions,Expense,Entertainment
+IND-0160,ACH/TP ACH Annual Card Fee 0070318975,Fees & Interest,Expense,Other
+IND-0161,ACH/TP ACH GST on Bank Charges 5413403018,Fees & Interest,Expense,Other
+IND-0162,ACH/TP ACH Late Payment Fee 6541316669,Fees & Interest,Expense,Other
+IND-0163,Annual Card Fee,Fees & Interest,Expense,Other
+IND-0164,Annual Card Fee deducted from account,Fees & Interest,Expense,Other
+IND-0165,bank charged Annual Card Fee,Fees & Interest,Expense,Other
+IND-0166,bank charged Overdraft Interest Charge,Fees & Interest,Expense,Other
+IND-0167,bank charged SMS Alert Charges,Fees & Interest,Expense,Other
+IND-0168,GST on Bank Charges CHENNAI IN,Fees & Interest,Expense,Other
+IND-0169,GST on Bank Charges deducted from account,Fees & Interest,Expense,Other
+IND-0170,GST on Bank Charges Ref#72853761,Fees & Interest,Expense,Other
+IND-0171,IMPS-1220325372-ARJUN CHOPRA-YES BANK-GST on Bank Charges,Fees & Interest,Expense,Other
+IND-0172,IMPS-5344761637-ROHAN RAO-YES BANK-Annual Card Fee,Fees & Interest,Expense,Other
+IND-0173,IMPS-7751178380-MANOJ KAPOOR-HDFC-Overdraft Interest Charge,Fees & Interest,Expense,Other
+IND-0174,Late Payment Fee deducted from account,Fees & Interest,Expense,Other
+IND-0175,Late Payment Fee PUNE IN,Fees & Interest,Expense,Other
+IND-0176,Late Payment Fee Ref#40227757,Fees & Interest,Expense,Other
+IND-0177,NEFT Dr-HDFC0000650-DIVYA IYER-SMS Alert Charges,Fees & Interest,Expense,Other
+IND-0178,NEFT Dr-IDFC0000195-SURESH KAPOOR-Overdraft Interest Charge,Fees & Interest,Expense,Other
+IND-0179,NEFT Dr-SBI0000839-MANOJ GUPTA-SMS Alert Charges,Fees & Interest,Expense,Other
+IND-0180,Overdraft Interest Charge deducted from account,Fees & Interest,Expense,Other
+IND-0181,Overdraft Interest Charge GURGAON IN,Fees & Interest,Expense,Other
+IND-0182,Overdraft Interest Charge HYDERABAD IN,Fees & Interest,Expense,Other
+IND-0183,penalty charge: GST on Bank Charges,Fees & Interest,Expense,Other
+IND-0184,penalty charge: Late Payment Fee,Fees & Interest,Expense,Other
+IND-0185,penalty charge: SMS Alert Charges,Fees & Interest,Expense,Other
+IND-0186,POS Annual Card Fee BANGALORE,Fees & Interest,Expense,Other
+IND-0187,POS Annual Card Fee HYDERABAD,Fees & Interest,Expense,Other
+IND-0188,POS Late Payment Fee GURGAON,Fees & Interest,Expense,Other
+IND-0189,POS Overdraft Interest Charge HYDERABAD,Fees & Interest,Expense,Other
+IND-0190,POS Overdraft Interest Charge PUNE,Fees & Interest,Expense,Other
+IND-0191,SMS Alert Charges Ref#72943849,Fees & Interest,Expense,Other
+IND-0192,SMS Alert Charges Ref#83166307,Fees & Interest,Expense,Other
+IND-0193,UPI-GST on Bank Charges-sanjay.768@ybl-SBI-447415720-UPI,Fees & Interest,Expense,Other
+IND-0194,UPI-Overdraft Interest Charge-anjali.474@ybl-AXIS-116493331-UPI,Fees & Interest,Expense,Other
+IND-0195,UPI-SMS Alert Charges-manoj.732@okaxis-HDFC-872601131-UPI,Fees & Interest,Expense,Other
+IND-0196,UPI-SMS Alert Charges-vikram.868@okicici-IDFC-402671132-UPI,Fees & Interest,Expense,Other
+IND-0197,UPI/GST on Bank Charges/arjun.811@paytm/Payment/AXIS,Fees & Interest,Expense,Other
+IND-0198,ACH/TP ACH Blinkit 6577442871,Groceries,Expense,Food
+IND-0199,BigBasket HYDERABAD IN,Groceries,Expense,Food
+IND-0200,BigBasket PUNE IN,Groceries,Expense,Food
+IND-0201,BigBasket Ref#86857022,Groceries,Expense,Food
+IND-0202,bought vegetables and essentials at BigBasket,Groceries,Expense,Food
+IND-0203,bought vegetables and essentials at Blinkit,Groceries,Expense,Food
+IND-0204,bought vegetables and essentials at Spencer's,Groceries,Expense,Food
+IND-0205,bought vegetables and essentials at Swiggy Instamart,Groceries,Expense,Food
+IND-0206,grocery order from BigBasket,Groceries,Expense,Food
+IND-0207,grocery order from JioMart Grocery,Groceries,Expense,Food
+IND-0208,grocery order from Swiggy Instamart,Groceries,Expense,Food
+IND-0209,grocery order from Zepto,Groceries,Expense,Food
+IND-0210,IMPS-0438214422-AMIT RAO-IDFC-BigBasket,Groceries,Expense,Food
+IND-0211,IMPS-1319995413-DIVYA NAIR-ICICI-Nature's Basket,Groceries,Expense,Food
+IND-0212,IMPS-2298363942-KAVYA DESAI-YES BANK-JioMart Grocery,Groceries,Expense,Food
+IND-0213,IMPS-2507895169-ANJALI REDDY-YES BANK-Zepto,Groceries,Expense,Food
+IND-0214,IMPS-4227133320-MANOJ KAPOOR-ICICI-Blinkit,Groceries,Expense,Food
+IND-0215,IMPS-7852440634-PRIYA JOSHI-KOTAK-Swiggy Instamart,Groceries,Expense,Food
+IND-0216,JioMart Grocery,Groceries,Expense,Food
+IND-0217,More Supermarket GURGAON IN,Groceries,Expense,Food
+IND-0218,NEFT Dr-AXIS0000961-SANJAY MALHOTRA-Reliance Fresh,Groceries,Expense,Food
+IND-0219,NEFT Dr-IDFC0000132-KARAN MENON-Spencer's,Groceries,Expense,Food
+IND-0220,NEFT Dr-SBI0000180-MEERA REDDY-More Supermarket,Groceries,Expense,Food
+IND-0221,NEFT Dr-SBI0000319-MEERA IYER-Reliance Fresh,Groceries,Expense,Food
+IND-0222,NEFT Dr-YES BANK0000533-ROHAN BOSE-JioMart Grocery,Groceries,Expense,Food
+IND-0223,paid 24Seven for groceries,Groceries,Expense,Food
+IND-0224,paid Star Bazaar for groceries,Groceries,Expense,Food
+IND-0225,paid Swiggy Instamart for groceries,Groceries,Expense,Food
+IND-0226,POS Star Bazaar CHENNAI,Groceries,Expense,Food
+IND-0227,Spencer's MUMBAI IN,Groceries,Expense,Food
+IND-0228,Star Bazaar CHENNAI IN,Groceries,Expense,Food
+IND-0229,UPI-24Seven-rohan.830@ybl-AXIS-363842005-UPI,Groceries,Expense,Food
+IND-0230,UPI-24Seven-vikas.538@okaxis-YES BANK-329500167-UPI,Groceries,Expense,Food
+IND-0231,UPI-DMart-amit.494@ybl-SBI-542596187-UPI,Groceries,Expense,Food
+IND-0232,UPI-More Supermarket-rahul.859@okicici-AXIS-211755002-UPI,Groceries,Expense,Food
+IND-0233,UPI-Reliance Fresh-anjali.646@paytm-KOTAK-242962370-UPI,Groceries,Expense,Food
+IND-0234,UPI-Spencer's-kavya.987@okicici-ICICI-348136760-UPI,Groceries,Expense,Food
+IND-0235,UPI-Swiggy Instamart-karan.214@paytm-AXIS-449825198-UPI,Groceries,Expense,Food
+IND-0236,weekly grocery shopping at BigBasket,Groceries,Expense,Food
+IND-0237,weekly grocery shopping at More Supermarket,Groceries,Expense,Food
+IND-0238,weekly grocery shopping at Star Bazaar,Groceries,Expense,Food
+IND-0239,Zepto HYDERABAD IN,Groceries,Expense,Food
+IND-0240,Zepto Ref#07000352,Groceries,Expense,Food
+IND-0241,ACH/TP ACH Cadabams Hospital 9489443114,Hospital & Medical,Expense,Other
+IND-0242,ACH/TP ACH Fortis Healthcare 3554316527,Hospital & Medical,Expense,Other
+IND-0243,Apollo Hospitals,Hospital & Medical,Expense,Other
+IND-0244,Cadabams Hospital,Hospital & Medical,Expense,Other
+IND-0245,Cadabams Hospital Ref#61927444,Hospital & Medical,Expense,Other
+IND-0246,Columbia Asia,Hospital & Medical,Expense,Other
+IND-0247,Columbia Asia GURGAON IN,Hospital & Medical,Expense,Other
+IND-0248,Columbia Asia PUNE IN,Hospital & Medical,Expense,Other
+IND-0249,Columbia Asia Ref#49582259,Hospital & Medical,Expense,Other
+IND-0250,doctor consultation fee at Columbia Asia,Hospital & Medical,Expense,Other
+IND-0251,doctor consultation fee at Narayana Health,Hospital & Medical,Expense,Other
+IND-0252,doctor consultation fee at Practo Consultation,Hospital & Medical,Expense,Other
+IND-0253,Fortis Healthcare CHENNAI IN,Hospital & Medical,Expense,Other
+IND-0254,Fortis Healthcare Ref#41157107,Hospital & Medical,Expense,Other
+IND-0255,hospital bill paid to Columbia Asia,Hospital & Medical,Expense,Other
+IND-0256,hospital bill paid to Sushil Medical Store,Hospital & Medical,Expense,Other
+IND-0257,IMPS-0212840677-DIVYA KAPOOR-ICICI-Sushil Medical Store,Hospital & Medical,Expense,Other
+IND-0258,IMPS-4936688833-RITU CHOPRA-YES BANK-Sushil Medical Store,Hospital & Medical,Expense,Other
+IND-0259,lab test fee at Cadabams Hospital,Hospital & Medical,Expense,Other
+IND-0260,lab test fee at Narayana Health,Hospital & Medical,Expense,Other
+IND-0261,lab test fee at Practo Consultation,Hospital & Medical,Expense,Other
+IND-0262,Max Healthcare,Hospital & Medical,Expense,Other
+IND-0263,Max Healthcare Ref#78808405,Hospital & Medical,Expense,Other
+IND-0264,medical checkup payment to Columbia Asia,Hospital & Medical,Expense,Other
+IND-0265,medical checkup payment to Fortis Healthcare,Hospital & Medical,Expense,Other
+IND-0266,medical checkup payment to Narayana Health,Hospital & Medical,Expense,Other
+IND-0267,medical checkup payment to Practo Consultation,Hospital & Medical,Expense,Other
+IND-0268,Narayana Health Ref#46470021,Hospital & Medical,Expense,Other
+IND-0269,NEFT Dr-IDFC0000610-MANOJ PILLAI-Fortis Healthcare,Hospital & Medical,Expense,Other
+IND-0270,NEFT Dr-KOTAK0000552-ARJUN IYER-Practo Consultation,Hospital & Medical,Expense,Other
+IND-0271,POS Cadabams Hospital BANGALORE,Hospital & Medical,Expense,Other
+IND-0272,POS Max Healthcare BANGALORE,Hospital & Medical,Expense,Other
+IND-0273,POS Max Healthcare CHENNAI,Hospital & Medical,Expense,Other
+IND-0274,Practo Consultation PUNE IN,Hospital & Medical,Expense,Other
+IND-0275,Sushil Medical Store Ref#34939761,Hospital & Medical,Expense,Other
+IND-0276,UPI-Cadabams Hospital-vikram.614@okicici-YES BANK-318090189-UPI,Hospital & Medical,Expense,Other
+IND-0277,UPI/Apollo Hospitals/sneha.572@oksbi/Payment/ICICI,Hospital & Medical,Expense,Other
+IND-0278,UPI/Manipal Hospital/manoj.651@oksbi/Payment/SBI,Hospital & Medical,Expense,Other
+IND-0279,UPI/Sushil Medical Store/anjali.581@okicici/Payment/YES BANK,Hospital & Medical,Expense,Other
+IND-0280,ACH/TP ACH Gift Amount Received 7861708003,Income & Deposits,Income,
+IND-0281,ACH/TP ACH Interest Credit 6355720894,Income & Deposits,Income,
+IND-0282,ACH/TP ACH Prize Money Credit 9499120284,Income & Deposits,Income,
+IND-0283,ACH/TP ACH Sold Item Payment 3066067740,Income & Deposits,Income,
+IND-0284,ACH/TP ACH Sold Item Payment 3238866056,Income & Deposits,Income,
+IND-0285,Cashback Credit,Income & Deposits,Income,
+IND-0286,Cashback Credit Ref#28350253,Income & Deposits,Income,
+IND-0287,Dividend Credit,Income & Deposits,Income,
+IND-0288,Dividend Credit DELHI IN,Income & Deposits,Income,
+IND-0289,Freelance Payment Received credited to account,Income & Deposits,Income,
+IND-0290,Gift Amount Received credited to account,Income & Deposits,Income,
+IND-0291,got some money back as Cashback Credit,Income & Deposits,Income,
+IND-0292,got some money back as Prize Money Credit,Income & Deposits,Income,
+IND-0293,got some money back as Rental Income Received,Income & Deposits,Income,
+IND-0294,IMPS-1455999185-NEHA KAPOOR-KOTAK-Prize Money Credit,Income & Deposits,Income,
+IND-0295,IMPS-1490502993-DIVYA JOSHI-KOTAK-Freelance Payment Received,Income & Deposits,Income,
+IND-0296,IMPS-3251878706-MANOJ SHARMA-ICICI-Sold Item Payment,Income & Deposits,Income,
+IND-0297,IMPS-3452964508-ANJALI GUPTA-HDFC-Sold Item Payment,Income & Deposits,Income,
+IND-0298,IMPS-4458809668-MEERA MENON-HDFC-Insurance Claim Settlement,Income & Deposits,Income,
+IND-0299,IMPS-6454719720-POOJA SHARMA-HDFC-Refund Credit,Income & Deposits,Income,
+IND-0300,IMPS-7347262672-RAHUL CHOPRA-IDFC-Insurance Claim Settlement,Income & Deposits,Income,
+IND-0301,IMPS-7434720359-ANJALI NAIR-IDFC-Insurance Claim Settlement,Income & Deposits,Income,
+IND-0302,IMPS-7446510099-VIKRAM KAPOOR-AXIS-Refund Credit,Income & Deposits,Income,
+IND-0303,IMPS-9149499838-ARJUN VERMA-KOTAK-Interest Credit,Income & Deposits,Income,
+IND-0304,Insurance Claim Settlement,Income & Deposits,Income,
+IND-0305,Interest Credit,Income & Deposits,Income,
+IND-0306,NEFT Dr-AXIS0000206-ROHAN KAPOOR-Rental Income Received,Income & Deposits,Income,
+IND-0307,NEFT Dr-ICICI0000101-ROHAN RAO-Cashback Credit,Income & Deposits,Income,
+IND-0308,NEFT Dr-ICICI0000510-AMIT BOSE-Rental Income Received,Income & Deposits,Income,
+IND-0309,NEFT Dr-IDFC0000204-SNEHA GUPTA-Reimbursement Credit,Income & Deposits,Income,
+IND-0310,one-time Gift Amount Received this month,Income & Deposits,Income,
+IND-0311,one-time Prize Money Credit this month,Income & Deposits,Income,
+IND-0312,one-time Reimbursement Credit this month,Income & Deposits,Income,
+IND-0313,one-time Rental Income Received this month,Income & Deposits,Income,
+IND-0314,payment received: Interest Credit,Income & Deposits,Income,
+IND-0315,payment received: Reimbursement Credit,Income & Deposits,Income,
+IND-0316,POS Cashback Credit CHENNAI,Income & Deposits,Income,
+IND-0317,POS Dividend Credit MUMBAI,Income & Deposits,Income,
+IND-0318,POS Gift Amount Received DELHI,Income & Deposits,Income,
+IND-0319,POS Gift Amount Received HYDERABAD,Income & Deposits,Income,
+IND-0320,POS Gift Amount Received PUNE,Income & Deposits,Income,
+IND-0321,POS Refund Credit CHENNAI,Income & Deposits,Income,
+IND-0322,POS Sold Item Payment BANGALORE,Income & Deposits,Income,
+IND-0323,Prize Money Credit,Income & Deposits,Income,
+IND-0324,Prize Money Credit credited to account,Income & Deposits,Income,
+IND-0325,Prize Money Credit GURGAON IN,Income & Deposits,Income,
+IND-0326,received Dividend Credit this month,Income & Deposits,Income,
+IND-0327,received Freelance Payment Received this month,Income & Deposits,Income,
+IND-0328,received Interest Credit this month,Income & Deposits,Income,
+IND-0329,received Prize Money Credit this month,Income & Deposits,Income,
+IND-0330,received Reimbursement Credit this month,Income & Deposits,Income,
+IND-0331,received Rental Income Received this month,Income & Deposits,Income,
+IND-0332,Rental Income Received PUNE IN,Income & Deposits,Income,
+IND-0333,Sold Item Payment CHENNAI IN,Income & Deposits,Income,
+IND-0334,Sold Item Payment credited to account,Income & Deposits,Income,
+IND-0335,Sold Item Payment Ref#56603737,Income & Deposits,Income,
+IND-0336,UPI-Cashback Credit-anjali.222@paytm-ICICI-771957711-UPI,Income & Deposits,Income,
+IND-0337,UPI-Dividend Credit-amit.417@paytm-KOTAK-492291606-UPI,Income & Deposits,Income,
+IND-0338,UPI-Dividend Credit-manoj.459@oksbi-KOTAK-279642811-UPI,Income & Deposits,Income,
+IND-0339,UPI-Reimbursement Credit-vikas.331@oksbi-YES BANK-606894103-UPI,Income & Deposits,Income,
+IND-0340,UPI/Prize Money Credit/sneha.889@okaxis/Payment/ICICI,Income & Deposits,Income,
+IND-0341,UPI/Rental Income Received/meera.922@okicici/Payment/KOTAK,Income & Deposits,Income,
+IND-0342,UPI/Sold Item Payment/rohan.606@okhdfcbank/Payment/AXIS,Income & Deposits,Income,
+IND-0343,ACH/TP ACH Bajaj Allianz 4584877345,Insurance,Expense,Other
+IND-0344,ACH/TP ACH Bajaj Allianz 7809646387,Insurance,Expense,Other
+IND-0345,ACH/TP ACH ICICI Prudential 4034250258,Insurance,Expense,Other
+IND-0346,ACH/TP ACH LIC Premium 5057296193,Insurance,Expense,Other
+IND-0347,annual premium for HDFC Life Insurance,Insurance,Expense,Other
+IND-0348,annual premium for ICICI Prudential,Insurance,Expense,Other
+IND-0349,annual premium for LIC Premium,Insurance,Expense,Other
+IND-0350,annual premium for Star Health Insurance,Insurance,Expense,Other
+IND-0351,Bajaj Allianz GURGAON IN,Insurance,Expense,Other
+IND-0352,Bajaj Allianz policy renewal payment,Insurance,Expense,Other
+IND-0353,HDFC Life Insurance HYDERABAD IN,Insurance,Expense,Other
+IND-0354,HDFC Life Insurance Ref#53164007,Insurance,Expense,Other
+IND-0355,ICICI Prudential Ref#61949011,Insurance,Expense,Other
+IND-0356,IMPS-7604977575-ANJALI KAPOOR-KOTAK-Star Health Insurance,Insurance,Expense,Other
+IND-0357,IMPS-8499897119-MANOJ RAO-AXIS-ICICI Prudential,Insurance,Expense,Other
+IND-0358,insurance premium paid to HDFC Life Insurance,Insurance,Expense,Other
+IND-0359,insurance premium paid to Max Bupa Health,Insurance,Expense,Other
+IND-0360,insurance premium paid to Star Health Insurance,Insurance,Expense,Other
+IND-0361,LIC Premium policy renewal payment,Insurance,Expense,Other
+IND-0362,Max Bupa Health,Insurance,Expense,Other
+IND-0363,Max Bupa Health policy renewal payment,Insurance,Expense,Other
+IND-0364,NEFT Dr-AXIS0000347-MANOJ VERMA-Max Bupa Health,Insurance,Expense,Other
+IND-0365,NEFT Dr-HDFC0000720-SANJAY IYER-Star Health Insurance,Insurance,Expense,Other
+IND-0366,NEFT Dr-IDFC0000585-SANJAY RAO-Max Bupa Health,Insurance,Expense,Other
+IND-0367,NEFT Dr-SBI0000731-DIVYA MALHOTRA-Star Health Insurance,Insurance,Expense,Other
+IND-0368,NEFT Dr-YES BANK0000257-ANJALI JOSHI-HDFC Life Insurance,Insurance,Expense,Other
+IND-0369,POS Bajaj Allianz MUMBAI,Insurance,Expense,Other
+IND-0370,POS HDFC Life Insurance DELHI,Insurance,Expense,Other
+IND-0371,POS Star Health Insurance BANGALORE,Insurance,Expense,Other
+IND-0372,POS Star Health Insurance DELHI,Insurance,Expense,Other
+IND-0373,Star Health Insurance policy renewal payment,Insurance,Expense,Other
+IND-0374,UPI-Bajaj Allianz-neha.631@oksbi-AXIS-826513551-UPI,Insurance,Expense,Other
+IND-0375,UPI-HDFC Life Insurance-anita.445@ybl-IDFC-908097225-UPI,Insurance,Expense,Other
+IND-0376,UPI-HDFC Life Insurance-sanjay.948@okaxis-YES BANK-572836957-UPI,Insurance,Expense,Other
+IND-0377,UPI-Max Bupa Health-ritu.575@okhdfcbank-HDFC-318393375-UPI,Insurance,Expense,Other
+IND-0378,UPI-Star Health Insurance-rahul.609@ybl-KOTAK-563284461-UPI,Insurance,Expense,Other
+IND-0379,UPI/Bajaj Allianz/anjali.430@oksbi/Payment/KOTAK,Insurance,Expense,Other
+IND-0380,UPI/ICICI Prudential/priya.397@okicici/Payment/SBI,Insurance,Expense,Other
+IND-0381,UPI/LIC Premium/manoj.353@okaxis/Payment/HDFC,Insurance,Expense,Other
+IND-0382,UPI/Max Bupa Health/anita.426@okaxis/Payment/HDFC,Insurance,Expense,Other
+IND-0383,IMPS/P2A/188017115307/SURESHMALHOTRA/ICICIBANK/IMPStran/3397464375,Internal Transfer,Transfer,
+IND-0384,IMPS/P2A/513518801882/MANOJSHARMA/AXISBANK/IMPStran/7285610351,Internal Transfer,Transfer,
+IND-0385,IMPS/P2A/853187623159/KAVYAJOSHI/HDFCBANK/IMPStran/6240770966,Internal Transfer,Transfer,
+IND-0386,KARAN JOSHI UPI/KARAN/karan.749@oksbi/UPI/ICICI BANK/027174706649,Internal Transfer,Transfer,
+IND-0387,MOB/SELFFT/0216608327/9808324608,Internal Transfer,Transfer,
+IND-0388,MOB/SELFFT/3460518342/4220760359,Internal Transfer,Transfer,
+IND-0389,MOB/SELFFT/3676501801/4127260415,Internal Transfer,Transfer,
+IND-0390,MOB/SELFFT/8765441579/9512534346,Internal Transfer,Transfer,
+IND-0391,moved funds between my own accounts,Internal Transfer,Transfer,
+IND-0392,NEFT/HDFCH45956203540/RAHUL MENON/ICICI BANK/00012661012083,Internal Transfer,Transfer,
+IND-0393,NEFT/HDFCH69867302637/RAHUL SHARMA/SBI BANK/00014414833875,Internal Transfer,Transfer,
+IND-0394,NEFT/ICICIH09985526432/KARAN CHOPRA/AXIS BANK/00012782178886,Internal Transfer,Transfer,
+IND-0395,NEFT/IDFCH61082390137/MEERA BOSE/ICICI BANK/00013987466403,Internal Transfer,Transfer,
+IND-0396,NEFT/KOTAKH08149238767/SNEHA IYER/KOTAK BANK/00017981945467,Internal Transfer,Transfer,
+IND-0397,NEFT/SBIH05798750072/NEHA REDDY/HDFC BANK/00011530094554,Internal Transfer,Transfer,
+IND-0398,NEFT/YES BANKH20359695223/PRIYA KAPOOR/YES BANK BANK/00019866171998,Internal Transfer,Transfer,
+IND-0399,NEFT/YES BANKH61817111112/SANJAY NAIR/AXIS BANK/00017204293069,Internal Transfer,Transfer,
+IND-0400,NEFT/YES BANKH72513617993/VIKAS SHARMA/HDFC BANK/00016992591729,Internal Transfer,Transfer,
+IND-0401,SELF FUND TRANSFER FROM ANITA SHARMA (887844840608577),Internal Transfer,Transfer,
+IND-0402,SELF FUND TRANSFER FROM RITU BOSE (933165247759986),Internal Transfer,Transfer,
+IND-0403,SELF FUND TRANSFER FROM ROHAN KAPOOR (165481939891810),Internal Transfer,Transfer,
+IND-0404,SELF FUND TRANSFER FROM VIKRAM MALHOTRA (988951006043683),Internal Transfer,Transfer,
+IND-0405,SELF FUND TRANSFER FROM VIKRAM SHARMA (494968299033324),Internal Transfer,Transfer,
+IND-0406,self transfer to savings account,Internal Transfer,Transfer,
+IND-0407,sent money to spouse's account for expenses,Internal Transfer,Transfer,
+IND-0408,shifted money from overdraft to savings,Internal Transfer,Transfer,
+IND-0409,transferred money to my other account,Internal Transfer,Transfer,
+IND-0410,UPI/P2A/028396433246/ANITA MENON/UPI/YES BANK Bank,Internal Transfer,Transfer,
+IND-0411,UPI/P2A/194824612877/NEHA CHOPRA/UPI/ICICI Bank,Internal Transfer,Transfer,
+IND-0412,UPI/P2A/228483541065/ANITA VERMA/UPI/SBI Bank,Internal Transfer,Transfer,
+IND-0413,UPI/P2A/667692430751/KAVYA JOSHI/UPI/YES BANK Bank,Internal Transfer,Transfer,
+IND-0414,UPI/P2A/861057122924/SNEHA CHOPRA/UPI/HDFC Bank,Internal Transfer,Transfer,
+IND-0415,UPI/P2A/883641880163/MANOJ MALHOTRA/UPI/AXIS Bank,Internal Transfer,Transfer,
+IND-0416,VIKRAM GUPTA UPI/VIKRAM/neha.868@okhdfcbank/UPI/HDFC BANK/198029205177,Internal Transfer,Transfer,
+IND-0417,ACH/TP ACH Groww 7473151899,Investments & Savings Transfer,Expense,Other
+IND-0418,ACH/TP ACH HDFC Mutual Fund SIP 0124069960,Investments & Savings Transfer,Expense,Other
+IND-0419,ACH/TP ACH ICICI Prudential MF 5325409489,Investments & Savings Transfer,Expense,Other
+IND-0420,ACH/TP ACH Upstox 9526237094,Investments & Savings Transfer,Expense,Other
+IND-0421,ACH/TP ACH Zerodha 5773012838,Investments & Savings Transfer,Expense,Other
+IND-0422,HDFC Mutual Fund SIP,Investments & Savings Transfer,Expense,Other
+IND-0423,HDFC Mutual Fund SIP Ref#52593747,Investments & Savings Transfer,Expense,Other
+IND-0424,HDFC Mutual Fund SIP Ref#81404453,Investments & Savings Transfer,Expense,Other
+IND-0425,ICICI Prudential MF,Investments & Savings Transfer,Expense,Other
+IND-0426,IMPS-3719759048-KARAN MALHOTRA-IDFC-Zerodha,Investments & Savings Transfer,Expense,Other
+IND-0427,IMPS-8562293921-SNEHA DESAI-IDFC-NPS Contribution,Investments & Savings Transfer,Expense,Other
+IND-0428,invested in HDFC Mutual Fund SIP,Investments & Savings Transfer,Expense,Other
+IND-0429,invested in Upstox,Investments & Savings Transfer,Expense,Other
+IND-0430,invested in Zerodha,Investments & Savings Transfer,Expense,Other
+IND-0431,mutual fund contribution to ICICI Prudential MF,Investments & Savings Transfer,Expense,Other
+IND-0432,mutual fund contribution to NPS Contribution,Investments & Savings Transfer,Expense,Other
+IND-0433,mutual fund contribution to PPF Deposit,Investments & Savings Transfer,Expense,Other
+IND-0434,NEFT Dr-HDFC0000813-KAVYA REDDY-Upstox,Investments & Savings Transfer,Expense,Other
+IND-0435,NPS Contribution PUNE IN,Investments & Savings Transfer,Expense,Other
+IND-0436,NPS Contribution Ref#80960434,Investments & Savings Transfer,Expense,Other
+IND-0437,POS PPF Deposit CHENNAI,Investments & Savings Transfer,Expense,Other
+IND-0438,POS Upstox BANGALORE,Investments & Savings Transfer,Expense,Other
+IND-0439,POS Upstox HYDERABAD,Investments & Savings Transfer,Expense,Other
+IND-0440,POS Zerodha MUMBAI,Investments & Savings Transfer,Expense,Other
+IND-0441,PPF Deposit,Investments & Savings Transfer,Expense,Other
+IND-0442,SIP auto debit for HDFC Mutual Fund SIP,Investments & Savings Transfer,Expense,Other
+IND-0443,SIP auto debit for ICICI Prudential MF,Investments & Savings Transfer,Expense,Other
+IND-0444,SIP auto debit for NPS Contribution,Investments & Savings Transfer,Expense,Other
+IND-0445,SIP auto debit for Upstox,Investments & Savings Transfer,Expense,Other
+IND-0446,transferred savings to Groww,Investments & Savings Transfer,Expense,Other
+IND-0447,transferred savings to HDFC Mutual Fund SIP,Investments & Savings Transfer,Expense,Other
+IND-0448,transferred savings to PPF Deposit,Investments & Savings Transfer,Expense,Other
+IND-0449,transferred savings to Zerodha,Investments & Savings Transfer,Expense,Other
+IND-0450,UPI-HDFC Mutual Fund SIP-neha.758@okicici-KOTAK-356421522-UPI,Investments & Savings Transfer,Expense,Other
+IND-0451,UPI-NPS Contribution-meera.521@ybl-ICICI-075256491-UPI,Investments & Savings Transfer,Expense,Other
+IND-0452,UPI-PPF Deposit-vikas.586@paytm-AXIS-009850939-UPI,Investments & Savings Transfer,Expense,Other
+IND-0453,UPI-Zerodha-karan.523@okaxis-ICICI-521295413-UPI,Investments & Savings Transfer,Expense,Other
+IND-0454,UPI-Zerodha-rahul.819@paytm-HDFC-086399892-UPI,Investments & Savings Transfer,Expense,Other
+IND-0455,UPI-Zerodha-rohan.438@okaxis-KOTAK-043580360-UPI,Investments & Savings Transfer,Expense,Other
+IND-0456,UPI/ICICI Prudential MF/suresh.892@ybl/Payment/AXIS,Investments & Savings Transfer,Expense,Other
+IND-0457,Upstox,Investments & Savings Transfer,Expense,Other
+IND-0458,Upstox Ref#42629573,Investments & Savings Transfer,Expense,Other
+IND-0459,Upstox Ref#58080016,Investments & Savings Transfer,Expense,Other
+IND-0460,ACH/TP ACH Bachpan Play School 6516371548,Kids Activities,Expense,Other
+IND-0461,ACH/TP ACH Cuemath 2022351267,Kids Activities,Expense,Other
+IND-0462,ACH/TP ACH Kidzee 0454249568,Kids Activities,Expense,Other
+IND-0463,ACH/TP ACH Little Millennium 7562240364,Kids Activities,Expense,Other
+IND-0464,Bachpan Play School DELHI IN,Kids Activities,Expense,Other
+IND-0465,Bachpan Play School Ref#49418478,Kids Activities,Expense,Other
+IND-0466,children's activity payment to EuroKids,Kids Activities,Expense,Other
+IND-0467,children's activity payment to Kidzee,Kids Activities,Expense,Other
+IND-0468,Cuemath Ref#89263959,Kids Activities,Expense,Other
+IND-0469,enrolled kid in Chimpanzee Play Center program,Kids Activities,Expense,Other
+IND-0470,enrolled kid in Little Millennium program,Kids Activities,Expense,Other
+IND-0471,EuroKids GURGAON IN,Kids Activities,Expense,Other
+IND-0472,IMPS-4424971056-KARAN VERMA-IDFC-Bachpan Play School,Kids Activities,Expense,Other
+IND-0473,IMPS-6306338733-POOJA GUPTA-SBI-Bachpan Play School,Kids Activities,Expense,Other
+IND-0474,kids class fee paid to EuroKids,Kids Activities,Expense,Other
+IND-0475,kids class fee paid to Kumon Learning,Kids Activities,Expense,Other
+IND-0476,kids class fee paid to Sportskids Academy,Kids Activities,Expense,Other
+IND-0477,Kumon Learning,Kids Activities,Expense,Other
+IND-0478,Kumon Learning MUMBAI IN,Kids Activities,Expense,Other
+IND-0479,Kumon Learning Ref#19192147,Kids Activities,Expense,Other
+IND-0480,Little Millennium Ref#21024804,Kids Activities,Expense,Other
+IND-0481,Little Millennium Ref#73037894,Kids Activities,Expense,Other
+IND-0482,NEFT Dr-IDFC0000578-VIKRAM MALHOTRA-Kumon Learning,Kids Activities,Expense,Other
+IND-0483,POS Bachpan Play School DELHI,Kids Activities,Expense,Other
+IND-0484,POS Kumon Learning CHENNAI,Kids Activities,Expense,Other
+IND-0485,POS Sportskids Academy HYDERABAD,Kids Activities,Expense,Other
+IND-0486,POS Sportskids Academy MUMBAI,Kids Activities,Expense,Other
+IND-0487,school van fee for Cuemath,Kids Activities,Expense,Other
+IND-0488,school van fee for EuroKids,Kids Activities,Expense,Other
+IND-0489,school van fee for Kidzee,Kids Activities,Expense,Other
+IND-0490,school van fee for Kumon Learning,Kids Activities,Expense,Other
+IND-0491,school van fee for Sportskids Academy,Kids Activities,Expense,Other
+IND-0492,Sportskids Academy,Kids Activities,Expense,Other
+IND-0493,Sportskids Academy DELHI IN,Kids Activities,Expense,Other
+IND-0494,UPI-EuroKids-anita.623@okhdfcbank-ICICI-352709577-UPI,Kids Activities,Expense,Other
+IND-0495,UPI-Kidzee-kavya.968@ybl-ICICI-486959867-UPI,Kids Activities,Expense,Other
+IND-0496,UPI-Kumon Learning-vikas.299@paytm-KOTAK-642607714-UPI,Kids Activities,Expense,Other
+IND-0497,UPI/Bachpan Play School/ritu.741@ybl/Payment/HDFC,Kids Activities,Expense,Other
+IND-0498,UPI/EuroKids/anita.770@ybl/Payment/AXIS,Kids Activities,Expense,Other
+IND-0499,UPI/EuroKids/sanjay.575@oksbi/Payment/ICICI,Kids Activities,Expense,Other
+IND-0500,UPI/Sportskids Academy/divya.315@okaxis/Payment/SBI,Kids Activities,Expense,Other
+IND-0501,149857469145098_EMI_16-09-2024,Loan Payment,Expense,Other
+IND-0502,406036753184874_EMI_09-10-2024,Loan Payment,Expense,Other
+IND-0503,886095441733255_EMI_13-07-2024,Loan Payment,Expense,Other
+IND-0504,915677559768584_EMI_01-09-2024,Loan Payment,Expense,Other
+IND-0505,970405879685643_EMI_27-01-2024,Loan Payment,Expense,Other
+IND-0506,AUTO DEBIT EMI Axis Bank Loan,Loan Payment,Expense,Other
+IND-0507,AUTO DEBIT EMI Bajaj Finserv Loan,Loan Payment,Expense,Other
+IND-0508,AUTO DEBIT EMI HDFC Home Loan,Loan Payment,Expense,Other
+IND-0509,AUTO DEBIT EMI ICICI Home Loan,Loan Payment,Expense,Other
+IND-0510,AUTO DEBIT EMI L&T Finance Loan,Loan Payment,Expense,Other
+IND-0511,AUTO DEBIT EMI Muthoot Finance Loan,Loan Payment,Expense,Other
+IND-0512,car loan EMI auto debited,Loan Payment,Expense,Other
+IND-0513,ECS EMI 045043,Loan Payment,Expense,Other
+IND-0514,ECS EMI 281685,Loan Payment,Expense,Other
+IND-0515,ECS EMI 298566,Loan Payment,Expense,Other
+IND-0516,ECS EMI 474661,Loan Payment,Expense,Other
+IND-0517,ECS EMI 837573,Loan Payment,Expense,Other
+IND-0518,ECS EMI 853752,Loan Payment,Expense,Other
+IND-0519,HDFC Home Loan EMI PAYMENT,Loan Payment,Expense,Other
+IND-0520,ICICI Home Loan EMI PAYMENT,Loan Payment,Expense,Other
+IND-0521,IDFC First Loan EMI PAYMENT,Loan Payment,Expense,Other
+IND-0522,LOAN EMI DEBIT 61816638,Loan Payment,Expense,Other
+IND-0523,loan repayment this month via Axis Bank Loan,Loan Payment,Expense,Other
+IND-0524,loan repayment this month via Bajaj Finserv Loan,Loan Payment,Expense,Other
+IND-0525,loan repayment this month via Muthoot Finance Loan,Loan Payment,Expense,Other
+IND-0526,loan repayment this month via SBI Home Loan,Loan Payment,Expense,Other
+IND-0527,loan repayment this month via Tata Capital Loan,Loan Payment,Expense,Other
+IND-0528,Muthoot Finance Loan EMI PAYMENT,Loan Payment,Expense,Other
+IND-0529,paid monthly EMI for Muthoot Finance Loan,Loan Payment,Expense,Other
+IND-0530,paid monthly EMI for Tata Capital Loan,Loan Payment,Expense,Other
+IND-0531,PERSONAL LOAN EMI Axis Bank Loan 276917,Loan Payment,Expense,Other
+IND-0532,PERSONAL LOAN EMI HDFC Personal Loan 193477,Loan Payment,Expense,Other
+IND-0533,PERSONAL LOAN EMI Tata Capital Loan 466233,Loan Payment,Expense,Other
+IND-0534,personal loan installment paid to HDFC Personal Loan,Loan Payment,Expense,Other
+IND-0535,personal loan installment paid to IDFC First Loan,Loan Payment,Expense,Other
+IND-0536,personal loan installment paid to Muthoot Finance Loan,Loan Payment,Expense,Other
+IND-0537,Tata Capital Loan EMI PAYMENT,Loan Payment,Expense,Other
+IND-0538,1mg Pharmacy MUMBAI IN,Medicine & Pharmacy,Expense,Other
+IND-0539,ACH/TP ACH MedPlus 3209859962,Medicine & Pharmacy,Expense,Other
+IND-0540,ACH/TP ACH Practo Pharmacy 0747664702,Medicine & Pharmacy,Expense,Other
+IND-0541,ACH/TP ACH Practo Pharmacy 1247952112,Medicine & Pharmacy,Expense,Other
+IND-0542,Apollo Pharmacy,Medicine & Pharmacy,Expense,Other
+IND-0543,bought medicines from 1mg Pharmacy,Medicine & Pharmacy,Expense,Other
+IND-0544,bought medicines from Apollo Pharmacy,Medicine & Pharmacy,Expense,Other
+IND-0545,bought medicines from MedPlus,Medicine & Pharmacy,Expense,Other
+IND-0546,bought medicines from PharmEasy,Medicine & Pharmacy,Expense,Other
+IND-0547,bought medicines from Practo Pharmacy,Medicine & Pharmacy,Expense,Other
+IND-0548,bought medicines from Wellness Forever,Medicine & Pharmacy,Expense,Other
+IND-0549,IMPS-3667922611-AMIT IYER-ICICI-Netmeds,Medicine & Pharmacy,Expense,Other
+IND-0550,IMPS-5395343273-MEERA PILLAI-KOTAK-1mg Pharmacy,Medicine & Pharmacy,Expense,Other
+IND-0551,NEFT Dr-HDFC0000372-VIKRAM VERMA-PharmEasy,Medicine & Pharmacy,Expense,Other
+IND-0552,NEFT Dr-HDFC0000894-SANJAY MENON-Apollo Pharmacy,Medicine & Pharmacy,Expense,Other
+IND-0553,NEFT Dr-ICICI0000269-DIVYA MALHOTRA-1mg Pharmacy,Medicine & Pharmacy,Expense,Other
+IND-0554,NEFT Dr-YES BANK0000777-ROHAN MENON-Practo Pharmacy,Medicine & Pharmacy,Expense,Other
+IND-0555,Netmeds,Medicine & Pharmacy,Expense,Other
+IND-0556,pharmacy bill paid at 1mg Pharmacy,Medicine & Pharmacy,Expense,Other
+IND-0557,pharmacy bill paid at Apollo Pharmacy,Medicine & Pharmacy,Expense,Other
+IND-0558,pharmacy bill paid at Practo Pharmacy,Medicine & Pharmacy,Expense,Other
+IND-0559,pharmacy bill paid at Wellness Forever,Medicine & Pharmacy,Expense,Other
+IND-0560,POS 1mg Pharmacy MUMBAI,Medicine & Pharmacy,Expense,Other
+IND-0561,POS Apollo Pharmacy DELHI,Medicine & Pharmacy,Expense,Other
+IND-0562,POS MedPlus HYDERABAD,Medicine & Pharmacy,Expense,Other
+IND-0563,POS Practo Pharmacy DELHI,Medicine & Pharmacy,Expense,Other
+IND-0564,Practo Pharmacy MUMBAI IN,Medicine & Pharmacy,Expense,Other
+IND-0565,Practo Pharmacy PUNE IN,Medicine & Pharmacy,Expense,Other
+IND-0566,Practo Pharmacy Ref#15391767,Medicine & Pharmacy,Expense,Other
+IND-0567,Practo Pharmacy Ref#92810456,Medicine & Pharmacy,Expense,Other
+IND-0568,purchased prescription at 1mg Pharmacy,Medicine & Pharmacy,Expense,Other
+IND-0569,purchased prescription at MedPlus,Medicine & Pharmacy,Expense,Other
+IND-0570,purchased prescription at Netmeds,Medicine & Pharmacy,Expense,Other
+IND-0571,UPI-Apollo Pharmacy-manoj.805@okhdfcbank-YES BANK-402280227-UPI,Medicine & Pharmacy,Expense,Other
+IND-0572,UPI-PharmEasy-vikas.395@paytm-SBI-166954004-UPI,Medicine & Pharmacy,Expense,Other
+IND-0573,UPI-Practo Pharmacy-meera.229@okicici-AXIS-002967102-UPI,Medicine & Pharmacy,Expense,Other
+IND-0574,UPI/1mg Pharmacy/divya.980@okhdfcbank/Payment/YES BANK,Medicine & Pharmacy,Expense,Other
+IND-0575,UPI/Apollo Pharmacy/meera.330@okicici/Payment/KOTAK,Medicine & Pharmacy,Expense,Other
+IND-0576,UPI/Netmeds/manoj.448@okhdfcbank/Payment/HDFC,Medicine & Pharmacy,Expense,Other
+IND-0577,UPI/Netmeds/vikas.477@paytm/Payment/SBI,Medicine & Pharmacy,Expense,Other
+IND-0578,Wellness Forever PUNE IN,Medicine & Pharmacy,Expense,Other
+IND-0579,ACH/TP ACH Urban Company 9818193198,Personal Care,Expense,Other
+IND-0580,Cult.fit PUNE IN,Personal Care,Expense,Other
+IND-0581,EMI Cult.fitBANGALORE,Personal Care,Expense,Other
+IND-0582,EMI Jawed Habib,Personal Care,Expense,Other
+IND-0583,EMI Jawed HabibCHENNAI,Personal Care,Expense,Other
+IND-0584,EMI Naturals Salon,Personal Care,Expense,Other
+IND-0585,EMI Naturals SalonBANGALORE,Personal Care,Expense,Other
+IND-0586,EMI YesMadam,Personal Care,Expense,Other
+IND-0587,gym membership fee for Cult.fit,Personal Care,Expense,Other
+IND-0588,gym membership fee for Naturals Salon,Personal Care,Expense,Other
+IND-0589,gym membership fee for YesMadam,Personal Care,Expense,Other
+IND-0590,IMPS-0202047508-RITU SHARMA-AXIS-YesMadam,Personal Care,Expense,Other
+IND-0591,IMPS-4779649389-SURESH VERMA-KOTAK-Cult.fit,Personal Care,Expense,Other
+IND-0592,IMPS-5771929557-KARAN NAIR-AXIS-Lakme Salon,Personal Care,Expense,Other
+IND-0593,IMPS-6698205468-KAVYA DESAI-ICICI-Urban Company,Personal Care,Expense,Other
+IND-0594,Jawed Habib MUMBAI IN,Personal Care,Expense,Other
+IND-0595,Lakme Salon,Personal Care,Expense,Other
+IND-0596,Lakme Salon MUMBAI IN,Personal Care,Expense,Other
+IND-0597,Lakme Salon Ref#05551351,Personal Care,Expense,Other
+IND-0598,Naturals Salon GURGAON IN,Personal Care,Expense,Other
+IND-0599,paid Cult.fit for a haircut,Personal Care,Expense,Other
+IND-0600,paid Lakme Salon for a haircut,Personal Care,Expense,Other
+IND-0601,paid Urban Company for a haircut,Personal Care,Expense,Other
+IND-0602,POS Lakme Salon PUNE,Personal Care,Expense,Other
+IND-0603,POS Naturals Salon DELHI,Personal Care,Expense,Other
+IND-0604,salon appointment at Jawed Habib,Personal Care,Expense,Other
+IND-0605,salon appointment at Urban Company,Personal Care,Expense,Other
+IND-0606,salon appointment at YesMadam,Personal Care,Expense,Other
+IND-0607,spa session payment at Cult.fit,Personal Care,Expense,Other
+IND-0608,spa session payment at YesMadam,Personal Care,Expense,Other
+IND-0609,UPI-Naturals Salon-vikas.600@paytm-ICICI-840145563-UPI,Personal Care,Expense,Other
+IND-0610,UPI/Lakme Salon/pooja.669@oksbi/Payment/SBI,Personal Care,Expense,Other
+IND-0611,UPI/Lakme Salon/sanjay.326@oksbi/Payment/SBI,Personal Care,Expense,Other
+IND-0612,UPI/Urban Company/meera.705@okicici/Payment/KOTAK,Personal Care,Expense,Other
+IND-0613,UPI/YesMadam/sneha.132@oksbi/Payment/IDFC,Personal Care,Expense,Other
+IND-0614,Urban Company,Personal Care,Expense,Other
+IND-0615,Urban Company DELHI IN,Personal Care,Expense,Other
+IND-0616,Urban Company Ref#02655823,Personal Care,Expense,Other
+IND-0617,ACH/TP ACH Housing.com Rent 9821733085,Rent & Mortgage,Expense,Other
+IND-0618,ACH/TP ACH NoBroker Rent Payment 2653954607,Rent & Mortgage,Expense,Other
+IND-0619,home loan EMI payment to NoBroker Rent Payment,Rent & Mortgage,Expense,Other
+IND-0620,home loan EMI payment to Property Owner NEFT,Rent & Mortgage,Expense,Other
+IND-0621,Housing.com Rent,Rent & Mortgage,Expense,Other
+IND-0622,Housing.com Rent CHENNAI IN,Rent & Mortgage,Expense,Other
+IND-0623,Housing.com Rent GURGAON IN,Rent & Mortgage,Expense,Other
+IND-0624,Housing.com Rent Ref#26218375,Rent & Mortgage,Expense,Other
+IND-0625,IMPS-2531655329-PRIYA SHARMA-HDFC-NoBroker Rent Payment,Rent & Mortgage,Expense,Other
+IND-0626,IMPS-3190800785-VIKAS KAPOOR-YES BANK-Housing.com Rent,Rent & Mortgage,Expense,Other
+IND-0627,IMPS-3212307137-SANJAY KAPOOR-IDFC-Housing.com Rent,Rent & Mortgage,Expense,Other
+IND-0628,IMPS-5747515907-SANJAY REDDY-SBI-Housing.com Rent,Rent & Mortgage,Expense,Other
+IND-0629,IMPS-6072433775-AMIT BOSE-ICICI-Housing.com Rent,Rent & Mortgage,Expense,Other
+IND-0630,IMPS-6098417483-VIKRAM VERMA-HDFC-Property Owner NEFT,Rent & Mortgage,Expense,Other
+IND-0631,monthly rent paid via Housing.com Rent,Rent & Mortgage,Expense,Other
+IND-0632,monthly rent paid via NoBroker Rent Payment,Rent & Mortgage,Expense,Other
+IND-0633,monthly rent paid via Property Owner NEFT,Rent & Mortgage,Expense,Other
+IND-0634,NEFT Dr-AXIS0000206-VIKAS KAPOOR-Property Owner NEFT,Rent & Mortgage,Expense,Other
+IND-0635,NEFT Dr-IDFC0000251-ANITA SHARMA-NoBroker Rent Payment,Rent & Mortgage,Expense,Other
+IND-0636,NEFT Dr-IDFC0000539-MEERA PILLAI-Housing.com Rent,Rent & Mortgage,Expense,Other
+IND-0637,NEFT Dr-YES BANK0000728-MEERA SHARMA-NoBroker Rent Payment,Rent & Mortgage,Expense,Other
+IND-0638,NoBroker Rent Payment,Rent & Mortgage,Expense,Other
+IND-0639,NoBroker Rent Payment Ref#17004464,Rent & Mortgage,Expense,Other
+IND-0640,POS Housing.com Rent DELHI,Rent & Mortgage,Expense,Other
+IND-0641,POS Property Owner NEFT CHENNAI,Rent & Mortgage,Expense,Other
+IND-0642,Property Owner NEFT,Rent & Mortgage,Expense,Other
+IND-0643,Property Owner NEFT DELHI IN,Rent & Mortgage,Expense,Other
+IND-0644,Property Owner NEFT Ref#31367879,Rent & Mortgage,Expense,Other
+IND-0645,rent transfer to landlord via Housing.com Rent,Rent & Mortgage,Expense,Other
+IND-0646,rent transfer to landlord via NoBroker Rent Payment,Rent & Mortgage,Expense,Other
+IND-0647,rent transfer to landlord via Property Owner NEFT,Rent & Mortgage,Expense,Other
+IND-0648,UPI-Housing.com Rent-meera.838@paytm-IDFC-242344046-UPI,Rent & Mortgage,Expense,Other
+IND-0649,UPI-NoBroker Rent Payment-anita.121@paytm-ICICI-721507228-UPI,Rent & Mortgage,Expense,Other
+IND-0650,UPI-Property Owner NEFT-vikram.233@okaxis-YES BANK-216007231-UPI,Rent & Mortgage,Expense,Other
+IND-0651,UPI/Housing.com Rent/amit.245@okhdfcbank/Payment/KOTAK,Rent & Mortgage,Expense,Other
+IND-0652,UPI/Property Owner NEFT/vikram.859@okicici/Payment/SBI,Rent & Mortgage,Expense,Other
+IND-0653,Akamai Technologies SALARY JAN 2025,Salary,Income,
+IND-0654,Flipkart Internet SALARY AUG 2026,Salary,Income,
+IND-0655,got paid for this month,Salary,Income,
+IND-0656,Infosys SALARY JAN 2025,Salary,Income,
+IND-0657,monthly paycheck from Amazon India,Salary,Income,
+IND-0658,NEFT TRANSFER FROM SALARY FOR DEC 2024 Amazon India(JP MORGAN BANK) (CHASH79593991),Salary,Income,
+IND-0659,NEFT TRANSFER FROM SALARY FOR DEC 2025 JP Morgan(JP MORGAN BANK) (CHASH47353205),Salary,Income,
+IND-0660,NEFT TRANSFER FROM SALARY FOR DEC 2026 Deloitte(JP MORGAN BANK) (CHASH24810891),Salary,Income,
+IND-0661,NEFT TRANSFER FROM SALARY FOR JUL 2024 TCS(JP MORGAN BANK) (CHASH46729503),Salary,Income,
+IND-0662,NEFT TRANSFER FROM SALARY FOR JUL 2025 TCS(JP MORGAN BANK) (CHASH69059091),Salary,Income,
+IND-0663,NEFT TRANSFER FROM SALARY FOR MAY 2025 Wipro(JP MORGAN BANK) (CHASH21168608),Salary,Income,
+IND-0664,NEFT/CHASH16664840/Sala,Salary,Income,
+IND-0665,NEFT/CHASH23735735/Sala,Salary,Income,
+IND-0666,NEFT/CHASH28938342/Sala,Salary,Income,
+IND-0667,NEFT/CHASH30235629/Salary for JAN 2025 Cognizant/IDFC BANK/Cognizant,Salary,Income,
+IND-0668,NEFT/CHASH57991628/Sala,Salary,Income,
+IND-0669,NEFT/CHASH68088190/Salary for OCT 2025 Google India/IDFC BANK/Google India,Salary,Income,
+IND-0670,NEFT/CHASH74343924/Sala,Salary,Income,
+IND-0671,NEFT/CHASH90018054/Sala,Salary,Income,
+IND-0672,NEFT/CHASH91711431/Salary for JUN 2024 Flipkart Internet/SBI BANK/Flipkart Internet,Salary,Income,
+IND-0673,PAYROLL DEPOSIT Accenture,Salary,Income,
+IND-0674,PAYROLL DEPOSIT Cognizant,Salary,Income,
+IND-0675,PAYROLL DEPOSIT Deloitte,Salary,Income,
+IND-0676,payroll deposit from Goldman Sachs,Salary,Income,
+IND-0677,payroll deposit from TCS,Salary,Income,
+IND-0678,PAYROLL DEPOSIT Goldman Sachs,Salary,Income,
+IND-0679,payroll deposit received,Salary,Income,
+IND-0680,PAYROLL DEPOSIT Wipro,Salary,Income,
+IND-0681,received salary for the month from Microsoft India,Salary,Income,
+IND-0682,SALARY CREDIT Akamai Technologies,Salary,Income,
+IND-0683,SALARY CREDIT Goldman Sachs,Salary,Income,
+IND-0684,SALARY CREDIT Google India,Salary,Income,
+IND-0685,SALARY CREDIT JP Morgan,Salary,Income,
+IND-0686,SALARY CREDIT TCS,Salary,Income,
+IND-0687,salary credited by Amazon India,Salary,Income,
+IND-0688,salary credited by employer this month,Salary,Income,
+IND-0689,salary credited by Google India,Salary,Income,
+IND-0690,salary credited by Microsoft India,Salary,Income,
+IND-0691,TCS SALARY MAR 2024,Salary,Income,
+IND-0692,ACH/TP ACH Amazon Shopping 5669748532,Shopping & Clothing,Expense,Shopping
+IND-0693,Amazon Shopping BANGALORE IN,Shopping & Clothing,Expense,Shopping
+IND-0694,bought clothes online from Ajio,Shopping & Clothing,Expense,Shopping
+IND-0695,bought clothes online from Flipkart,Shopping & Clothing,Expense,Shopping
+IND-0696,bought clothes online from Lifestyle Stores,Shopping & Clothing,Expense,Shopping
+IND-0697,bought clothes online from Max Fashion,Shopping & Clothing,Expense,Shopping
+IND-0698,bought clothes online from Myntra,Shopping & Clothing,Expense,Shopping
+IND-0699,bought clothes online from Zara,Shopping & Clothing,Expense,Shopping
+IND-0700,EMI Ajio,Shopping & Clothing,Expense,Shopping
+IND-0701,EMI Amazon ShoppingBANGALORE,Shopping & Clothing,Expense,Shopping
+IND-0702,EMI Amazon ShoppingCHENNAI,Shopping & Clothing,Expense,Shopping
+IND-0703,EMI Lifestyle StoresCHENNAI,Shopping & Clothing,Expense,Shopping
+IND-0704,EMI Reliance Trends,Shopping & Clothing,Expense,Shopping
+IND-0705,EMI Westside,Shopping & Clothing,Expense,Shopping
+IND-0706,EMI WestsidePUNE,Shopping & Clothing,Expense,Shopping
+IND-0707,Flipkart Ref#93676791,Shopping & Clothing,Expense,Shopping
+IND-0708,IMPS-6140323737-POOJA REDDY-IDFC-Flipkart,Shopping & Clothing,Expense,Shopping
+IND-0709,IMPS-7563434322-ANITA DESAI-AXIS-Myntra,Shopping & Clothing,Expense,Shopping
+IND-0710,Max Fashion,Shopping & Clothing,Expense,Shopping
+IND-0711,Max Fashion CHENNAI IN,Shopping & Clothing,Expense,Shopping
+IND-0712,Myntra,Shopping & Clothing,Expense,Shopping
+IND-0713,NEFT Dr-AXIS0000210-VIKAS SHARMA-Flipkart,Shopping & Clothing,Expense,Shopping
+IND-0714,NEFT Dr-ICICI0000736-VIKRAM NAIR-Nykaa Fashion,Shopping & Clothing,Expense,Shopping
+IND-0715,NEFT Dr-IDFC0000679-PRIYA GUPTA-H&M,Shopping & Clothing,Expense,Shopping
+IND-0716,NEFT Dr-KOTAK0000479-AMIT KAPOOR-Reliance Trends,Shopping & Clothing,Expense,Shopping
+IND-0717,NEFT Dr-SBI0000119-MEERA SHARMA-Zara,Shopping & Clothing,Expense,Shopping
+IND-0718,NEFT Dr-YES BANK0000110-SANJAY NAIR-Flipkart,Shopping & Clothing,Expense,Shopping
+IND-0719,NEFT Dr-YES BANK0000778-RAHUL VERMA-Nykaa Fashion,Shopping & Clothing,Expense,Shopping
+IND-0720,Nykaa Fashion Ref#60444384,Shopping & Clothing,Expense,Shopping
+IND-0721,online purchase from Myntra,Shopping & Clothing,Expense,Shopping
+IND-0722,paid Lifestyle Stores for new outfit,Shopping & Clothing,Expense,Shopping
+IND-0723,paid Reliance Trends for new outfit,Shopping & Clothing,Expense,Shopping
+IND-0724,POS Nykaa Fashion BANGALORE,Shopping & Clothing,Expense,Shopping
+IND-0725,shopping order placed on H&M,Shopping & Clothing,Expense,Shopping
+IND-0726,shopping order placed on Max Fashion,Shopping & Clothing,Expense,Shopping
+IND-0727,shopping order placed on Nykaa Fashion,Shopping & Clothing,Expense,Shopping
+IND-0728,shopping order placed on Reliance Trends,Shopping & Clothing,Expense,Shopping
+IND-0729,UPI-Amazon Shopping-vikas.793@okaxis-SBI-370661786-UPI,Shopping & Clothing,Expense,Shopping
+IND-0730,UPI-H&M-ritu.785@oksbi-ICICI-526716718-UPI,Shopping & Clothing,Expense,Shopping
+IND-0731,UPI/H&M/arjun.561@okicici/Payment/HDFC,Shopping & Clothing,Expense,Shopping
+IND-0732,UPI/H&M/pooja.280@oksbi/Payment/KOTAK,Shopping & Clothing,Expense,Shopping
+IND-0733,Zara PUNE IN,Shopping & Clothing,Expense,Shopping
+IND-0734,cab ride booked with FASTag Recharge,Transportation & Gas,Expense,Transport
+IND-0735,cab ride booked with IRCTC,Transportation & Gas,Expense,Transport
+IND-0736,fuel filled at FASTag Recharge,Transportation & Gas,Expense,Transport
+IND-0737,fuel filled at Ola Cabs,Transportation & Gas,Expense,Transport
+IND-0738,HP Petrol Pump GURGAON IN,Transportation & Gas,Expense,Transport
+IND-0739,HP Petrol Pump HYDERABAD IN,Transportation & Gas,Expense,Transport
+IND-0740,HP Petrol Pump Ref#53408088,Transportation & Gas,Expense,Transport
+IND-0741,IMPS-7495668610-MANOJ JOSHI-AXIS-IRCTC,Transportation & Gas,Expense,Transport
+IND-0742,Indian Oil Petrol Pump BANGALORE IN,Transportation & Gas,Expense,Transport
+IND-0743,IRCTC Ref#16761747,Transportation & Gas,Expense,Transport
+IND-0744,Namma Metro Ref#10183751,Transportation & Gas,Expense,Transport
+IND-0745,NEFT Dr-AXIS0000275-ANITA RAO-IRCTC,Transportation & Gas,Expense,Transport
+IND-0746,NEFT Dr-HDFC0000205-VIKRAM REDDY-Uber,Transportation & Gas,Expense,Transport
+IND-0747,NEFT Dr-IDFC0000806-NEHA VERMA-Park+ Parking,Transportation & Gas,Expense,Transport
+IND-0748,NEFT Dr-YES BANK0000262-NEHA GUPTA-Park+ Parking,Transportation & Gas,Expense,Transport
+IND-0749,Ola Cabs,Transportation & Gas,Expense,Transport
+IND-0750,Ola Cabs DELHI IN,Transportation & Gas,Expense,Transport
+IND-0751,Ola Cabs GURGAON IN,Transportation & Gas,Expense,Transport
+IND-0752,Ola Cabs PUNE IN,Transportation & Gas,Expense,Transport
+IND-0753,paid HP Petrol Pump for a ride,Transportation & Gas,Expense,Transport
+IND-0754,paid Indian Oil Petrol Pump for a ride,Transportation & Gas,Expense,Transport
+IND-0755,paid IRCTC for a ride,Transportation & Gas,Expense,Transport
+IND-0756,paid Namma Metro for a ride,Transportation & Gas,Expense,Transport
+IND-0757,paid Ola Cabs for a ride,Transportation & Gas,Expense,Transport
+IND-0758,paid Park+ Parking for a ride,Transportation & Gas,Expense,Transport
+IND-0759,Park+ Parking,Transportation & Gas,Expense,Transport
+IND-0760,petrol bill at Bharat Petroleum,Transportation & Gas,Expense,Transport
+IND-0761,petrol bill at Indian Oil Petrol Pump,Transportation & Gas,Expense,Transport
+IND-0762,petrol bill at IRCTC,Transportation & Gas,Expense,Transport
+IND-0763,petrol bill at Namma Metro,Transportation & Gas,Expense,Transport
+IND-0764,POS Bharat Petroleum BANGALORE,Transportation & Gas,Expense,Transport
+IND-0765,POS FASTag Recharge CHENNAI,Transportation & Gas,Expense,Transport
+IND-0766,POS FASTag Recharge PUNE,Transportation & Gas,Expense,Transport
+IND-0767,POS HP Petrol Pump HYDERABAD,Transportation & Gas,Expense,Transport
+IND-0768,POS Rapido CHENNAI,Transportation & Gas,Expense,Transport
+IND-0769,Uber,Transportation & Gas,Expense,Transport
+IND-0770,UPI-Bharat Petroleum-amit.506@okaxis-IDFC-744034462-UPI,Transportation & Gas,Expense,Transport
+IND-0771,UPI-IRCTC-kavya.441@okaxis-IDFC-151593788-UPI,Transportation & Gas,Expense,Transport
+IND-0772,UPI-Ola Cabs-anita.619@ybl-SBI-457848634-UPI,Transportation & Gas,Expense,Transport
+IND-0773,UPI/HP Petrol Pump/pooja.703@oksbi/Payment/SBI,Transportation & Gas,Expense,Transport
+IND-0774,UPI/HP Petrol Pump/suresh.991@okicici/Payment/AXIS,Transportation & Gas,Expense,Transport
+IND-0775,UPI/Ola Cabs/manoj.549@oksbi/Payment/YES BANK,Transportation & Gas,Expense,Transport
+IND-0776,UPI/Rapido/vikas.157@okaxis/Payment/AXIS,Transportation & Gas,Expense,Transport
+IND-0777,ACH/TP ACH Air India 1772669210,Travel,Expense,Other
+IND-0778,ACH/TP ACH Air India 1798996752,Travel,Expense,Other
+IND-0779,ACH/TP ACH Airbnb 5385603975,Travel,Expense,Other
+IND-0780,ACH/TP ACH Akasa Air 7839449587,Travel,Expense,Other
+IND-0781,ACH/TP ACH IndiGo Airlines 1790278333,Travel,Expense,Other
+IND-0782,Air India,Travel,Expense,Other
+IND-0783,Airbnb,Travel,Expense,Other
+IND-0784,Airbnb GURGAON IN,Travel,Expense,Other
+IND-0785,Cleartrip,Travel,Expense,Other
+IND-0786,Cleartrip Ref#45710864,Travel,Expense,Other
+IND-0787,EMI Airbnb,Travel,Expense,Other
+IND-0788,EMI Cleartrip,Travel,Expense,Other
+IND-0789,EMI CleartripBANGALORE,Travel,Expense,Other
+IND-0790,EMI Goibibo,Travel,Expense,Other
+IND-0791,EMI GoibiboCHENNAI,Travel,Expense,Other
+IND-0792,EMI GoibiboGURGAON,Travel,Expense,Other
+IND-0793,EMI IndiGo Airlines,Travel,Expense,Other
+IND-0794,flight booking on Airbnb,Travel,Expense,Other
+IND-0795,flight booking on Cleartrip,Travel,Expense,Other
+IND-0796,flight booking on OYO Rooms,Travel,Expense,Other
+IND-0797,flight booking on Vistara,Travel,Expense,Other
+IND-0798,hotel booked through Cleartrip,Travel,Expense,Other
+IND-0799,hotel booked through MakeMyTrip,Travel,Expense,Other
+IND-0800,IMPS-1263901434-AMIT MALHOTRA-HDFC-Vistara,Travel,Expense,Other
+IND-0801,IMPS-2177132972-RITU SHARMA-AXIS-MakeMyTrip,Travel,Expense,Other
+IND-0802,IndiGo Airlines Ref#79646706,Travel,Expense,Other
+IND-0803,NEFT Dr-HDFC0000658-DIVYA GUPTA-Akasa Air,Travel,Expense,Other
+IND-0804,NEFT Dr-KOTAK0000874-KARAN IYER-Cleartrip,Travel,Expense,Other
+IND-0805,OYO Rooms Ref#05817466,Travel,Expense,Other
+IND-0806,OYO Rooms Ref#53621743,Travel,Expense,Other
+IND-0807,RedBus Ref#13247144,Travel,Expense,Other
+IND-0808,train ticket booked via Akasa Air,Travel,Expense,Other
+IND-0809,train ticket booked via Cleartrip,Travel,Expense,Other
+IND-0810,train ticket booked via RedBus,Travel,Expense,Other
+IND-0811,travel booking payment to Air India,Travel,Expense,Other
+IND-0812,travel booking payment to Vistara,Travel,Expense,Other
+IND-0813,UPI-IndiGo Airlines-ritu.359@ybl-ICICI-713783138-UPI,Travel,Expense,Other
+IND-0814,UPI/Akasa Air/pooja.716@okicici/Payment/IDFC,Travel,Expense,Other
+IND-0815,Vistara,Travel,Expense,Other
+IND-0816,Vistara CHENNAI IN,Travel,Expense,Other
+IND-0817,ACH/TP ACH ACT Fibernet 0069974068,Utilities,Expense,Other
+IND-0818,ACH/TP ACH Adani Electricity 2089341934,Utilities,Expense,Other
+IND-0819,ACH/TP ACH Airtel Postpaid 4570271159,Utilities,Expense,Other
+IND-0820,ACH/TP ACH Tata Power 0814679471,Utilities,Expense,Other
+IND-0821,ACH/TP ACH Tata Power 1987998370,Utilities,Expense,Other
+IND-0822,ACH/TP ACH Tata Power 3981332608,Utilities,Expense,Other
+IND-0823,ACH/TP ACH Tata Power 8425099296,Utilities,Expense,Other
+IND-0824,Adani Electricity BANGALORE IN,Utilities,Expense,Other
+IND-0825,Adani Electricity CHENNAI IN,Utilities,Expense,Other
+IND-0826,Bangalore Water Board PUNE IN,Utilities,Expense,Other
+IND-0827,BESCOM HYDERABAD IN,Utilities,Expense,Other
+IND-0828,BSES Rajdhani,Utilities,Expense,Other
+IND-0829,BSES Rajdhani Ref#90723155,Utilities,Expense,Other
+IND-0830,IMPS-1372363646-MEERA GUPTA-YES BANK-Vodafone Idea,Utilities,Expense,Other
+IND-0831,IMPS-7108629142-ARJUN JOSHI-ICICI-BESCOM,Utilities,Expense,Other
+IND-0832,IMPS-8799789728-KAVYA JOSHI-HDFC-BSES Rajdhani,Utilities,Expense,Other
+IND-0833,internet bill paid to ACT Fibernet,Utilities,Expense,Other
+IND-0834,internet bill paid to BSES Rajdhani,Utilities,Expense,Other
+IND-0835,internet bill paid to Tata Power,Utilities,Expense,Other
+IND-0836,Jio Fiber Ref#59828487,Utilities,Expense,Other
+IND-0837,monthly Jio Fiber bill payment,Utilities,Expense,Other
+IND-0838,monthly Tata Power bill payment,Utilities,Expense,Other
+IND-0839,monthly Vodafone Idea bill payment,Utilities,Expense,Other
+IND-0840,paid electricity bill to Adani Electricity,Utilities,Expense,Other
+IND-0841,paid electricity bill to BSES Rajdhani,Utilities,Expense,Other
+IND-0842,paid electricity bill to Vodafone Idea,Utilities,Expense,Other
+IND-0843,POS BSES Rajdhani CHENNAI,Utilities,Expense,Other
+IND-0844,POS Vodafone Idea DELHI,Utilities,Expense,Other
+IND-0845,UPI-Tata Power-sneha.953@okhdfcbank-SBI-692624239-UPI,Utilities,Expense,Other
+IND-0846,UPI/Airtel Postpaid/amit.778@okhdfcbank/Payment/HDFC,Utilities,Expense,Other
+IND-0847,UPI/Bangalore Water Board/suresh.382@okicici/Payment/HDFC,Utilities,Expense,Other
+IND-0848,UPI/Bangalore Water Board/vikram.743@paytm/Payment/ICICI,Utilities,Expense,Other
+IND-0849,UPI/BSES Rajdhani/anjali.810@okhdfcbank/Payment/AXIS,Utilities,Expense,Other
+IND-0850,UPI/BSES Rajdhani/priya.416@paytm/Payment/IDFC,Utilities,Expense,Other
+IND-0851,UPI/Jio Fiber/sneha.579@okaxis/Payment/ICICI,Utilities,Expense,Other
+IND-0852,UPI/Vodafone Idea/arjun.108@okhdfcbank/Payment/YES BANK,Utilities,Expense,Other
+IND-0853,UPI/Vodafone Idea/meera.760@okaxis/Payment/AXIS,Utilities,Expense,Other
+IND-0854,utility bill for ACT Fibernet,Utilities,Expense,Other
+IND-0855,utility bill for Airtel Postpaid,Utilities,Expense,Other
+IND-0856,utility bill for Bangalore Water Board,Utilities,Expense,Other
+IND-0857,utility bill for Tata Power,Utilities,Expense,Other
+IND-0858,utility bill for Vodafone Idea,Utilities,Expense,Other
+IND-0859,Vodafone Idea GURGAON IN,Utilities,Expense,Other
