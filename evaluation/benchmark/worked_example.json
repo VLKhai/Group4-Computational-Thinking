@@ -1,0 +1,191 @@
+{
+  "description": "Labelled benchmark converted from the currently available worked-example sample.",
+  "source": "data/samples/worked_example.txt",
+  "available_item_count": 7,
+  "expected_worked_example_item_count": 36,
+  "note": "The repository currently contains 7 worked-example input items, not the 36 items described in the proposal. This benchmark therefore covers only those 7 available items.",
+  "evaluation_date": "20/10/2026",
+  "expected_transaction_fields": [
+    "id",
+    "date",
+    "sources",
+    "merchant",
+    "description",
+    "category",
+    "subcategory",
+    "type",
+    "amount",
+    "status"
+  ],
+  "items": [
+    {
+      "id": "I01",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx +3,000,000VND luc 08:30 01/10/2026. ND: Me gui tien thang 10"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T01",
+          "date": "01/10/2026",
+          "sources": ["Bank message"],
+          "merchant": "Allowance from parents",
+          "description": "Me gui tien thang 10",
+          "category": "Income",
+          "subcategory": null,
+          "type": "Income",
+          "amount": 3000000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I02",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -45,000VND luc 08:12 05/10/2026. ND: HIGHLANDS COFFEE"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T02",
+          "date": "05/10/2026",
+          "sources": ["Bank message"],
+          "merchant": "Highlands Coffee",
+          "description": "HIGHLANDS COFFEE",
+          "category": "Food",
+          "subcategory": "Coffee",
+          "type": "Expense",
+          "amount": 45000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I03",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: Account 0123xxx -80,000VND at 12:05 08/10/2026. Desc: chuyen tien an trua"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T03",
+          "date": "08/10/2026",
+          "sources": ["Bank message"],
+          "merchant": "Lunch transfer",
+          "description": "chuyen tien an trua",
+          "category": "Food",
+          "subcategory": "Meals",
+          "type": "Expense",
+          "amount": 80000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I04",
+      "input": {
+        "channel": "manual",
+        "raw": "12/10 | 35k | an trua can tin"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T04",
+          "date": "12/10/2026",
+          "sources": ["Manual entry"],
+          "merchant": "Canteen lunch (cash)",
+          "description": "an trua can tin",
+          "category": "Food",
+          "subcategory": "Meals",
+          "type": "Expense",
+          "amount": 35000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I05",
+      "input": {
+        "channel": "voice",
+        "raw": "hom nay an trua can tin 35 nghin"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T05",
+          "date": "20/10/2026",
+          "sources": ["Voice"],
+          "merchant": "Canteen lunch (cash)",
+          "description": "an trua can tin",
+          "category": "Food",
+          "subcategory": "Meals",
+          "type": "Expense",
+          "amount": 35000,
+          "status": "Confirmed"
+        },
+        "questions": [
+          {
+            "kind": "missing_field",
+            "message": "When did 'an trua can tin' happen? Leaving it blank uses today's date."
+          }
+        ]
+      }
+    },
+    {
+      "id": "I06",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -500,000VND luc 19:40 15/10/2026. ND: Nap tien vi MoMo"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T06",
+          "date": "15/10/2026",
+          "sources": ["Bank message"],
+          "merchant": "MoMo top-up",
+          "description": "Nap tien vi MoMo",
+          "category": null,
+          "subcategory": null,
+          "type": "Transfer",
+          "amount": 500000,
+          "status": "Excluded"
+        },
+        "questions": [
+          {
+            "kind": "transfer",
+            "message": "Transfer between your own accounts. It is not counted as income or expense."
+          }
+        ]
+      }
+    },
+    {
+      "id": "I07",
+      "input": {
+        "channel": "manual",
+        "raw": "| 40k | cafe with friends"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T07",
+          "date": "20/10/2026",
+          "sources": ["Manual entry"],
+          "merchant": "Cafe with friends",
+          "description": "cafe with friends",
+          "category": "Food",
+          "subcategory": "Coffee",
+          "type": "Expense",
+          "amount": 40000,
+          "status": "Confirmed"
+        },
+        "questions": [
+          {
+            "kind": "missing_field",
+            "message": "When did 'cafe with friends' happen? Leaving it blank uses today's date."
+          }
+        ]
+      }
+    }
+  ]
+}
