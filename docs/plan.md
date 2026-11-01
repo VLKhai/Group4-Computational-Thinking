@@ -1,5 +1,7 @@
 # Kế hoạch 6 tuần — Smart Personal Finance Assistant
 
+> **Đã thay thế:** dùng [Plan.pdf](Plan.pdf) (3 tuần cuối, 7 thành viên). Từ ADR 0005, hệ thống không dùng LLM trả phí.
+
 Phạm vi: hoàn thành hệ thống (code + evaluation + tài liệu kỹ thuật). **Không gồm** report cuối và demo/slides.
 
 Thời gian: **Tuần 1 bắt đầu thứ Hai 26/10/2026 → code freeze Chủ nhật 06/12/2026.**

@@ -8,7 +8,7 @@ summary, per-category budget status and concrete savings advice. It asks the use
 of guessing when something is missing, unreadable or ambiguous.
 
 **Approach:** hybrid — deterministic rules for every number, AI only for reading hard inputs
-(see [ADR 0001](docs/adr/0001-hybrid-approach.md)). Scope: one user, one calendar month,
+(see [ADR 0001](docs/adr/0001-hybrid-approach.md) and [ADR 0005](docs/adr/0005-llm-provider.md)). Scope: one user, one calendar month,
 VND only, six categories (Food, Transport, Education, Entertainment, Shopping, Other).
 
 ## Setup
@@ -23,7 +23,7 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install -r requirements-dev.txt
-cp .env.example .env          # only needed for the LLM / OCR phases
+cp .env.example .env          # only needed for OCR / speech-to-text
 ```
 
 ## Run
@@ -63,7 +63,7 @@ docs/                   Architecture, ADRs, risk pack, team logbook
 - [ ] Phase 2 — Dedup, internal-transfer and clarification rules (transfer keywords done)
 - [x] Phase 3 — Keyword classifier + summary + budget status
 - [ ] Phase 4 — Greedy recommendation algorithm
-- [ ] Phase 5 — OCR + LLM fallback for images; speech-to-text for voice
+- [ ] Phase 5 — OCR for images; speech-to-text for voice
 - [ ] Phase 6 — Full interface (microphone button, uploads)
 
 ## Team

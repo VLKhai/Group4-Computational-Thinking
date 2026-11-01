@@ -5,7 +5,7 @@ User (web / chat): voice · manual entry · evidence
             │
             ▼
 Reader layer   (src/finance_assistant/readers/)
-  speech-to-text | regex (bank, manual) | OCR | LLM fallback
+  speech-to-text | regex (bank, manual) | OCR
             │  Draft
             ▼
 Logic layer    (src/finance_assistant/logic/)
@@ -25,7 +25,7 @@ Output layer   (mobile/ via api.py)
 | B1 Normalise | `logic/normalise.py` | done |
 | B2 Dedup | `logic/dedup.py` | TODO (phase 2) |
 | B3 Transfers | `logic/transfers.py` | keyword rules done; opposite-sign match TODO |
-| B4 Classify | `logic/classify.py` | keywords done; LLM fallback TODO |
+| B4 Classify | `logic/classify.py` | keywords done; remembering user choices TODO |
 | C1/C2 Summary, budget | `logic/summary.py` | done |
 | D1 Recommend | `logic/recommend.py` | basic; greedy TODO (phase 4) |
 
