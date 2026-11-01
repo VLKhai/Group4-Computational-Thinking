@@ -39,12 +39,34 @@ def test_entry_outside_the_month_is_flagged():
     assert data["outside_month"] == ["T01"]
 
 
-def test_invalid_date_in_bank_message_reports_the_item():
+def test_invalid_date_in_bank_message_asks_about_that_item_only():
     good = "VCB: TK 0123xxx -45,000VND luc 08:12 05/10/2026. ND: HIGHLANDS"
-    bad = "VCB: TK 0123xxx -45,000VND luc 08:12 99/99/2026. ND: HIGHLANDS"
+    bad = "VCB: TK 0123xxx -45,000VND luc 08:12 99/99/2026. ND: an 30k"
     response = analyze(("bank", good), ("bank", bad))
-    assert response.status_code == 422
-    assert response.json()["detail"]["index"] == 1
+    assert response.status_code == 200
+    data = response.json()
+    assert data["summary"]["total_expenses"] == 45_000
+    assert [q["kind"] for q in data["questions"]].count("unreadable") == 1
+    assert data["routes"][1] == {"requested": "bank", "used": None, "fallback": False}
+
+
+def test_auto_channel_routes_each_item():
+    bank = "VCB: TK 0123xxx -45,000VND luc 08:12 05/10/2026. ND: HIGHLANDS COFFEE"
+    data = analyze(("auto", bank), ("auto", "12/10 | 35k | an trua can tin")).json()
+    assert [r["used"] for r in data["routes"]] == ["bank", "manual"]
+    assert data["summary"]["total_expenses"] == 80_000
+    assert not [q for q in data["questions"] if q["kind"] == "routed"]
+
+
+def test_wrong_channel_is_read_and_the_user_is_told():
+    bank = "VCB: TK 0123xxx -45,000VND luc 08:12 05/10/2026. ND: HIGHLANDS COFFEE"
+    data = analyze(("manual", bank)).json()
+    assert data["routes"] == [{"requested": "manual", "used": "bank", "fallback": True}]
+    assert data["summary"]["total_expenses"] == 45_000
+    routed = [q for q in data["questions"] if q["kind"] == "routed"]
+    assert len(routed) == 1
+    assert routed[0]["transaction_id"] == "T01"
+    assert "a bank message" in routed[0]["message"]
 
 
 def test_rejects_unknown_channel_and_empty_request():
@@ -82,6 +104,12 @@ def test_finished_readers_reach_the_app_without_api_changes(monkeypatch):
     }
     audio = {"file": ("a.wav", b"wav", "audio/wav")}
     assert client.post("/api/voice", files=audio).json() == {"transcript": "an trua 35 nghin"}
+
+
+@pytest.mark.parametrize("scenario", ["router-auto", "router-fallback"])
+def test_router_scenarios_pass(scenario):
+    data = client.post(f"/api/scenarios/{scenario}/run").json()
+    assert data["passed"], data["checks"]
 
 
 def test_unknown_scenario_is_404():

@@ -67,7 +67,7 @@ def detect_channel(text: str) -> str | None:
 
 
 def route_item(channel: str, content: str, today: date) -> Routed:
-    if channel != "auto" and channel != "receipt" and channel not in CHANNEL_LABELS:
+    if channel not in {*CHANNEL_LABELS, "auto", "receipt"}:
         raise ValueError(f"Unknown channel: {channel}")
 
     if channel == "receipt":
