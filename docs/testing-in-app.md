@@ -1,5 +1,17 @@
 # Test your module in the app
 
+## Set up the LLM key
+
+Only needed for work that calls the LLM. Copy `.env.example` to `.env`, put the key from Khoa in
+`LLM_API_KEY`, then check it with:
+
+```bash
+PYTHONPATH=src python -m finance_assistant.llm
+```
+
+On Windows PowerShell, run ```='src'``` first. Never commit `.env` or paste the key in
+chat. Use `finance_assistant/llm.py` to create clients, and mock it in tests.
+
 ## Start the API
 
 ```bash
