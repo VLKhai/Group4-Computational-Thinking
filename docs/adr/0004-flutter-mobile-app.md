@@ -15,7 +15,6 @@ does not run on Android, and every pair needs a way to try its module in the rea
 - `src/finance_assistant/api.py`: a thin FastAPI layer over the pipeline and readers. The app
   only displays what it returns; it computes no totals itself.
 - The app reaches the API over the network (emulator, or the same Wi-Fi for a real phone).
-  LLM keys stay on the server, never in the APK.
 - Test Lab tab: scenarios in `data/samples/scenarios.json` run the real pipeline and show their
   checks and a snapshot after each stage. An unbuilt reader answers HTTP 501 and names itself.
 
