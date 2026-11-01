@@ -11,7 +11,7 @@ import '../state.dart';
 import '../theme.dart';
 import '../widgets/common.dart' as common show Banner;
 
-enum AddTab { receipt, voice, manual, bank }
+enum AddTab { auto, receipt, voice, manual, bank }
 
 Future<void> showAddSheet(BuildContext context, {AddTab tab = AddTab.manual}) {
   return showModalBottomSheet(
@@ -53,6 +53,7 @@ class _AddSheetState extends State<_AddSheet> {
           SegmentedButton<AddTab>(
             showSelectedIcon: false,
             segments: const [
+              ButtonSegment(value: AddTab.auto, label: Text('Auto')),
               ButtonSegment(value: AddTab.receipt, label: Text('Scan')),
               ButtonSegment(value: AddTab.voice, label: Text('Voice')),
               ButtonSegment(value: AddTab.manual, label: Text('Type')),
@@ -67,6 +68,13 @@ class _AddSheetState extends State<_AddSheet> {
             curve: Curves.easeOutCubic,
             alignment: Alignment.topCenter,
             child: switch (_tab) {
+              AddTab.auto => _LinesTab(
+                  key: const ValueKey('auto'),
+                  channel: 'auto',
+                  hint: 'Paste anything, one per line. We work out how to read each one.',
+                  placeholder: 'hom nay an trua can tin 35 nghin',
+                  onAdd: _add,
+                ),
               AddTab.receipt => _ReceiptTab(onAdd: _add),
               AddTab.voice => _VoiceTab(onAdd: _add),
               AddTab.manual => _LinesTab(

@@ -15,10 +15,9 @@ String defaultServerUrl() {
 }
 
 class ApiException implements Exception {
-  ApiException(this.message, {this.itemIndex, this.notBuilt = false});
+  ApiException(this.message, {this.notBuilt = false});
 
   final String message;
-  final int? itemIndex;
 
   /// The backend module behind this feature is not implemented yet (HTTP 501).
   final bool notBuilt;
@@ -75,6 +74,19 @@ class Question {
   final String? transactionId;
 }
 
+class RouteInfo {
+  RouteInfo(Map<String, dynamic> j)
+      : requested = j['requested'],
+        used = j['used'],
+        fallback = j['fallback'];
+
+  final String requested;
+
+  /// Null when no reader could use the item.
+  final String? used;
+  final bool fallback;
+}
+
 class CategoryStatus {
   CategoryStatus(Map<String, dynamic> j)
       : category = j['category'],
@@ -101,6 +113,7 @@ class Report {
         transactions = [for (final t in j['transactions']) Transaction(t)],
         advice = List<String>.from(j['advice']),
         questions = [for (final q in j['questions']) Question(q)],
+        routes = [for (final r in j['routes']) RouteInfo(r)],
         daily = {for (final d in j['daily_expenses']) d['date'] as String: d['amount'] as int},
         outsideMonth = Set<String>.from(j['outside_month']);
 
@@ -113,6 +126,7 @@ class Report {
   final List<Transaction> transactions;
   final List<String> advice;
   final List<Question> questions;
+  final List<RouteInfo> routes;
   final Map<String, int> daily;
   final Set<String> outsideMonth;
 }
@@ -203,7 +217,6 @@ class ApiClient {
         : 'The server rejected the request (${response.statusCode}).';
     throw ApiException(
       message,
-      itemIndex: detail is Map ? detail['index'] as int? : null,
       notBuilt: response.statusCode == 501,
     );
   }

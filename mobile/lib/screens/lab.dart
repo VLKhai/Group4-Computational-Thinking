@@ -220,6 +220,28 @@ class _ScenarioDetail extends StatelessWidget {
               ),
             ),
           ),
+          const SectionTitle('Routing'),
+          Card(
+            child: Column(
+              children: [
+                for (final r in result.report.routes)
+                  ListTile(
+                    dense: true,
+                    leading: Icon(
+                      r.used == null
+                          ? Icons.help_outline_rounded
+                          : r.fallback
+                              ? Icons.alt_route_rounded
+                              : Icons.arrow_forward_rounded,
+                      color: r.used == null ? critical : (r.fallback ? warning : good),
+                    ),
+                    title: Text('${r.requested} → ${r.used ?? 'asks the user'}',
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: r.fallback ? const Text('Fallback') : null,
+                  ),
+              ],
+            ),
+          ),
           const SectionTitle('Pipeline stages'),
           for (final stage in result.trace)
             Padding(

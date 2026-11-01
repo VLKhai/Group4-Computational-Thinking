@@ -28,6 +28,7 @@ and the transactions after each pipeline stage.
 
 | Your module | Test Lab scenario | Also try in the app |
 |---|---|---|
+| `router.py` | One box; Wrong tab and broken input | Add > Auto: paste different formats |
 | `logic/dedup.py` | Receipt + bank message counted once | Open the scenario's data in the app |
 | `logic/transfers.py` | VCB -500k and MoMo +500k excluded; "tra tien" | Needs your attention on Home |
 | `logic/classify.py` | Unknown merchant asks for a category | Add a record with an unknown name |

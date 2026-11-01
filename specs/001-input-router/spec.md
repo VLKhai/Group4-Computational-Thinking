@@ -55,5 +55,6 @@ Numbers come from `docs/use-cases.md` UC1, UC3 and UC9.
 
 - A sentence with no sign is read as an expense, so `me gui 3 trieu` under `auto` becomes an
   expense of 3,000,000. This is how `parse_transcript` already behaves.
+- The `unreadable` message says the amount could not be read, even when the date is what failed.
 - Items declared as `voice` still go straight to the voice reader, so these checks do not apply
   to them until a reader fails.

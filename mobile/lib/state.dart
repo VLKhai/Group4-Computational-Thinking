@@ -37,21 +37,18 @@ class AppState extends ChangeNotifier {
   Report? report;
   bool busy = false;
   String? error;
-  int? badItem;
 
   ApiClient get api => ApiClient(serverUrl);
 
   Future<void> refresh() async {
     busy = true;
     error = null;
-    badItem = null;
     notifyListeners();
     try {
       month = (await api.config())['month'] as String;
       report = items.isEmpty ? null : await api.analyze(items, today);
     } on ApiException catch (e) {
       error = e.message;
-      badItem = e.itemIndex;
     }
     busy = false;
     notifyListeners();
