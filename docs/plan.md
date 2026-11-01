@@ -13,7 +13,7 @@ Thời gian: **Tuần 1 bắt đầu thứ Hai 26/10/2026 → code freeze Chủ 
 | A — Làm sạch dữ liệu | Võ Lâm Khải, Hoàng Đôn Thiện Hòa | B2 dedup, B3 transfers, D2 clarification; **Hòa: lead evaluation** | R2, R8 |
 | B — Phân loại & lời khuyên | Hoàng Thiện Nhân, Bùi Viết Thành | B4 classify (history + LLM gợi ý), D1 greedy recommend, baseline | R2, R4 |
 | C — Đọc ảnh | Phan Đình Huy, Hoàng Thanh Tùng | OCR, parser screenshot, LLM fallback; **Tùng: lead safety (R7)** | R3, R4, R7 |
-| D — Giọng nói & giao diện | Lê Quang Nhật, Nguyễn Đăng Khoa | Speech-to-text, Streamlit UI; **Khoa: integration, review, kiến trúc** | R5, R6 |
+| D — Giọng nói & giao diện | Lê Quang Nhật, Nguyễn Đăng Khoa | Speech-to-text, Flutter app (ADR 0004); **Khoa: integration, review, kiến trúc** | R5, R6 |
 
 Mọi người đều phải có commit code, test case và một phần tài liệu (theo yêu cầu "every member contributes across analysis, design, implementation, evaluation").
 

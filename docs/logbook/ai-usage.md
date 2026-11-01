@@ -6,3 +6,4 @@ Course policy: AI output is not evidence by itself; we verify and test everythin
 |---|---|---|---|---|
 | 21/10/2026 | | Claude Code | Initial repository scaffold (structure, parsers, tests) | Ran `pytest` (20 passed); reviewed code against Report §2–3 |
 | 23/10/2026 | Khoa | Claude Code | Draft of use cases / success criteria (R1); issue-creation script for the plan | Checked each use case against Report §2.4–2.5; targets marked *(proposed)* for team review |
+| 02/11/2026 | Khoa | Claude Code | FastAPI layer and Flutter app with Test Lab (ADR 0004) | Ran `pytest`, `flutter analyze` and `flutter test`; checked the APK on an Android emulator against the real API |

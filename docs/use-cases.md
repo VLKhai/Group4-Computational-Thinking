@@ -43,7 +43,7 @@ Each use case is a test scenario. "Capability" maps to the course requirements
 - No multi-user / family budgets; one user, one calendar month at a time.
 - No financial product recommendations (funds, credit cards).
 - The assistant never moves money or makes payments.
-- No mobile app; a web prototype (Streamlit) is enough.
+- No app-store release; an Android prototype (Flutter, ADR 0004) is enough.
 
 ## Constraints
 

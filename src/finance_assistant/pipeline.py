@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import date
 
@@ -17,6 +18,7 @@ from finance_assistant.models import (
     MonthlySummary,
     Preferences,
     Question,
+    Source,
     Transaction,
     TxStatus,
 )
@@ -42,6 +44,8 @@ def read_item(channel: str, content: str, today: date) -> Draft:
         return parse_manual_entry(content, today)
     if channel == "voice":
         return parse_transcript(content, today)
+    if channel == "receipt":  # a receipt the user confirmed, in manual-entry format
+        return parse_manual_entry(content, today, source=Source.RECEIPT)
     raise ValueError(f"Unknown channel: {channel}")
 
 
@@ -51,7 +55,14 @@ def run(
     prefs: Preferences,
     keywords: dict[str, list[str]],
     today: date | None = None,
+    trace: list[dict] | None = None,
 ) -> Report:
+    """Run all stages. If `trace` is given, a snapshot after each stage is appended to it."""
+
+    def snapshot(stage: str) -> None:
+        if trace is not None:
+            trace.append({"stage": stage, "transactions": deepcopy(records)})
+
     today = today or date.today()
     records: list[Transaction] = []
     questions: list[Question] = []
@@ -72,11 +83,15 @@ def run(
             ))
         records.append(normalise(draft, f"T{len(records) + 1:02d}"))
 
+    snapshot("A-B1 Read + normalise")
     records = remove_duplicates(records, questions)
+    snapshot("B2 Dedup")
     records = mark_internal_transfers(records, prefs.own_accounts, questions)
+    snapshot("B3 Transfers")
     for r in records:
         if r.status is not TxStatus.EXCLUDED:
             classify(r, keywords, questions)
+    snapshot("B4 Classify")
 
     valid = [r for r in records if r.status is TxStatus.CONFIRMED]
     summary = monthly_summary(valid, prefs.savings_goal)

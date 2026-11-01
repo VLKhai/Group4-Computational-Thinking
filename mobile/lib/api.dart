@@ -1,0 +1,256 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
+
+/// Override with `--dart-define=API_URL=http://192.168.1.5:8000`, or in Settings.
+String defaultServerUrl() {
+  const configured = String.fromEnvironment('API_URL');
+  if (configured.isNotEmpty) return configured;
+  // The Android emulator reaches the host computer through 10.0.2.2.
+  return !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+      ? 'http://10.0.2.2:8000'
+      : 'http://127.0.0.1:8000';
+}
+
+class ApiException implements Exception {
+  ApiException(this.message, {this.itemIndex, this.notBuilt = false});
+
+  final String message;
+  final int? itemIndex;
+
+  /// The backend module behind this feature is not implemented yet (HTTP 501).
+  final bool notBuilt;
+
+  @override
+  String toString() => message;
+}
+
+class Item {
+  const Item(this.channel, this.content);
+
+  factory Item.fromJson(Map<String, dynamic> json) =>
+      Item(json['channel'] as String, json['content'] as String);
+
+  final String channel;
+  final String content;
+
+  Map<String, dynamic> toJson() => {'channel': channel, 'content': content};
+}
+
+class Transaction {
+  Transaction(Map<String, dynamic> j)
+      : id = j['id'],
+        date = j['date'],
+        amount = j['amount'],
+        type = j['type'],
+        merchant = j['merchant'] ?? '',
+        category = j['category'],
+        subcategory = j['subcategory'],
+        sources = List<String>.from(j['sources'] ?? const []),
+        status = j['status'];
+
+  final String id;
+  final String date;
+  final int amount;
+  final String type;
+  final String merchant;
+  final String? category;
+  final String? subcategory;
+  final List<String> sources;
+  final String status;
+
+  bool get counted => status == 'Confirmed';
+}
+
+class Question {
+  Question(Map<String, dynamic> j)
+      : kind = j['kind'],
+        message = j['message'],
+        transactionId = j['transaction_id'];
+
+  final String kind;
+  final String message;
+  final String? transactionId;
+}
+
+class CategoryStatus {
+  CategoryStatus(Map<String, dynamic> j)
+      : category = j['category'],
+        spent = j['spent'],
+        limit = j['limit'],
+        percent = (j['percent'] as num).toDouble(),
+        level = j['level'];
+
+  final String category;
+  final int spent;
+  final int limit;
+  final double percent;
+  final String level;
+}
+
+class Report {
+  Report(Map<String, dynamic> j)
+      : income = j['summary']['total_income'],
+        expenses = j['summary']['total_expenses'],
+        remaining = j['summary']['remaining'],
+        savingsGoal = j['summary']['savings_goal'],
+        goalAchieved = j['summary']['goal_achieved'],
+        budget = [for (final b in j['budget']) CategoryStatus(b)],
+        transactions = [for (final t in j['transactions']) Transaction(t)],
+        advice = List<String>.from(j['advice']),
+        questions = [for (final q in j['questions']) Question(q)],
+        daily = {for (final d in j['daily_expenses']) d['date'] as String: d['amount'] as int},
+        outsideMonth = Set<String>.from(j['outside_month']);
+
+  final int income;
+  final int expenses;
+  final int remaining;
+  final int savingsGoal;
+  final bool goalAchieved;
+  final List<CategoryStatus> budget;
+  final List<Transaction> transactions;
+  final List<String> advice;
+  final List<Question> questions;
+  final Map<String, int> daily;
+  final Set<String> outsideMonth;
+}
+
+class ReceiptDraft {
+  ReceiptDraft(Map<String, dynamic> j)
+      : amount = j['amount'],
+        date = j['date'],
+        description = j['description'] ?? '';
+
+  final int? amount;
+  final String? date;
+  final String description;
+}
+
+class Scenario {
+  Scenario(Map<String, dynamic> j)
+      : id = j['id'],
+        module = j['module'],
+        title = j['title'],
+        useCase = j['use_case'],
+        items = [for (final i in j['items']) Item.fromJson(i)];
+
+  final String id;
+  final String module;
+  final String title;
+  final String useCase;
+  final List<Item> items;
+}
+
+class ScenarioCheck {
+  ScenarioCheck(Map<String, dynamic> j)
+      : type = j['type'],
+        expected = j['expected'],
+        actual = j['actual'],
+        passed = j['passed'];
+
+  final String type;
+  final Object? expected;
+  final Object? actual;
+  final bool passed;
+}
+
+class TraceStage {
+  TraceStage(Map<String, dynamic> j)
+      : stage = j['stage'],
+        transactions = [for (final t in j['transactions']) Transaction(t)];
+
+  final String stage;
+  final List<Transaction> transactions;
+}
+
+class ScenarioResult {
+  ScenarioResult(Map<String, dynamic> j)
+      : passed = j['passed'],
+        checks = [for (final c in j['checks']) ScenarioCheck(c)],
+        trace = [for (final s in j['trace']) TraceStage(s)],
+        report = Report(j['report']);
+
+  final bool passed;
+  final List<ScenarioCheck> checks;
+  final List<TraceStage> trace;
+  final Report report;
+}
+
+class ApiClient {
+  ApiClient(this.baseUrl);
+
+  final String baseUrl;
+  static const _timeout = Duration(seconds: 30);
+
+  Future<dynamic> _send(Future<http.Response> Function() call) async {
+    final http.Response response;
+    try {
+      response = await call().timeout(_timeout);
+    } catch (_) {
+      throw ApiException("Can't reach the server at $baseUrl. Is the API running?");
+    }
+    final body = utf8.decode(response.bodyBytes);
+    if (response.statusCode < 300) return jsonDecode(body);
+
+    Object? detail;
+    try {
+      detail = jsonDecode(body)['detail'];
+    } catch (_) {}
+    final message = detail is Map && detail['message'] is String
+        ? detail['message'] as String
+        : 'The server rejected the request (${response.statusCode}).';
+    throw ApiException(
+      message,
+      itemIndex: detail is Map ? detail['index'] as int? : null,
+      notBuilt: response.statusCode == 501,
+    );
+  }
+
+  Future<dynamic> _get(String path) =>
+      _send(() => http.get(Uri.parse('$baseUrl$path')));
+
+  Future<dynamic> _post(String path, [Object? body]) => _send(() => http.post(
+        Uri.parse('$baseUrl$path'),
+        headers: {'Content-Type': 'application/json'},
+        body: body == null ? null : jsonEncode(body),
+      ));
+
+  Future<dynamic> _upload(String path, Uint8List bytes, String name, MediaType type) =>
+      _send(() async {
+        final request = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'))
+          ..files.add(http.MultipartFile.fromBytes('file', bytes, filename: name, contentType: type));
+        return http.Response.fromStream(await request.send());
+      });
+
+  Future<Map<String, dynamic>> config() async => await _get('/api/config');
+
+  Future<(List<Item>, String)> sample() async {
+    final j = await _get('/api/sample');
+    return ([for (final i in j['items']) Item.fromJson(i)], j['today'] as String);
+  }
+
+  Future<Report> analyze(List<Item> items, String today) async => Report(await _post(
+        '/api/analyze',
+        {'items': [for (final i in items) i.toJson()], 'today': today},
+      ));
+
+  Future<ReceiptDraft> readReceipt(Uint8List bytes, String mime) async {
+    final parts = mime.split('/');
+    return ReceiptDraft(
+      await _upload('/api/receipt', bytes, 'receipt.${parts[1]}', MediaType(parts[0], parts[1])),
+    );
+  }
+
+  Future<String> transcribe(Uint8List bytes, String filename) async {
+    final j = await _upload('/api/voice', bytes, filename, MediaType('application', 'octet-stream'));
+    return j['transcript'] as String;
+  }
+
+  Future<List<Scenario>> scenarios() async =>
+      [for (final s in await _get('/api/scenarios')) Scenario(s)];
+
+  Future<ScenarioResult> runScenario(String id) async =>
+      ScenarioResult(await _post('/api/scenarios/$id/run'));
+}
