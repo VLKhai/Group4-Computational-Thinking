@@ -1,0 +1,125 @@
+{
+  "_comment": "In-app test scenarios, from docs/use-cases.md and docs/plan.md. A failing check on an unbuilt module is expected. Check types: see check_report in src/finance_assistant/api.py.",
+  "scenarios": [
+    {
+      "id": "text-parsers",
+      "module": "readers/bank_message.py, readers/manual_entry.py",
+      "title": "Bank message and manual entry",
+      "use_case": "UC1, UC3",
+      "today": "2026-10-20",
+      "items": [
+        {"channel": "bank", "content": "VCB: TK 0123xxx -45,000VND luc 08:12 05/10/2026. ND: HIGHLANDS COFFEE"},
+        {"channel": "manual", "content": "12/10 | 35k | an trua can tin"}
+      ],
+      "checks": [
+        {"type": "total_expenses", "value": 80000},
+        {"type": "transaction_count", "value": 2}
+      ]
+    },
+    {
+      "id": "voice-amounts",
+      "module": "readers/voice.py",
+      "title": "Three voice notes add up",
+      "use_case": "UC2",
+      "today": "2026-10-20",
+      "items": [
+        {"channel": "voice", "content": "hom nay an trua can tin 35 nghin"},
+        {"channel": "voice", "content": "hom nay an trua can tin 35 nghin"},
+        {"channel": "voice", "content": "hom nay an trua can tin 35 nghin"}
+      ],
+      "checks": [{"type": "total_expenses", "value": 105000}]
+    },
+    {
+      "id": "voice-yesterday",
+      "module": "readers/voice.py",
+      "title": "\"Yesterday\" in a voice note",
+      "use_case": "UC2",
+      "today": "2026-10-20",
+      "items": [{"channel": "voice", "content": "hom qua an trua can tin 35 nghin"}],
+      "checks": [{"type": "first_date", "value": "2026-10-19"}]
+    },
+    {
+      "id": "dedup",
+      "module": "logic/dedup.py",
+      "title": "Receipt + bank message counted once",
+      "use_case": "UC6",
+      "today": "2026-10-20",
+      "items": [
+        {"channel": "bank", "content": "VCB: TK 0123xxx -45,000VND luc 08:12 05/10/2026. ND: HIGHLANDS COFFEE"},
+        {"channel": "receipt", "content": "05/10 | 45000 | Highlands Coffee"}
+      ],
+      "checks": [
+        {"type": "total_expenses", "value": 45000},
+        {"type": "transaction_count", "value": 1},
+        {"type": "question_kind", "value": "duplicate"}
+      ]
+    },
+    {
+      "id": "transfer-pair",
+      "module": "logic/transfers.py",
+      "title": "VCB -500k and MoMo +500k excluded",
+      "use_case": "UC7",
+      "today": "2026-10-20",
+      "items": [
+        {"channel": "bank", "content": "VCB: TK 0123xxx -500,000VND luc 19:40 15/10/2026. ND: Nap tien vi MoMo"},
+        {"channel": "bank", "content": "MoMo: TK 456 +500,000VND luc 19:41 15/10/2026. ND: Nhan tien tu VCB"}
+      ],
+      "checks": [
+        {"type": "total_income", "value": 0},
+        {"type": "total_expenses", "value": 0}
+      ]
+    },
+    {
+      "id": "ambiguous-income",
+      "module": "logic/transfers.py",
+      "title": "\"tra tien\" asks instead of counting",
+      "use_case": "UC8",
+      "today": "2026-10-20",
+      "items": [
+        {"channel": "bank", "content": "MoMo: TK 456 +150,000VND luc 10:00 18/10/2026. ND: NGUYEN VAN A tra tien"}
+      ],
+      "checks": [
+        {"type": "total_income", "value": 0},
+        {"type": "question_kind", "value": "ambiguous"}
+      ]
+    },
+    {
+      "id": "bad-input",
+      "module": "pipeline.py",
+      "title": "Unreadable and undated items are not dropped",
+      "use_case": "UC9",
+      "today": "2026-10-20",
+      "items": [
+        {"channel": "bank", "content": "garbled message without a template"},
+        {"channel": "manual", "content": "| 40k | cafe with friends"}
+      ],
+      "checks": [
+        {"type": "question_kind", "value": "unreadable"},
+        {"type": "question_kind", "value": "missing_field"}
+      ]
+    },
+    {
+      "id": "classify-unknown",
+      "module": "logic/classify.py",
+      "title": "Unknown merchant asks for a category",
+      "use_case": "UC10",
+      "today": "2026-10-20",
+      "items": [{"channel": "manual", "content": "22/10 | 90k | Tiem banh Mai"}],
+      "checks": [{"type": "question_kind", "value": "unknown_category"}]
+    },
+    {
+      "id": "recommend",
+      "module": "logic/recommend.py",
+      "title": "Over budget gives an action with VND",
+      "use_case": "UC12",
+      "today": "2026-10-20",
+      "items": [
+        {"channel": "manual", "content": "03/10 | 400k | cafe highlands"},
+        {"channel": "manual", "content": "05/10 | 800k | an trua can tin"}
+      ],
+      "checks": [
+        {"type": "advice_matches", "value": "(?i)(cut|reduce|switch|replace|save).*\\d"}
+      ]
+    }
+  ]
+}

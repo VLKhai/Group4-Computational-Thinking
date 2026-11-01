@@ -12,7 +12,7 @@ Logic layer    (src/finance_assistant/logic/)
   B1 normalise → B2 dedup → B3 transfers → B4 classify → C1 summary → C2 budget → D1 advice
             │                          D2 clarification questions run alongside every step
             ▼
-Output layer   (app/streamlit_app.py)
+Output layer   (mobile/ via api.py)
   transactions · summary · budget status · advice · questions
 ```
 

@@ -13,7 +13,7 @@ VND only, six categories (Food, Transport, Education, Entertainment, Shopping, O
 
 ## Setup
 
-Requires Python 3.10+.
+Requires Python 3.10+. Flutter is needed only to work on the app.
 
 ```bash
 python -m venv .venv
@@ -29,16 +29,20 @@ cp .env.example .env          # only needed for the LLM / OCR phases
 ## Run
 
 ```bash
-streamlit run app/streamlit_app.py   # web UI
+uvicorn --app-dir src finance_assistant.api:app --reload --host 0.0.0.0  # API for the app
 python evaluation/run_eval.py        # pipeline on the sample, printed to the terminal
 pytest                               # tests
 ruff check src tests app evaluation  # lint
 ```
 
+To run the app and test your module in its Test Lab, see
+[docs/testing-in-app.md](docs/testing-in-app.md).
+
 ## Project structure
 
 ```
-app/                    Streamlit UI
+mobile/                 Flutter Android app
+app/                    Earlier Streamlit prototype
 config/                 Budget/preferences example, keyword dictionary
 data/samples/           Synthetic inputs (worked example from the proposal)
 data/raw/               Your real data — gitignored, never committed
@@ -47,6 +51,7 @@ src/finance_assistant/
   readers/              Stage A: bank SMS, manual entry, voice, OCR
   logic/                Stages B–D: normalise, dedup, transfers, classify, summary, advice
   pipeline.py           MonthlyFinanceReport (Report §3.4)
+  api.py                FastAPI layer used by the app
 tests/                  pytest
 evaluation/             Benchmark + evaluation script
 docs/                   Architecture, ADRs, risk pack, team logbook
