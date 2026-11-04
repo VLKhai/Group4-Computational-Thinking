@@ -47,3 +47,6 @@ Thumbs.db
 
 # Original proposal copy lives in docs/report/proposal.pdf
 /Report.pdf
+
+# PaddleOCR virtual environment
+.venv-paddle/
