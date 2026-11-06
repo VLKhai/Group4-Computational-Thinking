@@ -161,6 +161,11 @@ async def receipt(file: UploadFile) -> dict:
             draft = read_image(path, Source.RECEIPT)
         except NotImplementedError as exc:
             raise _not_built("readers/ocr.py") from exc
+        except (OSError, ValueError) as exc:
+            raise HTTPException(
+                status_code=400,
+                detail={"message": "The uploaded file is not a valid readable image."},
+            ) from exc
     return {
         "amount": draft.amount,
         "date": draft.date,
