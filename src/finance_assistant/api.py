@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 
 from finance_assistant.config import load_keywords, load_month, load_user
 from finance_assistant.models import Source, TxStatus, TxType
-from finance_assistant.pipeline import Report, load_items, read_item, run
+from finance_assistant.pipeline import Report, load_items, run
 from finance_assistant.readers.ocr import read_image
 from finance_assistant.readers.voice import transcribe
 
@@ -47,7 +47,7 @@ app.add_middleware(
 
 
 class Item(BaseModel):
-    channel: Literal["bank", "manual", "voice", "receipt"]
+    channel: Literal["auto", "bank", "manual", "voice", "receipt"]
     content: str = Field(min_length=1, max_length=1000)
 
 
@@ -67,24 +67,13 @@ def _serialize(report: Report, month: str) -> dict:
         "transactions": report.transactions,
         "advice": report.advice,
         "questions": report.questions,
+        "routes": report.routes,
         "daily_expenses": [{"date": d, "amount": a} for d, a in sorted(daily.items())],
         "outside_month": [t.id for t in report.transactions if t.date.isoformat()[:7] != month],
     }
 
 
 def _analyze(items: list[tuple[str, str]], today: date, trace: list[dict] | None = None) -> Report:
-    # A reader error must point at the item, not take the whole request down as a 500.
-    for index, (channel, content) in enumerate(items):
-        try:
-            read_item(channel, content, today)
-        except ValueError as exc:
-            raise HTTPException(
-                status_code=422,
-                detail={
-                    "index": index,
-                    "message": "This item could not be read. Check its date and amount.",
-                },
-            ) from exc
     budget, prefs = load_user()
     return run(items, budget, prefs, load_keywords(), today=today, trace=trace)
 
@@ -122,6 +111,9 @@ def check_report(report: Report, check: dict) -> dict:
     elif kind == "advice_matches":
         actual = report.advice
         passed = any(re.search(expected, line) for line in report.advice)
+    elif kind == "routes":
+        actual = [r.used for r in report.routes]
+        passed = actual == expected
     else:
         raise ValueError(f"Unknown check type: {kind}")
     return {"type": kind, "expected": expected, "actual": actual, "passed": passed}

@@ -16,6 +16,7 @@ const _questionStyles = <String, (String, IconData)>{
   'missing_field': ('Missing date', Icons.event_busy_rounded),
   'duplicate': ('Duplicate merged', Icons.copy_rounded),
   'transfer': ('Internal transfer', Icons.swap_horiz_rounded),
+  'routed': ('Read another way', Icons.alt_route_rounded),
 };
 
 class HomeScreen extends StatelessWidget {
