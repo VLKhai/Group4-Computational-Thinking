@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from finance_assistant.config import load_keywords, load_user  # noqa: E402
-from finance_assistant.pipeline import answer_question, load_items, run  # noqa: E402
+from finance_assistant.pipeline import load_items, run  # noqa: E402
 
 st.set_page_config(page_title="Smart Finance Assistant", page_icon="💰", layout="wide")
 st.title("💰 Smart Personal Finance Assistant")
@@ -30,10 +30,7 @@ raw = st.text_area(
 )
 
 if st.button("Analyse", type="primary"):
-    st.session_state.report = run(load_items(raw), budget, prefs, keywords)
-
-report = st.session_state.get("report")
-if report is not None:
+    report = run(load_items(raw), budget, prefs, keywords)
 
     s = report.summary
     c1, c2, c3, c4 = st.columns(4)
@@ -56,11 +53,3 @@ if report is not None:
         st.subheader("Needs your attention")
         for q in report.questions:
             st.warning(f"[{q.kind}] {q.message}")
-            if q.transaction_id:
-                answer = st.text_input("Your answer", key=f"answer_{q.transaction_id}_{q.kind}")
-                if st.button("Submit answer", key=f"submit_{q.transaction_id}_{q.kind}"):
-                    try:
-                        st.session_state.report = answer_question(report, q, answer, budget, prefs)
-                        st.rerun()
-                    except ValueError as exc:
-                        st.error(str(exc))
