@@ -14,5 +14,6 @@ def normalise(draft: Draft, tx_id: str) -> Transaction:
         type=TxType.INCOME if draft.amount > 0 else TxType.EXPENSE,
         merchant=draft.description.strip(),
         description=draft.description,
+        account=draft.account,
         sources=[draft.source],
     )
