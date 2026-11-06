@@ -6,6 +6,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from datetime import date
 
+from finance_assistant.logic.answers import apply_answer
 from finance_assistant.logic.classify import classify
 from finance_assistant.logic.dedup import remove_duplicates
 from finance_assistant.logic.normalise import normalise
@@ -88,11 +89,39 @@ def run(
             classify(r, keywords, questions)
     snapshot("B4 Classify")
 
+    return build_report(records, questions, budget, prefs, routes)
+
+
+def build_report(
+    records: list[Transaction],
+    questions: list[Question],
+    budget: dict[str, int],
+    prefs: Preferences,
+    routes: list[Route] | None = None,
+) -> Report:
+    """Recalculate all summaries after the transaction set or a clarification changes."""
     valid = [r for r in records if r.status is TxStatus.CONFIRMED]
     summary = monthly_summary(valid, prefs.savings_goal)
     status = budget_status(valid, budget)
     advice = recommend(valid, status, summary, prefs)
-    return Report(records, summary, status, advice, questions, routes)
+    return Report(records, summary, status, advice, questions, routes or [])
+
+
+def answer_question(
+    report: Report,
+    question: Question,
+    answer: str,
+    budget: dict[str, int],
+    prefs: Preferences,
+    history: dict[str, str] | None = None,
+) -> Report:
+    """Apply a valid reply, close that question, and rebuild totals and advice."""
+    tx = next((r for r in report.transactions if r.id == question.transaction_id), None)
+    if tx is None:
+        raise ValueError("This question is not linked to a transaction.")
+    apply_answer(tx, question, answer, history)
+    open_questions = [q for q in report.questions if q is not question]
+    return build_report(report.transactions, open_questions, budget, prefs, report.routes)
 
 
 def load_items(text: str) -> list[tuple[str, str]]:
