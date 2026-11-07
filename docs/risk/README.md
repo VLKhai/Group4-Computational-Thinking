@@ -15,9 +15,9 @@
 
 - No bank APIs; data entered by the user only.
 - Real data stays in `data/raw/` (gitignored). Only synthetic samples are committed.
-- LLM fallback only for hard images; API keys only in `.env`.
+- No data leaves the device for cloud AI (ADR 0005). Secrets only in `.env`.
 
 ## TODO
 
-- Prompt-injection cases for the LLM fallback (e.g. text inside a receipt image).
+- Misleading text inside a receipt image must not change amounts without user confirmation.
 - Red-team test cases.

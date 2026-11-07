@@ -1,6 +1,6 @@
-"""Receipt / screenshot reader: OCR first, multimodal LLM only on low confidence.
+"""Receipt / screenshot reader: OCR; low confidence asks the user (ADR 0005).
 
-TODO(phase 5): Tesseract/PaddleOCR + LLM fallback (keys from .env, with timeout).
+TODO(phase 5): Tesseract or PaddleOCR.
 """
 
 from __future__ import annotations

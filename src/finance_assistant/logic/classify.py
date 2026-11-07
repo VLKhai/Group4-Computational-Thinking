@@ -1,4 +1,4 @@
-"""B4 — Classify: keyword dictionary -> user's past choice -> (LLM suggestion) -> ask user."""
+"""B4 — Classify: keyword dictionary -> user's past choice -> ask user."""
 
 from __future__ import annotations
 
@@ -24,7 +24,6 @@ def classify(
             if w in text and (best is None or len(w) > len(best[1])):
                 best = (key, w)
     key = best[0] if best else (history or {}).get(text)
-    # TODO(phase 5): LLM suggestion before asking the user
 
     if key is None:
         r.category = "Other"

@@ -1,6 +1,6 @@
 # ADR 0001 — Hybrid approach: rules for logic, AI only for reading
 
-- **Status:** Accepted
+- **Status:** Accepted; LLM parts superseded by ADR 0005
 - **Date:** 2026-10-21
 
 ## Context
