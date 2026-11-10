@@ -47,3 +47,7 @@ Thumbs.db
 
 # Original proposal copy lives in docs/report/proposal.pdf
 /Report.pdf
+
+# Cleaned, reviewed dataset derivatives are intentionally tracked.
+!/data/processed/
+!/data/processed/**
