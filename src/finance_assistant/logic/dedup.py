@@ -66,9 +66,21 @@ def remove_duplicates(records: list[Transaction], questions: list[Question]) -> 
                 if similar(a.merchant, b.merchant):
                     _merge(a, b)
                     dropped.add(b.id)
+                    duplicate_questions: set[int] = set()
+                    has_missing_date = any(
+                        question.kind == "missing_field" and question.transaction_id == a.id
+                        for question in questions
+                    )
                     for question in questions:
                         if question.transaction_id == b.id:
-                            question.transaction_id = a.id
+                            if question.kind == "missing_field" and has_missing_date:
+                                duplicate_questions.add(id(question))
+                            else:
+                                question.transaction_id = a.id
+                                if question.kind == "missing_field":
+                                    has_missing_date = True
+                    if duplicate_questions:
+                        questions[:] = [q for q in questions if id(q) not in duplicate_questions]
                     questions.append(Question(
                         "duplicate",
                         f"These two records appear to be the same purchase, so they were "
