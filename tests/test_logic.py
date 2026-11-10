@@ -1,7 +1,8 @@
 from datetime import date
 
+from finance_assistant.logic.classify import classify
 from finance_assistant.logic.summary import budget_status, category_level, monthly_summary
-from finance_assistant.models import BudgetLevel, Transaction, TxType
+from finance_assistant.models import BudgetLevel, Question, Transaction, TxType
 
 
 def tx(amount, type_=TxType.EXPENSE, category="Food"):
@@ -28,3 +29,21 @@ def test_budget_status_food_over():
     status = {b.category: b for b in budget_status([tx(1_200_000)], {"Food": 1_000_000})}
     assert status["Food"].percent == 120.0
     assert status["Food"].level is BudgetLevel.OVER
+
+
+def test_classify_uses_user_history_for_unknown_merchant():
+    record = Transaction(
+        "T", date(2026, 10, 1), 50_000, TxType.EXPENSE, "tiem banh mai",
+        description="tiem banh mai",
+    )
+    questions: list[Question] = []
+
+    classify(
+        record,
+        keywords={},
+        questions=questions,
+        history={"tiem banh mai": "Food/Meals"},
+    )
+
+    assert (record.category, record.subcategory) == ("Food", "Meals")
+    assert questions == []

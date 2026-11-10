@@ -41,6 +41,7 @@ def run(
     keywords: dict[str, list[str]],
     today: date | None = None,
     trace: list[dict] | None = None,
+    history: dict[str, str] | None = None,
 ) -> Report:
     """Run all stages. If `trace` is given, a snapshot after each stage is appended to it."""
 
@@ -86,7 +87,7 @@ def run(
     snapshot("B3 Transfers")
     for r in records:
         if r.status is not TxStatus.EXCLUDED:
-            classify(r, keywords, questions)
+            classify(r, keywords, questions, history)
     snapshot("B4 Classify")
 
     return build_report(records, questions, budget, prefs, routes)

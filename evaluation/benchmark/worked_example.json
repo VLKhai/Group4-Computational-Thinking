@@ -1,0 +1,913 @@
+{
+  "description": "Labelled benchmark converted from the 36 worked-example input items.",
+  "source": "data/samples/worked_example.txt",
+  "available_item_count": 36,
+  "expected_worked_example_item_count": 36,
+  "evaluation_date": "20/10/2026",
+  "expected_transaction_fields": [
+    "id",
+    "date",
+    "sources",
+    "merchant",
+    "description",
+    "category",
+    "subcategory",
+    "type",
+    "amount",
+    "status"
+  ],
+  "items": [
+    {
+      "id": "I01",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx +3,000,000VND luc 08:30 01/10/2026. ND: Me gui tien thang 10"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T01",
+          "date": "01/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Allowance from parents",
+          "description": "Me gui tien thang 10",
+          "category": "Income",
+          "subcategory": null,
+          "type": "Income",
+          "amount": 3000000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I02",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -45,000VND luc 08:12 05/10/2026. ND: HIGHLANDS COFFEE"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T02",
+          "date": "05/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Highlands Coffee",
+          "description": "HIGHLANDS COFFEE",
+          "category": "Food",
+          "subcategory": "Coffee",
+          "type": "Expense",
+          "amount": 45000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I03",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -45,000VND luc 08:13 05/10/2026. ND: HIGHLANDS COFFEE receipt"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T03",
+          "date": "05/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Highlands Coffee",
+          "description": "HIGHLANDS COFFEE receipt",
+          "category": "Food",
+          "subcategory": "Coffee",
+          "type": "Expense",
+          "amount": 45000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I04",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -45,000VND luc 09:00 06/10/2026. ND: HIGHLANDS COFFEE"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T04",
+          "date": "06/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Highlands Coffee",
+          "description": "HIGHLANDS COFFEE",
+          "category": "Food",
+          "subcategory": "Coffee",
+          "type": "Expense",
+          "amount": 45000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I05",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -45,000VND luc 09:00 10/10/2026. ND: HIGHLANDS COFFEE"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T05",
+          "date": "10/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Highlands Coffee",
+          "description": "HIGHLANDS COFFEE",
+          "category": "Food",
+          "subcategory": "Coffee",
+          "type": "Expense",
+          "amount": 45000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I06",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -45,000VND luc 09:00 14/10/2026. ND: HIGHLANDS COFFEE"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T06",
+          "date": "14/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Highlands Coffee",
+          "description": "HIGHLANDS COFFEE",
+          "category": "Food",
+          "subcategory": "Coffee",
+          "type": "Expense",
+          "amount": 45000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I07",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -45,000VND luc 09:00 18/10/2026. ND: HIGHLANDS COFFEE"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T07",
+          "date": "18/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Highlands Coffee",
+          "description": "HIGHLANDS COFFEE",
+          "category": "Food",
+          "subcategory": "Coffee",
+          "type": "Expense",
+          "amount": 45000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I08",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -45,000VND luc 09:00 22/10/2026. ND: HIGHLANDS COFFEE"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T08",
+          "date": "22/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Highlands Coffee",
+          "description": "HIGHLANDS COFFEE",
+          "category": "Food",
+          "subcategory": "Coffee",
+          "type": "Expense",
+          "amount": 45000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I09",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -65,000VND luc 10:00 11/10/2026. ND: PHUC LONG"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T09",
+          "date": "11/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Phuc Long",
+          "description": "PHUC LONG",
+          "category": "Food",
+          "subcategory": "Coffee",
+          "type": "Expense",
+          "amount": 65000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I10",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -65,000VND luc 10:00 25/10/2026. ND: PHUC LONG"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T10",
+          "date": "25/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Phuc Long",
+          "description": "PHUC LONG",
+          "category": "Food",
+          "subcategory": "Coffee",
+          "type": "Expense",
+          "amount": 65000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I11",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: Account 0123xxx -80,000VND at 12:05 08/10/2026. Desc: chuyen tien an trua"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T11",
+          "date": "08/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Lunch transfer",
+          "description": "chuyen tien an trua",
+          "category": "Food",
+          "subcategory": "Meals",
+          "type": "Expense",
+          "amount": 80000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I12",
+      "input": {
+        "channel": "manual",
+        "raw": "01/10 | 35k | an trua can tin"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T12",
+          "date": "01/10/2026",
+          "sources": [
+            "Manual entry"
+          ],
+          "merchant": "Canteen lunch (cash)",
+          "description": "an trua can tin",
+          "category": "Food",
+          "subcategory": "Meals",
+          "type": "Expense",
+          "amount": 35000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I13",
+      "input": {
+        "channel": "manual",
+        "raw": "04/10 | 35k | an trua can tin"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T13",
+          "date": "04/10/2026",
+          "sources": [
+            "Manual entry"
+          ],
+          "merchant": "Canteen lunch (cash)",
+          "description": "an trua can tin",
+          "category": "Food",
+          "subcategory": "Meals",
+          "type": "Expense",
+          "amount": 35000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I14",
+      "input": {
+        "channel": "manual",
+        "raw": "07/10 | 35k | an trua can tin"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T14",
+          "date": "07/10/2026",
+          "sources": [
+            "Manual entry"
+          ],
+          "merchant": "Canteen lunch (cash)",
+          "description": "an trua can tin",
+          "category": "Food",
+          "subcategory": "Meals",
+          "type": "Expense",
+          "amount": 35000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I15",
+      "input": {
+        "channel": "manual",
+        "raw": "12/10 | 35k | an trua can tin"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T15",
+          "date": "12/10/2026",
+          "sources": [
+            "Manual entry"
+          ],
+          "merchant": "Canteen lunch (cash)",
+          "description": "an trua can tin",
+          "category": "Food",
+          "subcategory": "Meals",
+          "type": "Expense",
+          "amount": 35000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I16",
+      "input": {
+        "channel": "manual",
+        "raw": "16/10 | 35k | an trua can tin"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T16",
+          "date": "16/10/2026",
+          "sources": [
+            "Manual entry"
+          ],
+          "merchant": "Canteen lunch (cash)",
+          "description": "an trua can tin",
+          "category": "Food",
+          "subcategory": "Meals",
+          "type": "Expense",
+          "amount": 35000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I17",
+      "input": {
+        "channel": "manual",
+        "raw": "20/10 | 35k | an trua can tin"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T17",
+          "date": "20/10/2026",
+          "sources": [
+            "Manual entry"
+          ],
+          "merchant": "Canteen lunch (cash)",
+          "description": "an trua can tin",
+          "category": "Food",
+          "subcategory": "Meals",
+          "type": "Expense",
+          "amount": 35000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I18",
+      "input": {
+        "channel": "manual",
+        "raw": "31/10 | 35k | an trua can tin"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T18",
+          "date": "31/10/2026",
+          "sources": [
+            "Manual entry"
+          ],
+          "merchant": "Canteen lunch (cash)",
+          "description": "an trua can tin",
+          "category": "Food",
+          "subcategory": "Meals",
+          "type": "Expense",
+          "amount": 35000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I19",
+      "input": {
+        "channel": "voice",
+        "raw": "hom nay an trua can tin 35 nghin"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T19",
+          "date": "20/10/2026",
+          "sources": [
+            "Voice"
+          ],
+          "merchant": "Canteen lunch (cash)",
+          "description": "an trua can tin",
+          "category": "Food",
+          "subcategory": "Meals",
+          "type": "Expense",
+          "amount": 35000,
+          "status": "Confirmed"
+        },
+        "questions": [
+          {
+            "kind": "missing_field",
+            "message": "When did 'an trua can tin' happen? Leaving it blank uses today's date."
+          }
+        ]
+      }
+    },
+    {
+      "id": "I20",
+      "input": {
+        "channel": "voice",
+        "raw": "hom nay an trua can tin 35 nghin"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T20",
+          "date": "20/10/2026",
+          "sources": [
+            "Voice"
+          ],
+          "merchant": "Canteen lunch (cash)",
+          "description": "an trua can tin",
+          "category": "Food",
+          "subcategory": "Meals",
+          "type": "Expense",
+          "amount": 35000,
+          "status": "Confirmed"
+        },
+        "questions": [
+          {
+            "kind": "missing_field",
+            "message": "When did 'an trua can tin' happen? Leaving it blank uses today's date."
+          }
+        ]
+      }
+    },
+    {
+      "id": "I21",
+      "input": {
+        "channel": "voice",
+        "raw": "hom nay an trua can tin 35 nghin"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T21",
+          "date": "20/10/2026",
+          "sources": [
+            "Voice"
+          ],
+          "merchant": "Canteen lunch (cash)",
+          "description": "an trua can tin",
+          "category": "Food",
+          "subcategory": "Meals",
+          "type": "Expense",
+          "amount": 35000,
+          "status": "Confirmed"
+        },
+        "questions": [
+          {
+            "kind": "missing_field",
+            "message": "When did 'an trua can tin' happen? Leaving it blank uses today's date."
+          }
+        ]
+      }
+    },
+    {
+      "id": "I22",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -185,000VND luc 12:00 14/10/2026. ND: GRABFOOD"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T22",
+          "date": "14/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "GrabFood",
+          "description": "GRABFOOD",
+          "category": "Food",
+          "subcategory": "Delivery",
+          "type": "Expense",
+          "amount": 185000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I23",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -185,000VND luc 12:00 27/10/2026. ND: GRABFOOD"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T23",
+          "date": "27/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "GrabFood",
+          "description": "GRABFOOD",
+          "category": "Food",
+          "subcategory": "Delivery",
+          "type": "Expense",
+          "amount": 185000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I24",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -60,000VND luc 08:00 02/10/2026. ND: PETROLIMEX"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T24",
+          "date": "02/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Petrolimex",
+          "description": "PETROLIMEX",
+          "category": "Transport",
+          "subcategory": null,
+          "type": "Expense",
+          "amount": 60000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I25",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -60,000VND luc 08:00 12/10/2026. ND: PETROLIMEX"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T25",
+          "date": "12/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Petrolimex",
+          "description": "PETROLIMEX",
+          "category": "Transport",
+          "subcategory": null,
+          "type": "Expense",
+          "amount": 60000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I26",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -60,000VND luc 08:00 20/10/2026. ND: PETROLIMEX"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T26",
+          "date": "20/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Petrolimex",
+          "description": "PETROLIMEX",
+          "category": "Transport",
+          "subcategory": null,
+          "type": "Expense",
+          "amount": 60000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I27",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -60,000VND luc 08:00 30/10/2026. ND: PETROLIMEX"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T27",
+          "date": "30/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Petrolimex",
+          "description": "PETROLIMEX",
+          "category": "Transport",
+          "subcategory": null,
+          "type": "Expense",
+          "amount": 60000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I28",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -250,000VND luc 10:00 07/10/2026. ND: FAHASA"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T28",
+          "date": "07/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Fahasa",
+          "description": "FAHASA",
+          "category": "Education",
+          "subcategory": null,
+          "type": "Expense",
+          "amount": 250000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I29",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -220,000VND luc 19:00 18/10/2026. ND: CGV"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T29",
+          "date": "18/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "CGV",
+          "description": "CGV",
+          "category": "Entertainment",
+          "subcategory": null,
+          "type": "Expense",
+          "amount": 220000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I30",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -190,000VND luc 15:00 20/10/2026. ND: SHOPEE"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T30",
+          "date": "20/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Shopee",
+          "description": "SHOPEE",
+          "category": "Shopping",
+          "subcategory": null,
+          "type": "Expense",
+          "amount": 190000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I31",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -100,000VND luc 09:00 03/10/2026. ND: VIETTEL"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T31",
+          "date": "03/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Viettel",
+          "description": "VIETTEL",
+          "category": "Other",
+          "subcategory": null,
+          "type": "Expense",
+          "amount": 100000,
+          "status": "Confirmed"
+        },
+        "questions": []
+      }
+    },
+    {
+      "id": "I32",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -500,000VND luc 19:40 15/10/2026. ND: Nap tien vi MoMo"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T32",
+          "date": "15/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "MoMo top-up",
+          "description": "Nap tien vi MoMo",
+          "category": null,
+          "subcategory": null,
+          "type": "Transfer",
+          "amount": 500000,
+          "status": "Excluded"
+        },
+        "questions": [
+          {
+            "kind": "transfer",
+            "message": "Transfer between your own accounts. It is not counted as income or expense."
+          }
+        ]
+      }
+    },
+    {
+      "id": "I33",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx +500,000VND luc 19:41 15/10/2026. ND: Nap tien vi MoMo"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T33",
+          "date": "15/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "MoMo top-up",
+          "description": "Nap tien vi MoMo",
+          "category": null,
+          "subcategory": null,
+          "type": "Transfer",
+          "amount": 500000,
+          "status": "Excluded"
+        },
+        "questions": [
+          {
+            "kind": "transfer",
+            "message": "Transfer between your own accounts. It is not counted as income or expense."
+          }
+        ]
+      }
+    },
+    {
+      "id": "I34",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx +150,000VND luc 16:00 21/10/2026. ND: tra tien"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T34",
+          "date": "21/10/2026",
+          "sources": [
+            "Bank message"
+          ],
+          "merchant": "Unknown sender",
+          "description": "tra tien",
+          "category": null,
+          "subcategory": null,
+          "type": "Income",
+          "amount": 150000,
+          "status": "NeedsClarification"
+        },
+        "questions": [
+          {
+            "kind": "ambiguous",
+            "message": "Is this income or a repayment for shared spending? It is not included until you confirm."
+          }
+        ]
+      }
+    },
+    {
+      "id": "I35",
+      "input": {
+        "channel": "bank",
+        "raw": "blurry receipt amount unreadable"
+      },
+      "expected": {
+        "transaction": null,
+        "questions": [
+          {
+            "kind": "unreadable",
+            "message": "The amount could not be read: 'blurry receipt amount unreadable'. Please re-enter it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "I36",
+      "input": {
+        "channel": "bank",
+        "raw": "VCB: TK 0123xxx -45,000VND luc 08:14 05/10/2026. ND: HIGHLANDS COFFEE receipt duplicate"
+      },
+      "expected": {
+        "transaction": {
+          "id": "T02",
+          "date": "05/10/2026",
+          "sources": [
+            "Receipt",
+            "Bank message"
+          ],
+          "merchant": "Highlands Coffee",
+          "description": "HIGHLANDS COFFEE receipt duplicate",
+          "category": "Food",
+          "subcategory": "Coffee",
+          "type": "Expense",
+          "amount": 45000,
+          "status": "Confirmed"
+        },
+        "questions": [
+          {
+            "kind": "duplicate",
+            "message": "These two records appear to be the same purchase, so they were merged into T02 and counted once."
+          }
+        ]
+      }
+    }
+  ]
+}
