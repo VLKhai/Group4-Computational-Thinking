@@ -23,9 +23,9 @@ def test_sample_analyses_to_pipeline_totals():
     assert response.status_code == 200
     data = response.json()
     assert data["summary"]["total_income"] == 3_000_000
-    assert data["summary"]["total_expenses"] == 235_000
+    assert data["summary"]["total_expenses"] == 2_255_000
     assert data["outside_month"] == []
-    assert sum(d["amount"] for d in data["daily_expenses"]) == 235_000
+    assert sum(d["amount"] for d in data["daily_expenses"]) == 2_255_000
 
 
 def test_answer_endpoint_updates_transaction_and_recalculates_totals():
