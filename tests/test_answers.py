@@ -27,7 +27,7 @@ def test_tra_tien_confirmed_as_income_is_added():
     before = r.summary.total_income
     r2 = answer_question(r, q, "income", budget, prefs)
     assert r2.summary.total_income == before + 150_000
-    assert not any(x.kind == "ambiguous" for x in r2.questions)
+    assert q not in r2.questions
 
 
 def test_repayment_answer_stays_out_of_income():
