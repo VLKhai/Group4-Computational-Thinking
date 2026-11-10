@@ -1,13 +1,17 @@
 from datetime import date
 from pathlib import Path
 
-from finance_assistant.config import load_keywords, load_user
-from finance_assistant.models import TxStatus, TxType
-from finance_assistant.pipeline import answer_question, load_items, run
 import pytest
+
+from finance_assistant.config import load_keywords, load_user
+from finance_assistant.pipeline import answer_question, load_items, run
 
 SAMPLE = Path(__file__).resolve().parents[1] / "data" / "samples" / "worked_example.txt"
 TODAY = date(2026, 10, 20)
+AMBIGUOUS_BANK_LINE = (
+    "\nbank :: VCB: TK 0123xxx +150,000VND luc 09:00 "
+    "12/10/2026. ND: NGUYEN VAN A tra tien\n"
+)
 
 
 def _report(extra=""):
@@ -18,7 +22,7 @@ def _report(extra=""):
 
 def test_tra_tien_confirmed_as_income_is_added():
     # Report §2.4: MoMo +150,000 "tra tien" is not counted until the user confirms it
-    budget, prefs, r = _report("\nbank :: VCB: TK 0123xxx +150,000VND luc 09:00 12/10/2026. ND: NGUYEN VAN A tra tien\n")
+    budget, prefs, r = _report(AMBIGUOUS_BANK_LINE)
     q = next(q for q in r.questions if q.kind == "ambiguous")
     before = r.summary.total_income
     r2 = answer_question(r, q, "income", budget, prefs)
@@ -27,14 +31,17 @@ def test_tra_tien_confirmed_as_income_is_added():
 
 
 def test_repayment_answer_stays_out_of_income():
-    budget, prefs, r = _report("\nbank :: VCB: TK 0123xxx +150,000VND luc 09:00 12/10/2026. ND: NGUYEN VAN A tra tien\n")
+    budget, prefs, r = _report(AMBIGUOUS_BANK_LINE)
     q = next(q for q in r.questions if q.kind == "ambiguous")
     r2 = answer_question(r, q, "repayment", budget, prefs)
     assert r2.summary.total_income == r.summary.total_income
 
 
 def test_invalid_answer_keeps_question_open():
-    budget, prefs, r = _report("\nbank :: VCB: TK 0123xxx +150,000VND luc 09:00 12/10/2026. ND: tra tien\n")
+    budget, prefs, r = _report(
+        "\nbank :: VCB: TK 0123xxx +150,000VND luc 09:00 "
+        "12/10/2026. ND: tra tien\n"
+    )
     q = next(q for q in r.questions if q.kind == "ambiguous")
     with pytest.raises(ValueError):
         answer_question(r, q, "maybe", budget, prefs)
