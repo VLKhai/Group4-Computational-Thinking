@@ -64,14 +64,17 @@ def run(
                 f"The amount could not be read: '{content}'. Please re-enter it.",
             ))
             continue
-        if draft.date is None:
+        missing_date = draft.date is None
+        if missing_date:
             draft.date = today
+        record = normalise(draft, f"T{len(records) + 1:02d}")
+        records.append(record)
+        if missing_date:
             questions.append(Question(
                 "missing_field",
                 f"When did '{draft.description}' happen? Leaving it blank uses today's date.",
+                record.id,
             ))
-        record = normalise(draft, f"T{len(records) + 1:02d}")
-        records.append(record)
         if route.fallback:
             questions.append(Question(
                 "routed",
