@@ -10,7 +10,12 @@ import re
 from datetime import date
 
 from finance_assistant.models import (
-    CATEGORIES, FOOD_SUBCATEGORIES, Question, Transaction, TxStatus, TxType,
+    CATEGORIES,
+    FOOD_SUBCATEGORIES,
+    Question,
+    Transaction,
+    TxStatus,
+    TxType,
 )
 from finance_assistant.text_utils import normalize_text
 
