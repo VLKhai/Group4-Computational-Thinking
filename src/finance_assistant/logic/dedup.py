@@ -66,6 +66,9 @@ def remove_duplicates(records: list[Transaction], questions: list[Question]) -> 
                 if similar(a.merchant, b.merchant):
                     _merge(a, b)
                     dropped.add(b.id)
+                    for question in questions:
+                        if question.transaction_id == b.id:
+                            question.transaction_id = a.id
                     questions.append(Question(
                         "duplicate",
                         f"These two records appear to be the same purchase, so they were "
