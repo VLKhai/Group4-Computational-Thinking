@@ -1,15 +1,16 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../transcribe_service.dart';
-import '../temporal_logic_processor.dart';
 import '../api.dart';
+import '../state.dart';
 
 class VoiceTransactionUI extends StatefulWidget {
-  const VoiceTransactionUI({Key? key}) : super(key: key);
+  const VoiceTransactionUI({super.key});
 
   @override
   State<VoiceTransactionUI> createState() => _VoiceTransactionUIState();
@@ -19,7 +20,7 @@ class _VoiceTransactionUIState extends State<VoiceTransactionUI> {
   bool _isRecording = false;
   bool _isProcessing = false;
   bool _showFallbackInput = false;
-  
+
   late final AudioRecorder _audioRecorder;
   String? _audioFilePath;
   final TextEditingController _fallbackController = TextEditingController();
@@ -48,7 +49,8 @@ class _VoiceTransactionUIState extends State<VoiceTransactionUI> {
       if (!await _audioRecorder.hasPermission()) return;
 
       final Directory tempDir = await getTemporaryDirectory();
-      _audioFilePath = '${tempDir.path}/audio_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      _audioFilePath =
+          '${tempDir.path}/audio_${DateTime.now().millisecondsSinceEpoch}.m4a';
 
       await _audioRecorder.start(
         const RecordConfig(encoder: AudioEncoder.aacLc),
@@ -81,13 +83,12 @@ class _VoiceTransactionUIState extends State<VoiceTransactionUI> {
         String rawTranscript = await transcribeAudio(path);
 
         if (!mounted) return;
-        
+
         _processTransactionData(rawTranscript);
       }
     } catch (e) {
-
       if (!mounted) return;
-      
+
       setState(() {
         _isProcessing = false;
         _showFallbackInput = true;
@@ -96,26 +97,24 @@ class _VoiceTransactionUIState extends State<VoiceTransactionUI> {
     }
   }
 
-  void _processTransactionData(String textInput) {
-    TemporalResult processedData = TemporalLogicProcessor.process(textInput);
-    
+  Future<void> _processTransactionData(String textInput) async {
+    final state = AppScope.of(context);
+    await state.addItems([Item('voice', textInput.trim())]);
+    if (!mounted) return;
     setState(() {
       _isProcessing = false;
     });
-
-    _showSnackBar('Ghi nhận: ${processedData.cleanedTranscript} (Ngày: ${processedData.date})', Colors.green);
-
-    
-    api.analyzeTransaction(
-      channel: "voice", 
-      text: processedData.cleanedTranscript, 
-      date: processedData.date
-    );
+    if (state.error != null) {
+      _showSnackBar(state.error!, Colors.red);
+      return;
+    }
+    _showSnackBar('Voice transaction added.', Colors.green);
   }
 
   void _showSnackBar(String msg, Color color) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), backgroundColor: color));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(msg), backgroundColor: color));
   }
 
   @override
@@ -145,7 +144,7 @@ class _VoiceTransactionUIState extends State<VoiceTransactionUI> {
                 }
               },
               child: const Text('Xác nhận giao dịch'),
-            )
+            ),
           ],
         ),
       );
@@ -166,7 +165,13 @@ class _VoiceTransactionUIState extends State<VoiceTransactionUI> {
           duration: const Duration(milliseconds: 300),
           child: const Padding(
             padding: EdgeInsets.only(bottom: 16.0),
-            child: Text('Đang lắng nghe...', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+            child: Text(
+              'Đang lắng nghe...',
+              style: TextStyle(
+                color: Colors.redAccent,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ),
         GestureDetector(
@@ -182,8 +187,20 @@ class _VoiceTransactionUIState extends State<VoiceTransactionUI> {
               shape: BoxShape.circle,
               color: _isRecording ? Colors.redAccent : Colors.blue,
               boxShadow: _isRecording
-                  ? [BoxShadow(color: Colors.redAccent.withOpacity(0.6), blurRadius: 20.0, spreadRadius: 5.0)]
-                  : [BoxShadow(color: Colors.blue.withOpacity(0.4), blurRadius: 10.0, spreadRadius: 2.0)],
+                  ? [
+                      BoxShadow(
+                        color: Colors.redAccent.withValues(alpha: 0.6),
+                        blurRadius: 20.0,
+                        spreadRadius: 5.0,
+                      ),
+                    ]
+                  : [
+                      BoxShadow(
+                        color: Colors.blue.withValues(alpha: 0.4),
+                        blurRadius: 10.0,
+                        spreadRadius: 2.0,
+                      ),
+                    ],
             ),
             child: Icon(
               _isRecording ? Icons.mic : Icons.mic_none,
