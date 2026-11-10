@@ -28,6 +28,23 @@ def test_sample_analyses_to_pipeline_totals():
     assert sum(d["amount"] for d in data["daily_expenses"]) == 235_000
 
 
+def test_answer_endpoint_updates_transaction_and_recalculates_totals():
+    items = [{
+        "channel": "bank",
+        "content": "VCB: TK 0123xxx +150,000VND luc 16:00 21/10/2026. ND: tra tien",
+    }]
+    response = client.post("/api/answer", json={
+        "items": items,
+        "today": "2026-10-20",
+        "answers": [{"kind": "ambiguous", "transaction_id": "T01", "answer": "income"}],
+    })
+    assert response.status_code == 200
+    data = response.json()
+    assert data["summary"]["total_income"] == 150_000
+    assert data["transactions"][0]["type"] == "Income"
+    assert not [q for q in data["questions"] if q["kind"] == "ambiguous"]
+
+
 def test_receipt_channel_keeps_its_source():
     data = analyze(("receipt", "05/10 | 45000 | Highlands Coffee")).json()
     assert data["transactions"][0]["sources"] == ["Receipt"]
