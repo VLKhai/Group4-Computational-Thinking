@@ -23,6 +23,19 @@ def test_highlands_receipt_and_vcb_message_merge_into_one():
     assert [x.kind for x in q] == ["duplicate"] and "T02" in q[0].message
 
 
+def test_questions_follow_transaction_kept_after_merge():
+    q = [Question("missing_field", "When did it happen?", "T2")]
+    out = remove_duplicates(
+        [
+            tx("T1", 45_000, "highlands", Source.BANK),
+            tx("T2", 45_000, "highlands", Source.RECEIPT),
+        ],
+        q,
+    )
+    assert [r.id for r in out] == ["T1"]
+    assert q[0].transaction_id == "T1"
+
+
 def test_same_source_never_merged():
     out = remove_duplicates(
         [tx("T1", 35_000, "an trua", Source.MANUAL), tx("T2", 35_000, "an trua", Source.MANUAL)], []
