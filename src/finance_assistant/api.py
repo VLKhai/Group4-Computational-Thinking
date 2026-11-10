@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 
 from finance_assistant.config import load_keywords, load_month, load_user
 from finance_assistant.models import Source, TxStatus, TxType
-from finance_assistant.pipeline import Report, load_items, run
+from finance_assistant.pipeline import Report, answer_question, load_items, run
 from finance_assistant.readers.ocr import read_image
 from finance_assistant.readers.voice import transcribe
 
@@ -54,6 +54,17 @@ class Item(BaseModel):
 class AnalyzeRequest(BaseModel):
     items: list[Item] = Field(min_length=1, max_length=500)
     today: date | None = None
+    answers: list["ClarificationAnswer"] = Field(default_factory=list, max_length=500)
+
+
+class ClarificationAnswer(BaseModel):
+    kind: Literal["ambiguous", "unknown_category", "missing_field"]
+    transaction_id: str = Field(min_length=1, max_length=30)
+    answer: str = Field(min_length=1, max_length=300)
+
+
+class AnswerRequest(AnalyzeRequest):
+    answers: list[ClarificationAnswer] = Field(min_length=1, max_length=500)
 
 
 def _serialize(report: Report, month: str) -> dict:
@@ -73,9 +84,32 @@ def _serialize(report: Report, month: str) -> dict:
     }
 
 
-def _analyze(items: list[tuple[str, str]], today: date, trace: list[dict] | None = None) -> Report:
+def _analyze(
+    items: list[tuple[str, str]],
+    today: date,
+    trace: list[dict] | None = None,
+    answers: list[ClarificationAnswer] | None = None,
+) -> Report:
     budget, prefs = load_user()
-    return run(items, budget, prefs, load_keywords(), today=today, trace=trace)
+    report = run(items, budget, prefs, load_keywords(), today=today, trace=trace)
+    for saved in answers or []:
+        question = next(
+            (
+                q for q in report.questions
+                if q.kind == saved.kind and q.transaction_id == saved.transaction_id
+            ),
+            None,
+        )
+        if question is None:
+            raise HTTPException(
+                status_code=409,
+                detail={"message": "This question no longer matches the current transactions."},
+            )
+        try:
+            report = answer_question(report, question, saved.answer, budget, prefs)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail={"message": str(exc)}) from exc
+    return report
 
 
 def _not_built(module: str) -> HTTPException:
@@ -138,7 +172,16 @@ def get_sample() -> dict:
 @app.post("/api/analyze")
 def analyze(request: AnalyzeRequest) -> dict:
     items = [(i.channel, i.content) for i in request.items]
-    return _serialize(_analyze(items, request.today or date.today()), load_month())
+    report = _analyze(items, request.today or date.today(), answers=request.answers)
+    return _serialize(report, load_month())
+
+
+@app.post("/api/answer")
+def answer(request: AnswerRequest) -> dict:
+    """Rebuild the report from its inputs and apply the saved clarification answers."""
+    items = [(i.channel, i.content) for i in request.items]
+    report = _analyze(items, request.today or date.today(), answers=request.answers)
+    return _serialize(report, load_month())
 
 
 @app.post("/api/receipt")
