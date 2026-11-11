@@ -8,12 +8,12 @@ summary, per-category budget status and concrete savings advice. It asks the use
 of guessing when something is missing, unreadable or ambiguous.
 
 **Approach:** hybrid — deterministic rules for every number, AI only for reading hard inputs
-(see [ADR 0001](docs/adr/0001-hybrid-approach.md)). Scope: one user, one calendar month,
+(see [ADR 0001](docs/adr/0001-hybrid-approach.md) and [ADR 0005](docs/adr/0005-llm-provider.md)). Scope: one user, one calendar month,
 VND only, six categories (Food, Transport, Education, Entertainment, Shopping, Other).
 
 ## Setup
 
-Requires Python 3.10+.
+Requires Python 3.10+. Flutter is needed only to work on the app.
 
 ```bash
 python -m venv .venv
@@ -23,22 +23,26 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install -r requirements-dev.txt
-cp .env.example .env          # only needed for the LLM / OCR phases
+cp .env.example .env          # only needed for OCR / speech-to-text
 ```
 
 ## Run
 
 ```bash
-streamlit run app/streamlit_app.py   # web UI
+uvicorn --app-dir src finance_assistant.api:app --reload --host 0.0.0.0  # API for the app
 python evaluation/run_eval.py        # pipeline on the sample, printed to the terminal
 pytest                               # tests
 ruff check src tests app evaluation  # lint
 ```
 
+To run the app and test your module in its Test Lab, see
+[docs/testing-in-app.md](docs/testing-in-app.md).
+
 ## Project structure
 
 ```
-app/                    Streamlit UI
+mobile/                 Flutter Android app
+app/                    Earlier Streamlit prototype
 config/                 Budget/preferences example, keyword dictionary
 data/samples/           Synthetic inputs (worked example from the proposal)
 data/raw/               Your real data — gitignored, never committed
@@ -47,6 +51,7 @@ src/finance_assistant/
   readers/              Stage A: bank SMS, manual entry, voice, OCR
   logic/                Stages B–D: normalise, dedup, transfers, classify, summary, advice
   pipeline.py           MonthlyFinanceReport (Report §3.4)
+  api.py                FastAPI layer used by the app
 tests/                  pytest
 evaluation/             Benchmark + evaluation script
 docs/                   Architecture, ADRs, risk pack, team logbook
@@ -58,7 +63,7 @@ docs/                   Architecture, ADRs, risk pack, team logbook
 - [ ] Phase 2 — Dedup, internal-transfer and clarification rules (transfer keywords done)
 - [x] Phase 3 — Keyword classifier + summary + budget status
 - [ ] Phase 4 — Greedy recommendation algorithm
-- [ ] Phase 5 — OCR + LLM fallback for images; speech-to-text for voice
+- [ ] Phase 5 — OCR for images; speech-to-text for voice
 - [ ] Phase 6 — Full interface (microphone button, uploads)
 
 ## Team
