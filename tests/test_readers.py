@@ -42,3 +42,49 @@ def test_voice_transcript():
     d = parse_transcript("Hôm nay ăn trưa căn tin 35 nghìn", TODAY)
     assert d.amount == -35_000
     assert d.description == "an trua can tin"
+
+
+def test_receipt_ocr_parses_total_date_and_merchant():
+    from finance_assistant.readers.ocr import parse_receipt_text
+
+    text = """HIGHLANDS COFFEE
+HOA DON BAN HANG / SALES RECEIPT
+Ngay / Date: 04/11/2026
+Tam tinh / Subtotal: 80.000 VND
+Giam gia / Discount: -15.000 VND
+TOTAL
+65.000 VND
+Cam on quy khach / Thank you!
+"""
+    draft = parse_receipt_text(text)
+
+    assert draft.description == "HIGHLANDS COFFEE"
+    assert draft.date == date(2026, 11, 4)
+    assert draft.amount == -65_000
+    assert draft.raw == text
+
+
+def test_receipt_ocr_parses_vietnamese_total_label():
+    from finance_assistant.readers.ocr import parse_receipt_text
+
+    text = """BÁNH MÌ HUỲNH HOA
+Ngay / Date: 30/10/2026
+Tam tinh / Subtotal: 68.000 VND
+Tổng cộng
+68.000đ
+"""
+    draft = parse_receipt_text(text)
+
+    assert draft.description == "BÁNH MÌ HUỲNH HOA"
+    assert draft.date == date(2026, 10, 30)
+    assert draft.amount == -68_000
+
+
+def test_receipt_ocr_does_not_guess_missing_total():
+    from finance_assistant.readers.ocr import parse_receipt_text
+
+    draft = parse_receipt_text("HIGHLANDS COFFEE\nNgay / Date: 04/11/2026\nThank you!")
+
+    assert draft.description == "HIGHLANDS COFFEE"
+    assert draft.date == date(2026, 11, 4)
+    assert draft.amount is None

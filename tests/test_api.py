@@ -101,9 +101,12 @@ def test_rejects_oversized_upload():
     assert client.post("/api/receipt", files=files).status_code == 413
 
 
-def test_unbuilt_readers_name_themselves():
-    image = {"file": ("r.png", b"png", "image/png")}
-    assert client.post("/api/receipt", files=image).status_code == 501
+def test_receipt_rejects_corrupt_image_and_unbuilt_voice_names_itself():
+    image = {"file": ("r.png", b"not an image", "image/png")}
+    response = client.post("/api/receipt", files=image)
+    assert response.status_code == 400
+    assert "valid readable image" in response.json()["detail"]["message"]
+
     audio = {"file": ("a.wav", b"wav", "audio/wav")}
     response = client.post("/api/voice", files=audio)
     assert response.status_code == 501
