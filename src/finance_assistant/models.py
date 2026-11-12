@@ -57,6 +57,7 @@ class Transaction:
     type: TxType
     merchant: str
     description: str = ""
+    account: str | None = None
     category: str | None = None
     subcategory: str | None = None
     sources: list[Source] = field(default_factory=list)
@@ -67,7 +68,8 @@ class Transaction:
 class Question:
     """A clarification/notice for the user (stage D2). The system never guesses silently."""
 
-    kind: str  # duplicate | transfer | ambiguous | unreadable | missing_field | unknown_category
+    # duplicate | transfer | ambiguous | unreadable | missing_field | unknown_category | routed
+    kind: str
     message: str
     transaction_id: str | None = None
 

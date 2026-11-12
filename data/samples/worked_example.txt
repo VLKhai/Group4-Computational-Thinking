@@ -1,9 +1,39 @@
-# Synthetic sample inputs from Report §2.4 (text channels only).
+# Synthetic sample inputs from Report §2.4 (text channels supported by the current pipeline).
+# Evidence examples are represented as bank-message text.
 # One item per line: <channel> :: <raw content>
 bank :: VCB: TK 0123xxx +3,000,000VND luc 08:30 01/10/2026. ND: Me gui tien thang 10
 bank :: VCB: TK 0123xxx -45,000VND luc 08:12 05/10/2026. ND: HIGHLANDS COFFEE
+bank :: VCB: TK 0123xxx -45,000VND luc 08:13 05/10/2026. ND: HIGHLANDS COFFEE receipt
+bank :: VCB: TK 0123xxx -45,000VND luc 09:00 06/10/2026. ND: HIGHLANDS COFFEE
+bank :: VCB: TK 0123xxx -45,000VND luc 09:00 10/10/2026. ND: HIGHLANDS COFFEE
+bank :: VCB: TK 0123xxx -45,000VND luc 09:00 14/10/2026. ND: HIGHLANDS COFFEE
+bank :: VCB: TK 0123xxx -45,000VND luc 09:00 18/10/2026. ND: HIGHLANDS COFFEE
+bank :: VCB: TK 0123xxx -45,000VND luc 09:00 22/10/2026. ND: HIGHLANDS COFFEE
+bank :: VCB: TK 0123xxx -65,000VND luc 10:00 11/10/2026. ND: PHUC LONG
+bank :: VCB: TK 0123xxx -65,000VND luc 10:00 25/10/2026. ND: PHUC LONG
 bank :: VCB: Account 0123xxx -80,000VND at 12:05 08/10/2026. Desc: chuyen tien an trua
+manual :: 01/10 | 35k | an trua can tin
+manual :: 04/10 | 35k | an trua can tin
+manual :: 07/10 | 35k | an trua can tin
 manual :: 12/10 | 35k | an trua can tin
+manual :: 16/10 | 35k | an trua can tin
+manual :: 20/10 | 35k | an trua can tin
+manual :: 31/10 | 35k | an trua can tin
 voice :: hom nay an trua can tin 35 nghin
+voice :: hom nay an trua can tin 35 nghin
+voice :: hom nay an trua can tin 35 nghin
+bank :: VCB: TK 0123xxx -185,000VND luc 12:00 14/10/2026. ND: GRABFOOD
+bank :: VCB: TK 0123xxx -185,000VND luc 12:00 27/10/2026. ND: GRABFOOD
+bank :: VCB: TK 0123xxx -60,000VND luc 08:00 02/10/2026. ND: PETROLIMEX
+bank :: VCB: TK 0123xxx -60,000VND luc 08:00 12/10/2026. ND: PETROLIMEX
+bank :: VCB: TK 0123xxx -60,000VND luc 08:00 20/10/2026. ND: PETROLIMEX
+bank :: VCB: TK 0123xxx -60,000VND luc 08:00 30/10/2026. ND: PETROLIMEX
+bank :: VCB: TK 0123xxx -250,000VND luc 10:00 07/10/2026. ND: FAHASA
+bank :: VCB: TK 0123xxx -220,000VND luc 19:00 18/10/2026. ND: CGV
+bank :: VCB: TK 0123xxx -190,000VND luc 15:00 20/10/2026. ND: SHOPEE
+bank :: VCB: TK 0123xxx -100,000VND luc 09:00 03/10/2026. ND: VIETTEL
 bank :: VCB: TK 0123xxx -500,000VND luc 19:40 15/10/2026. ND: Nap tien vi MoMo
-manual :: | 40k | cafe with friends
+bank :: VCB: TK 0123xxx +500,000VND luc 19:41 15/10/2026. ND: Nap tien vi MoMo
+bank :: VCB: TK 0123xxx +150,000VND luc 16:00 21/10/2026. ND: tra tien
+bank :: blurry receipt amount unreadable
+bank :: VCB: TK 0123xxx -45,000VND luc 08:14 05/10/2026. ND: HIGHLANDS COFFEE receipt duplicate

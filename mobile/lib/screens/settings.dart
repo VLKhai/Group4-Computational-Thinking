@@ -126,7 +126,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               margin: const EdgeInsets.only(bottom: 6),
               child: ListTile(
                 dense: true,
-                tileColor: i == state.badItem ? critical.withValues(alpha: 0.12) : null,
+                tileColor: _unread(state, i) ? critical.withValues(alpha: 0.12) : null,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                 title: Text(item.content, maxLines: 2, overflow: TextOverflow.ellipsis),
                 subtitle: Text(item.channel),
@@ -141,4 +141,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
+}
+
+/// The report is older than [AppState.items] while a refresh is running.
+bool _unread(AppState state, int index) {
+  final routes = state.report?.routes;
+  return routes != null && index < routes.length && routes[index].used == null;
 }

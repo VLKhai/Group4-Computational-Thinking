@@ -16,6 +16,7 @@ const _questionStyles = <String, (String, IconData)>{
   'missing_field': ('Missing date', Icons.event_busy_rounded),
   'duplicate': ('Duplicate merged', Icons.copy_rounded),
   'transfer': ('Internal transfer', Icons.swap_horiz_rounded),
+  'routed': ('Read another way', Icons.alt_route_rounded),
 };
 
 class HomeScreen extends StatelessWidget {
@@ -41,7 +42,10 @@ class HomeScreen extends StatelessWidget {
                 message: state.error!,
                 color: critical,
                 icon: Icons.cloud_off_rounded,
-                action: TextButton(onPressed: state.refresh, child: const Text('Retry')),
+                action: TextButton(
+                  onPressed: state.refresh,
+                  child: const Text('Retry'),
+                ),
               ).rise(0),
               const SizedBox(height: 14),
             ],
@@ -68,15 +72,25 @@ class HomeScreen extends StatelessWidget {
               ],
               if (report.questions.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                SectionTitle('Needs your attention (${report.questions.length})').rise(2),
+                SectionTitle(
+                  'Needs your attention (${report.questions.length})',
+                ).rise(2),
                 SizedBox(
-                  height: 132,
+                  height: report.questions.any((q) => q.canAnswer) ? 190 : 132,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     clipBehavior: Clip.none,
                     itemCount: report.questions.length,
                     separatorBuilder: (_, _) => const SizedBox(width: 10),
-                    itemBuilder: (_, i) => _QuestionCard(report.questions[i]).rise(i + 2),
+                    itemBuilder: (_, i) {
+                      final question = report.questions[i];
+                      return _QuestionCard(
+                        question,
+                        onAnswer: question.canAnswer && !state.busy
+                            ? () => _answerQuestion(context, state, question)
+                            : null,
+                      ).rise(i + 2);
+                    },
                   ),
                 ),
               ],
@@ -93,9 +107,18 @@ class HomeScreen extends StatelessWidget {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(Icons.lightbulb_outline_rounded, size: 18, color: accent),
+                              const Icon(
+                                Icons.lightbulb_outline_rounded,
+                                size: 18,
+                                color: accent,
+                              ),
                               const SizedBox(width: 10),
-                              Expanded(child: Text(line, style: const TextStyle(fontSize: 13.5))),
+                              Expanded(
+                                child: Text(
+                                  line,
+                                  style: const TextStyle(fontSize: 13.5),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -106,14 +129,20 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 16),
               SectionTitle(
                 'Recent',
-                trailing: TextButton(onPressed: onSeeAll, child: const Text('See all')),
+                trailing: TextButton(
+                  onPressed: onSeeAll,
+                  child: const Text('See all'),
+                ),
               ).rise(4),
               Card(
                 clipBehavior: Clip.antiAlias,
                 child: Column(
                   children: [
                     for (final t in _recent(report))
-                      TransactionTile(t, outside: report.outsideMonth.contains(t.id)),
+                      TransactionTile(
+                        t,
+                        outside: report.outsideMonth.contains(t.id),
+                      ),
                   ],
                 ),
               ).rise(4),
@@ -124,8 +153,9 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  List<Transaction> _recent(Report report) =>
-      ([...report.transactions]..sort((a, b) => b.date.compareTo(a.date))).take(5).toList();
+  List<Transaction> _recent(Report report) => ([
+    ...report.transactions,
+  ]..sort((a, b) => b.date.compareTo(a.date))).take(5).toList();
 }
 
 class _Header extends StatelessWidget {
@@ -142,9 +172,14 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(month == null ? 'Your month' : monthLabel(month!),
-                  style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
-              const Text('Pocket', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+              Text(
+                month == null ? 'Your month' : monthLabel(month!),
+                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+              ),
+              const Text(
+                'Pocket',
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+              ),
             ],
           ),
         ),
@@ -188,13 +223,19 @@ class _BalanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Remaining this month',
-              style: TextStyle(color: Colors.white70, fontSize: 13)),
+          const Text(
+            'Remaining this month',
+            style: TextStyle(color: Colors.white70, fontSize: 13),
+          ),
           const SizedBox(height: 4),
           CountUp(
             value: report.remaining,
             style: const TextStyle(
-                color: Colors.white, fontSize: 38, fontWeight: FontWeight.w700, letterSpacing: -1),
+              color: Colors.white,
+              fontSize: 38,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -1,
+            ),
           ),
           const SizedBox(height: 16),
           AnimatedMeter(
@@ -214,11 +255,17 @@ class _BalanceCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _Flow(
-                    label: 'Income', value: report.income, icon: Icons.south_west_rounded),
+                  label: 'Income',
+                  value: report.income,
+                  icon: Icons.south_west_rounded,
+                ),
               ),
               Expanded(
                 child: _Flow(
-                    label: 'Expenses', value: report.expenses, icon: Icons.north_east_rounded),
+                  label: 'Expenses',
+                  value: report.expenses,
+                  icon: Icons.north_east_rounded,
+                ),
               ),
             ],
           ),
@@ -249,11 +296,17 @@ class _Flow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
+              Text(
+                label,
+                style: const TextStyle(color: Colors.white70, fontSize: 11.5),
+              ),
               CountUp(
                 value: value,
                 style: const TextStyle(
-                    color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
@@ -296,7 +349,13 @@ class _QuickActions extends StatelessWidget {
                       child: Icon(icon, color: scheme.primary),
                     ),
                     const SizedBox(height: 6),
-                    Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -308,16 +367,18 @@ class _QuickActions extends StatelessWidget {
 }
 
 class _QuestionCard extends StatelessWidget {
-  const _QuestionCard(this.question);
+  const _QuestionCard(this.question, {this.onAnswer});
 
   final Question question;
+  final VoidCallback? onAnswer;
 
   @override
   Widget build(BuildContext context) {
     final (title, icon) =
-        _questionStyles[question.kind] ?? (question.kind, Icons.help_outline_rounded);
+        _questionStyles[question.kind] ??
+        (question.kind, Icons.help_outline_rounded);
     return SizedBox(
-      width: 260,
+      width: 280,
       child: Card(
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -329,8 +390,13 @@ class _QuestionCard extends StatelessWidget {
                   Icon(icon, size: 18, color: accent),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(title,
-                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13.5,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -338,16 +404,160 @@ class _QuestionCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   question.message,
-                  maxLines: 4,
+                  maxLines: onAnswer == null ? 4 : 3,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: 12.5, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    fontSize: 12.5,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
+              if (onAnswer != null) ...[
+                const SizedBox(height: 2),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: onAnswer,
+                    icon: const Icon(Icons.edit_note_rounded, size: 18),
+                    label: const Text('Answer'),
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+Future<void> _answerQuestion(
+  BuildContext context,
+  AppState state,
+  Question question,
+) async {
+  final answer = await showDialog<String>(
+    context: context,
+    builder: (_) => _AnswerDialog(question: question),
+  );
+  if (answer == null) return;
+  try {
+    await state.answerQuestion(question, answer);
+  } on ApiException catch (e) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(e.message)));
+  }
+}
+
+class _AnswerDialog extends StatefulWidget {
+  const _AnswerDialog({required this.question});
+
+  final Question question;
+
+  @override
+  State<_AnswerDialog> createState() => _AnswerDialogState();
+}
+
+class _AnswerDialogState extends State<_AnswerDialog> {
+  static const _categories = [
+    'Food',
+    'Food/Meals',
+    'Food/Coffee',
+    'Food/Delivery',
+    'Transport',
+    'Education',
+    'Entertainment',
+    'Shopping',
+    'Other',
+  ];
+
+  final _date = TextEditingController();
+  String? _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    _selected = switch (widget.question.kind) {
+      'ambiguous' => 'income',
+      'unknown_category' => 'Food',
+      _ => null,
+    };
+  }
+
+  @override
+  void dispose() {
+    _date.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final kind = widget.question.kind;
+    final choices = switch (kind) {
+      'ambiguous' => const {
+        'income': 'Income',
+        'repayment': 'Repayment / shared money',
+      },
+      'unknown_category' => {
+        for (final category in _categories) category: category,
+      },
+      _ => const <String, String>{},
+    };
+
+    return AlertDialog(
+      title: Text(_questionStyles[kind]?.$1 ?? 'Answer question'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(widget.question.message),
+          const SizedBox(height: 16),
+          if (choices.isNotEmpty)
+            DropdownButtonFormField<String>(
+              initialValue: _selected,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: kind == 'ambiguous'
+                    ? 'Choose an answer'
+                    : 'Category',
+              ),
+              items: [
+                for (final entry in choices.entries)
+                  DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+              ],
+              onChanged: (value) => setState(() => _selected = value),
+            )
+          else
+            TextField(
+              controller: _date,
+              autofocus: true,
+              keyboardType: TextInputType.datetime,
+              decoration: const InputDecoration(
+                labelText: 'Date',
+                hintText: '12/10 or 12/10/2026',
+              ),
+            ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            final answer = choices.isNotEmpty ? _selected : _date.text.trim();
+            if (answer != null && answer.isNotEmpty) {
+              Navigator.pop(context, answer);
+            }
+          },
+          child: const Text('Apply answer'),
+        ),
+      ],
     );
   }
 }
@@ -367,8 +577,12 @@ class _Empty extends StatelessWidget {
           child: Stack(
             alignment: Alignment.bottomLeft,
             children: [
-              Image.asset('assets/photos/desk.jpg',
-                  height: 260, width: double.infinity, fit: BoxFit.cover),
+              Image.asset(
+                'assets/photos/desk.jpg',
+                height: 260,
+                width: double.infinity,
+                fit: BoxFit.cover,
+              ),
               Container(
                 height: 260,
                 decoration: const BoxDecoration(
@@ -383,7 +597,11 @@ class _Empty extends StatelessWidget {
                 padding: EdgeInsets.all(20),
                 child: Text(
                   'Start with your first record',
-                  style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],

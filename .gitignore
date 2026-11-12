@@ -50,3 +50,7 @@ Thumbs.db
 
 # PaddleOCR virtual environment
 .venv-paddle/
+
+# Cleaned, reviewed dataset derivatives are intentionally tracked.
+!/data/processed/
+!/data/processed/**

@@ -2,6 +2,40 @@
   "_comment": "In-app test scenarios, from docs/use-cases.md and docs/plan.md. A failing check on an unbuilt module is expected. Check types: see check_report in src/finance_assistant/api.py.",
   "scenarios": [
     {
+      "id": "router-auto",
+      "module": "router.py",
+      "title": "One box: the router picks each reader",
+      "use_case": "UC1, UC2, UC3",
+      "today": "2026-10-20",
+      "items": [
+        {"channel": "auto", "content": "VCB: TK 0123xxx -45,000VND luc 08:12 05/10/2026. ND: HIGHLANDS COFFEE"},
+        {"channel": "auto", "content": "12/10 | 35k | an trua can tin"},
+        {"channel": "auto", "content": "hom nay an trua can tin 35 nghin"}
+      ],
+      "checks": [
+        {"type": "routes", "value": ["bank", "manual", "voice"]},
+        {"type": "total_expenses", "value": 115000}
+      ]
+    },
+    {
+      "id": "router-fallback",
+      "module": "router.py",
+      "title": "Wrong tab and broken input fall back safely",
+      "use_case": "UC9",
+      "today": "2026-10-20",
+      "items": [
+        {"channel": "manual", "content": "VCB: TK 0123xxx -45,000VND luc 08:12 05/10/2026. ND: HIGHLANDS COFFEE"},
+        {"channel": "bank", "content": "12/10 | 35k | an trua can tin"},
+        {"channel": "bank", "content": "VCB: TK 0123xxx -45,000VND luc 08:12 99/99/2026. ND: an 30k"}
+      ],
+      "checks": [
+        {"type": "routes", "value": ["bank", "manual", null]},
+        {"type": "total_expenses", "value": 80000},
+        {"type": "question_kind", "value": "routed"},
+        {"type": "question_kind", "value": "unreadable"}
+      ]
+    },
+    {
       "id": "text-parsers",
       "module": "readers/bank_message.py, readers/manual_entry.py",
       "title": "Bank message and manual entry",
