@@ -57,6 +57,7 @@ class Transaction:
     type: TxType
     merchant: str
     description: str = ""
+    account: str | None = None
     category: str | None = None
     subcategory: str | None = None
     sources: list[Source] = field(default_factory=list)
