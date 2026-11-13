@@ -68,3 +68,45 @@ div[class*="st-key-note_"] { background: rgba(255,255,255,.04); border: 1px soli
   transition: transform .15s ease, box-shadow .15s ease; }
 .stButton button:hover { transform: translateY(-1px); color: #0B1120;
   box-shadow: 0 6px 22px rgba(56,189,248,.45); }
+
+/* Tile menu: each tile is a card with an invisible full-size button on top. */
+.menu-q { color: #94A3B8; font-size: 1.05rem; margin: 4px 0 12px; animation: up .6s both; }
+div[class*="st-key-tile_"] { position: relative; gap: 0; margin-bottom: 14px; }
+div[class*="st-key-tile_"] .tile { position: relative; min-height: 138px; padding: 18px 20px;
+  border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid rgba(56,189,248,.22);
+  backdrop-filter: blur(10px); animation: up .6s cubic-bezier(.2,.8,.2,1) both;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+div[class*="st-key-tile_"]:hover .tile { transform: translateY(-4px);
+  border-color: rgba(56,189,248,.7); box-shadow: 0 12px 32px rgba(56,189,248,.28); }
+div.st-key-tile_report .tile { background: linear-gradient(135deg, rgba(56,189,248,.26), rgba(129,140,248,.2)); }
+div.st-key-tile_soon .tile { filter: saturate(.35) brightness(.7); }
+.tile-ic { font-size: 1.9rem; line-height: 1; }
+.tile-t { font-size: 1.15rem; font-weight: 700; margin: 10px 0 4px; color: #F8FAFC; }
+.tile-d { font-size: .88rem; color: #94A3B8; }
+.tile .lock { position: absolute; top: 14px; right: 16px; font-size: .9rem; opacity: .6; }
+div[class*="st-key-tile_"] [data-testid="stElementContainer"]:has(.stButton) {
+  position: absolute; inset: 0; z-index: 2; margin: 0; }
+div[class*="st-key-tile_"] .stButton, div[class*="st-key-tile_"] .stButton > div,
+div[class*="st-key-tile_"] .stButton button { width: 100%; height: 100%; }
+div[class*="st-key-tile_"] .stButton button { opacity: 0; cursor: pointer; }
+
+/* User bar, page header */
+.st-key-userbar { align-items: flex-end; }
+.hello { color: #CBD5E1; text-align: right; margin-bottom: 4px; }
+.page-title { font-size: 1.6rem; font-weight: 800; color: #F8FAFC; animation: up .5s both; }
+.lab-meta { color: #94A3B8; font-size: .8rem; }
+div[class*="st-key-lab_"] { border-radius: 14px; padding: 10px 16px; animation: up .5s both;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(52,211,153,.3); }
+div[class*="st-key-lab_fail"] { border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.06); }
+
+/* Sign-in card */
+.st-key-authcard { background: rgba(255,255,255,.05); border: 1px solid rgba(56,189,248,.3);
+  border-radius: 20px; padding: 26px 28px; margin-top: 10px; backdrop-filter: blur(12px);
+  box-shadow: 0 20px 60px rgba(2,6,23,.5); animation: up .6s both, glow 3.5s ease-in-out infinite; }
+.auth-title { font-size: 1.7rem; font-weight: 800; color: #F8FAFC; }
+.auth-sub { color: #94A3B8; margin-bottom: 6px; }
+.st-key-authcard [data-testid="stForm"] { border: 0; padding: 6px 0 0; }
+.stFormSubmitButton button { border-radius: 99px; font-weight: 700; border: 0;
+  background: linear-gradient(90deg,#38BDF8,#818CF8); color: #0B1120; }
+.stButton button[kind="tertiary"] { background: none; color: #94A3B8; font-weight: 500; padding: 0; }
+.stButton button[kind="tertiary"]:hover { background: none; color: #7DD3FC; box-shadow: none; transform: none; }
