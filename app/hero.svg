@@ -1,0 +1,28 @@
+<svg class="hero-art" viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A phone showing a rising spending chart, with đồng coins floating around it">
+  <defs>
+    <linearGradient id="hw" x1="0" x2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#818CF8"/></linearGradient>
+    <linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38BDF8" stop-opacity=".35"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></linearGradient>
+    <radialGradient id="hc"><stop offset="0" stop-color="#FEF3C7"/><stop offset=".6" stop-color="#FBBF24"/><stop offset="1" stop-color="#D97706"/></radialGradient>
+    <filter id="hb"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <circle class="art-glow" cx="160" cy="130" r="95" fill="#38BDF8" opacity=".3" filter="url(#hb)"/>
+  <g class="art-phone">
+    <rect x="95" y="28" width="130" height="210" rx="20" fill="#0B1222" stroke="url(#hw)" stroke-width="2.5"/>
+    <rect x="140" y="38" width="40" height="5" rx="2.5" fill="#1E293B"/>
+    <rect x="110" y="56" width="58" height="7" rx="3.5" fill="#334155"/>
+    <rect x="110" y="70" width="80" height="14" rx="4" fill="#E2E8F0"/>
+    <text x="110" y="100" font-size="8" fill="#34D399" font-family="Segoe UI, sans-serif">+ 710,000 ₫ left</text>
+    <path class="art-area" d="M110 190 L132 168 L152 176 L172 146 L192 154 L210 120 L210 196 L110 196 Z" fill="url(#hs)"/>
+    <polyline class="art-line" points="110,190 132,168 152,176 172,146 192,154 210,120" fill="none" stroke="url(#hw)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle class="art-dot" cx="210" cy="120" r="5" fill="#F8FAFC" stroke="#38BDF8" stroke-width="2"/>
+    <rect class="art-bar b1" x="110" y="208" width="26" height="7" rx="3.5" fill="#F87171"/>
+    <rect class="art-bar b2" x="142" y="208" width="26" height="7" rx="3.5" fill="#FBBF24"/>
+    <rect class="art-bar b3" x="174" y="208" width="36" height="7" rx="3.5" fill="#38BDF8"/>
+  </g>
+  <g class="art-coin c1"><circle cx="262" cy="70" r="21" fill="url(#hc)"/><text x="262" y="77" text-anchor="middle" font-size="19" font-weight="800" fill="#92400E" font-family="Segoe UI, sans-serif">₫</text></g>
+  <g class="art-coin c2"><circle cx="58" cy="110" r="15" fill="url(#hc)"/><text x="58" y="115.5" text-anchor="middle" font-size="14" font-weight="800" fill="#92400E" font-family="Segoe UI, sans-serif">₫</text></g>
+  <g class="art-coin c3"><circle cx="270" cy="178" r="11" fill="url(#hc)"/></g>
+  <g class="art-coin c4"><circle cx="72" cy="198" r="8" fill="url(#hc)"/></g>
+  <g class="art-spark"><path d="M246 216 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#A5B4FC"/></g>
+  <g class="art-spark s2"><path d="M60 50 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#7DD3FC"/></g>
+</svg>

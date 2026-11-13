@@ -16,6 +16,7 @@ from finance_assistant.pipeline import answer_question
 APP_DIR = Path(__file__).resolve().parent
 CSS = (APP_DIR / "style.css").read_text(encoding="utf-8")
 KPI_HTML = (APP_DIR / "kpi_cards.html").read_text(encoding="utf-8")
+HERO_SVG = (APP_DIR / "hero.svg").read_text(encoding="utf-8")
 
 CATEGORY_LABELS = {
     "Food": "🍜 Food",
@@ -174,6 +175,21 @@ def show_questions(report, budget, prefs) -> None:
                     st.rerun()
                 except ValueError as exc:
                     st.error(str(exc))
+
+
+def hero_card(user: str | None) -> str:
+    """The illustration panel on the left of the home menu."""
+    greeting = f"Welcome back, {escape(user)} 👋" if user else "Welcome 👋"
+    note = (
+        "Your month is ready. Pick a tile to dig in."
+        if user
+        else "Every đồng in one place: cleaned, counted and explained. Sign in to start."
+    )
+    return (
+        f'<div class="hero-card">{HERO_SVG}'
+        f'<div class="hero-text"><div class="hero-hi">{greeting}</div>'
+        f'<div class="hero-note">{note}</div></div></div>'
+    )
 
 
 def tile(key: str, icon: str, title: str, text: str, locked: bool, delay: float) -> bool:

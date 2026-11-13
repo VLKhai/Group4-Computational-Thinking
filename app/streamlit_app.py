@@ -117,25 +117,29 @@ def home() -> None:
             "advice": "Concrete ways to save, with VND amounts",
             "questions": "Things the assistant will not guess",
         }
-    st.markdown('<div class="menu-q">What would you like to do?</div>', unsafe_allow_html=True)
     tiles = [
-        [("report", "📊", "Monthly report", stats["report"]),
-         ("add", "➕", "Add records", "Bank SMS, notes and voice text")],
-        [("transactions", "📋", "Transactions", stats["transactions"]),
-         ("budget", "🎯", "Budget", stats["budget"]),
+        [("report", "📊", "Monthly report", stats["report"])],
+        [("add", "➕", "Add records", "Bank SMS, notes and voice text"),
+         ("transactions", "📋", "Transactions", stats["transactions"])],
+        [("budget", "🎯", "Budget", stats["budget"]),
          ("advice", "💡", "Advice", stats["advice"])],
         [("questions", "❓", "Needs attention", stats["questions"]),
-         ("testlab", "🧪", "Test Lab", f"{len(list_scenarios())} ready-made scenarios"),
-         ("soon", "📷", "Receipts & voice", "Coming soon")],
+         ("testlab", "🧪", "Test Lab", f"{len(list_scenarios())} ready-made scenarios")],
+        [("soon", "📷", "Receipts & voice", "Coming soon")],
     ]
-    n = 0
-    for row in tiles:
-        cols = st.columns([2, 1] if len(row) == 2 else [1, 1, 1], gap="small")
-        for col, (key, icon, title, text) in zip(cols, row):
-            with col:
-                if views.tile(key, icon, title, text, locked, 0.05 + n * 0.05):
-                    go(key)
-            n += 1
+    art, menu = st.columns([0.9, 1.1], gap="large")
+    with art:
+        st.markdown(views.hero_card(state.user), unsafe_allow_html=True)
+    with menu:
+        st.markdown('<div class="menu-q">What would you like to do?</div>',
+                    unsafe_allow_html=True)
+        n = 0
+        for row in tiles:
+            for col, (key, icon, title, text) in zip(st.columns(len(row), gap="small"), row):
+                with col:
+                    if views.tile(key, icon, title, text, locked, 0.05 + n * 0.05):
+                        go(key)
+                n += 1
 
 
 def auth() -> None:
