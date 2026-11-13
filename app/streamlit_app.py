@@ -127,7 +127,7 @@ def home() -> None:
          ("testlab", "🧪", "Test Lab", f"{len(list_scenarios())} ready-made scenarios")],
         [("soon", "📷", "Receipts & voice", "Coming soon")],
     ]
-    art, menu = st.columns([0.9, 1.1], gap="large")
+    art, menu = st.columns([0.9, 1.1], gap="medium")
     with art:
         st.markdown(views.hero_card(state.user), unsafe_allow_html=True)
     with menu:
