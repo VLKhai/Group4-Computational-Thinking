@@ -72,8 +72,7 @@ def top_bar() -> None:
     with left:
         st.markdown(
             '<div class="hero"><h1><span class="icon">💰</span> Smart Personal Finance Assistant'
-            "</h1><p>Turns bank messages, notes and receipts into one clear monthly report · "
-            "CSC10014 Computational Thinking — Group 4</p></div>",
+            "</h1></div>",
             unsafe_allow_html=True,
         )
     with right, st.container(key="userbar"):
@@ -125,7 +124,7 @@ def home() -> None:
          ("advice", "💡", "Advice", stats["advice"])],
         [("questions", "❓", "Needs attention", stats["questions"]),
          ("testlab", "🧪", "Test Lab", f"{len(list_scenarios())} ready-made scenarios")],
-        [("soon", "📷", "Receipts & voice", "Coming soon")],
+        [("soon", "📷", "Receipts & voice", "")],
     ]
     art, menu = st.columns([0.9, 1.1], gap="medium")
     with art:
