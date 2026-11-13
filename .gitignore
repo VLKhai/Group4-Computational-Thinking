@@ -54,3 +54,9 @@ Thumbs.db
 # Cleaned, reviewed dataset derivatives are intentionally tracked.
 !/data/processed/
 !/data/processed/**
+
+# Brainstorm mockups
+.superpowers/
+
+# Local sign-in accounts (hashed passwords, still personal data)
+data/users.json

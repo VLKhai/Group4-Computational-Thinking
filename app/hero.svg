@@ -1,0 +1,136 @@
+<svg class="hero-art" viewBox="0 0 600 830" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A phone with a spending donut chart, surrounded by a receipt, a bank card, a piggy bank and a stack of đồng coins">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D4ED8"/><stop offset=".45" stop-color="#1E1B4B"/><stop offset="1" stop-color="#0B1120"/></linearGradient>
+    <radialGradient id="blobPink" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F472B6" stop-opacity=".75"/><stop offset="1" stop-color="#F472B6" stop-opacity="0"/></radialGradient>
+    <radialGradient id="blobCyan" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#22D3EE" stop-opacity=".6"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient>
+    <radialGradient id="blobAmber" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FBBF24" stop-opacity=".45"/><stop offset="1" stop-color="#FBBF24" stop-opacity="0"/></radialGradient>
+    <linearGradient id="rim" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#7DD3FC"/><stop offset="1" stop-color="#A78BFA"/></linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#111C36"/><stop offset="1" stop-color="#0A1020"/></linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset=".55" stop-color="#A855F7"/><stop offset="1" stop-color="#EC4899"/></linearGradient>
+    <linearGradient id="pig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBCFE8"/><stop offset="1" stop-color="#F472B6"/></linearGradient>
+    <radialGradient id="gold" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#FEF9C3"/><stop offset=".5" stop-color="#FCD34D"/><stop offset="1" stop-color="#D97706"/></radialGradient>
+    <linearGradient id="goldSide" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F59E0B"/><stop offset="1" stop-color="#B45309"/></linearGradient>
+    <linearGradient id="note" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6EE7B7"/><stop offset="1" stop-color="#059669"/></linearGradient>
+    <linearGradient id="btn" x1="0" x2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#818CF8"/></linearGradient>
+    <linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1120" stop-opacity="0"/><stop offset="1" stop-color="#0B1120" stop-opacity=".95"/></linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#FFFFFF" opacity=".09"/></pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#020617" flood-opacity=".55"/></filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="600" height="830" fill="url(#bg)"/>
+  <rect width="600" height="830" fill="url(#dots)"/>
+  <circle cx="520" cy="110" r="230" fill="url(#blobPink)"/>
+  <circle cx="60" cy="560" r="250" fill="url(#blobCyan)"/>
+  <circle cx="470" cy="610" r="170" fill="url(#blobAmber)"/>
+  <circle cx="300" cy="350" r="190" fill="#38BDF8" opacity=".12"/>
+
+  <!-- Receipt -->
+  <g transform="translate(118 178) rotate(-13)" filter="url(#shadow)">
+    <path d="M-70 -95 H70 V95 l-10 9 -10 -9 -10 9 -10 -9 -10 9 -10 -9 -10 9 -10 -9 -10 9 -10 -9 -10 9 -10 -9 -10 9 Z" fill="#F8FAFC"/>
+    <text x="0" y="-66" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="800" fill="#0F172A">HIGHLANDS</text>
+    <rect x="-52" y="-48" width="104" height="3" rx="1.5" fill="#CBD5E1"/>
+    <rect x="-52" y="-32" width="66" height="7" rx="3.5" fill="#94A3B8"/><rect x="26" y="-32" width="26" height="7" rx="3.5" fill="#94A3B8"/>
+    <rect x="-52" y="-16" width="54" height="7" rx="3.5" fill="#94A3B8"/><rect x="26" y="-16" width="26" height="7" rx="3.5" fill="#94A3B8"/>
+    <rect x="-52" y="0" width="74" height="7" rx="3.5" fill="#94A3B8"/><rect x="26" y="0" width="26" height="7" rx="3.5" fill="#94A3B8"/>
+    <rect x="-52" y="22" width="104" height="2" fill="#CBD5E1"/>
+    <text x="-52" y="50" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#0F172A">TOTAL</text>
+    <text x="52" y="50" text-anchor="end" font-family="Segoe UI, sans-serif" font-size="15" font-weight="800" fill="#DB2777">45,000</text>
+    <rect x="-52" y="66" width="104" height="10" rx="2" fill="#E2E8F0"/>
+  </g>
+
+  <!-- Bank card -->
+  <g transform="translate(468 222) rotate(15)" filter="url(#shadow)">
+    <rect x="-100" y="-63" width="200" height="126" rx="16" fill="url(#card)"/>
+    <circle cx="70" cy="-63" r="70" fill="#FFFFFF" opacity=".08"/>
+    <rect x="-78" y="-34" width="34" height="26" rx="5" fill="#FDE68A"/>
+    <path d="M-78 -21 h34 M-61 -34 v26" stroke="#D97706" stroke-width="1.5"/>
+    <text x="-78" y="26" font-family="Consolas, monospace" font-size="15" fill="#F8FAFC" letter-spacing="2">•••• 0123</text>
+    <text x="-78" y="46" font-family="Segoe UI, sans-serif" font-size="10" fill="#FCE7F3" opacity=".9">VCB DEBIT</text>
+    <circle cx="58" cy="38" r="13" fill="#F87171" opacity=".9"/><circle cx="76" cy="38" r="13" fill="#FBBF24" opacity=".9"/>
+  </g>
+
+  <!-- Phone -->
+  <g transform="translate(300 352) rotate(-6)" filter="url(#shadow)">
+    <rect x="-118" y="-215" width="236" height="430" rx="34" fill="#020617" stroke="url(#rim)" stroke-width="5"/>
+    <rect x="-106" y="-203" width="212" height="406" rx="26" fill="url(#screen)"/>
+    <rect x="-28" y="-196" width="56" height="9" rx="4.5" fill="#020617"/>
+    <text x="-86" y="-158" font-family="Segoe UI, sans-serif" font-size="12" fill="#94A3B8">Remaining this month</text>
+    <text x="-86" y="-128" font-family="Segoe UI, sans-serif" font-size="27" font-weight="800" fill="#F8FAFC">710,000 ₫</text>
+    <rect x="44" y="-150" width="44" height="20" rx="10" fill="#064E3B"/>
+    <text x="66" y="-136" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#34D399">goal ✓</text>
+    <!-- donut: circumference 2π·56 ≈ 351.9 -->
+    <g transform="translate(0 -32) rotate(-90)">
+      <circle r="56" fill="none" stroke="#1E293B" stroke-width="22"/>
+      <circle r="56" fill="none" stroke="#F43F5E" stroke-width="22" stroke-dasharray="155 352"/>
+      <circle r="56" fill="none" stroke="#FBBF24" stroke-width="22" stroke-dasharray="52 352" stroke-dashoffset="-158"/>
+      <circle r="56" fill="none" stroke="#38BDF8" stroke-width="22" stroke-dasharray="52 352" stroke-dashoffset="-213"/>
+      <circle r="56" fill="none" stroke="#A78BFA" stroke-width="22" stroke-dasharray="44 352" stroke-dashoffset="-268"/>
+      <circle r="56" fill="none" stroke="#34D399" stroke-width="22" stroke-dasharray="34 352" stroke-dashoffset="-315"/>
+    </g>
+    <text x="0" y="-30" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="21" font-weight="800" fill="#F8FAFC">129%</text>
+    <text x="0" y="-13" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#FDA4AF">Food</text>
+    <!-- category bars -->
+    <g font-family="Segoe UI, sans-serif" font-size="11" fill="#CBD5E1">
+      <circle cx="-82" cy="58" r="5" fill="#F43F5E"/><text x="-70" y="62">Food</text>
+      <rect x="-20" y="54" width="106" height="8" rx="4" fill="#1E293B"/><rect x="-20" y="54" width="106" height="8" rx="4" fill="#F43F5E"/>
+      <circle cx="-82" cy="84" r="5" fill="#FBBF24"/><text x="-70" y="88">Transport</text>
+      <rect x="-20" y="80" width="106" height="8" rx="4" fill="#1E293B"/><rect x="-20" y="80" width="85" height="8" rx="4" fill="#FBBF24"/>
+      <circle cx="-82" cy="110" r="5" fill="#38BDF8"/><text x="-70" y="114">Study</text>
+      <rect x="-20" y="106" width="106" height="8" rx="4" fill="#1E293B"/><rect x="-20" y="106" width="66" height="8" rx="4" fill="#38BDF8"/>
+    </g>
+    <rect x="-86" y="140" width="172" height="38" rx="19" fill="url(#btn)"/>
+    <text x="0" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="800" fill="#0B1120">Save 265,000 ₫ on coffee</text>
+  </g>
+
+  <!-- Banknote + coin stack -->
+  <g transform="translate(470 612) rotate(-10)" filter="url(#shadow)">
+    <rect x="-88" y="-48" width="150" height="76" rx="8" fill="url(#note)"/>
+    <rect x="-80" y="-40" width="134" height="60" rx="5" fill="none" stroke="#ECFDF5" stroke-opacity=".6" stroke-width="2"/>
+    <circle cx="-13" cy="-10" r="18" fill="#ECFDF5" opacity=".35"/>
+    <text x="-13" y="-4" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="800" fill="#064E3B">₫</text>
+  </g>
+  <g transform="translate(500 668)" filter="url(#shadow)">
+    <g fill="url(#goldSide)">
+      <rect x="-46" y="-12" width="92" height="14"/><ellipse cy="2" rx="46" ry="15"/>
+      <rect x="-46" y="-30" width="92" height="14"/><ellipse cy="-16" rx="46" ry="15"/>
+      <rect x="-46" y="-48" width="92" height="14"/><ellipse cy="-34" rx="46" ry="15"/>
+      <rect x="-46" y="-66" width="92" height="14"/><ellipse cy="-52" rx="46" ry="15"/>
+    </g>
+    <ellipse cy="-66" rx="46" ry="15" fill="url(#gold)"/>
+    <ellipse cy="-66" rx="32" ry="9.5" fill="none" stroke="#B45309" stroke-opacity=".5" stroke-width="2"/>
+  </g>
+
+  <!-- Piggy bank -->
+  <g transform="translate(150 600)" filter="url(#shadow)">
+    <rect x="-56" y="34" width="22" height="34" rx="9" fill="#EC4899"/>
+    <rect x="28" y="34" width="22" height="34" rx="9" fill="#EC4899"/>
+    <ellipse rx="96" ry="70" fill="url(#pig)"/>
+    <path d="M-30 -60 L-12 -96 L4 -62 Z" fill="#F472B6"/>
+    <path d="M-96 -6 c-22 -4 -26 -26 -8 -28" fill="none" stroke="#F472B6" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="88" cy="4" rx="22" ry="26" fill="#F9A8D4"/>
+    <circle cx="82" cy="0" r="4.5" fill="#9D174D"/><circle cx="96" cy="0" r="4.5" fill="#9D174D"/>
+    <circle cx="52" cy="-26" r="7" fill="#0F172A"/><circle cx="54.5" cy="-28.5" r="2.4" fill="#FFFFFF"/>
+    <rect x="-34" y="-66" width="52" height="9" rx="4.5" fill="#9D174D"/>
+    <ellipse cx="-30" cy="10" rx="34" ry="20" fill="#FFFFFF" opacity=".22"/>
+  </g>
+  <g transform="translate(142 494)">
+    <circle r="22" fill="url(#gold)"/>
+    <circle r="15" fill="none" stroke="#B45309" stroke-opacity=".55" stroke-width="2"/>
+    <text y="7" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="20" font-weight="800" fill="#92400E">₫</text>
+  </g>
+
+  <!-- Loose coins -->
+  <g transform="translate(330 668)"><circle r="17" fill="url(#gold)"/><text y="6" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="800" fill="#92400E">₫</text></g>
+  <g transform="translate(560 420)"><circle r="13" fill="url(#gold)"/></g>
+  <g transform="translate(46 330)"><circle r="11" fill="url(#gold)"/></g>
+
+  <!-- Sparkles -->
+  <g fill="#FDE68A"><path d="M560 520 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5z"/></g>
+  <g fill="#F9A8D4"><path d="M48 90 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/></g>
+  <g fill="#7DD3FC"><path d="M330 68 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g>
+  <g fill="#C4B5FD"><path d="M250 610 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/></g>
+
+  <!-- Bottom scrim so the greeting reads on top -->
+  <rect y="560" width="600" height="270" fill="url(#scrim)"/>
+</svg>
