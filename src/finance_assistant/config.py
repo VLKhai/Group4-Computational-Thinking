@@ -54,7 +54,9 @@ def load_history(path: Path | None = None) -> dict[str, str]:
     if not isinstance(data, dict) or not all(
         isinstance(key, str) and isinstance(value, str) for key, value in data.items()
     ):
-        raise ValueError(f"Classification history must be a string-to-string mapping: {history_path}")
+        raise ValueError(
+            f"Classification history must be a string-to-string mapping: {history_path}"
+        )
     return data
 
 
