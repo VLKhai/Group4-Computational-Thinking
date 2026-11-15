@@ -11,7 +11,7 @@ import '../state.dart';
 import '../theme.dart';
 import '../widgets/common.dart' as common show Banner;
 
-enum AddTab { auto, receipt, voice, manual, bank }
+enum AddTab { auto, receipt, voice, manual, bank, platformText }
 
 Future<void> showAddSheet(BuildContext context, {AddTab tab = AddTab.manual}) {
   return showModalBottomSheet(
@@ -19,7 +19,9 @@ Future<void> showAddSheet(BuildContext context, {AddTab tab = AddTab.manual}) {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
     builder: (_) => _AddSheet(initial: tab),
   );
 }
@@ -45,7 +47,12 @@ class _AddSheetState extends State<_AddSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        0,
+        20,
+        MediaQuery.of(context).viewInsets.bottom + 20,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -58,6 +65,10 @@ class _AddSheetState extends State<_AddSheet> {
               ButtonSegment(value: AddTab.voice, label: Text('Voice')),
               ButtonSegment(value: AddTab.manual, label: Text('Type')),
               ButtonSegment(value: AddTab.bank, label: Text('SMS')),
+              ButtonSegment(
+                value: AddTab.platformText,
+                label: Text('App text'),
+              ),
             ],
             selected: {_tab},
             onSelectionChanged: (s) => setState(() => _tab = s.first),
@@ -69,28 +80,36 @@ class _AddSheetState extends State<_AddSheet> {
             alignment: Alignment.topCenter,
             child: switch (_tab) {
               AddTab.auto => _LinesTab(
-                  key: const ValueKey('auto'),
-                  channel: 'auto',
-                  hint: 'Paste anything, one per line. We work out how to read each one.',
-                  placeholder: 'hom nay an trua can tin 35 nghin',
-                  onAdd: _add,
-                ),
+                key: const ValueKey('auto'),
+                channel: 'auto',
+                hint: 'Paste anything, one per line. We work out how to read each one.',
+                placeholder: 'hom nay an trua can tin 35 nghin',
+                onAdd: _add,
+              ),
               AddTab.receipt => _ReceiptTab(onAdd: _add),
               AddTab.voice => _VoiceTab(onAdd: _add),
               AddTab.manual => _LinesTab(
-                  key: const ValueKey('manual'),
-                  channel: 'manual',
-                  hint: 'One per line: date | amount | note. Start the note with + for income.',
-                  placeholder: '12/10 | 35k | an trua can tin',
-                  onAdd: _add,
-                ),
+                key: const ValueKey('manual'),
+                channel: 'manual',
+                hint: 'One per line: date | amount | note. Start the note with + for income.',
+                placeholder: '12/10 | 35k | an trua can tin',
+                onAdd: _add,
+              ),
               AddTab.bank => _LinesTab(
-                  key: const ValueKey('bank'),
-                  channel: 'bank',
-                  hint: 'Paste bank SMS or app notifications, one per line.',
-                  placeholder: 'VCB: TK 0123xxx -45,000VND luc 08:12 05/10/2026. ND: HIGHLANDS COFFEE',
-                  onAdd: _add,
-                ),
+                key: const ValueKey('bank'),
+                channel: 'bank',
+                hint: 'Paste bank SMS or app notifications, one per line.',
+                placeholder: 'VCB: TK 0123xxx -45,000VND luc 08:12 05/10/2026. ND: HIGHLANDS COFFEE',
+                onAdd: _add,
+              ),
+              AddTab.platformText => _LinesTab(
+                key: const ValueKey('platform_text'),
+                channel: 'platform_text',
+                hint: 'Paste GrabFood, MoMo, Shopee or CGV text.',
+                placeholder: 'GrabFood\nOrder date: 14/11/2026\nTotal payment: 185,000 VND',
+                splitLines: false,
+                onAdd: _add,
+              ),
             },
           ),
         ],
@@ -105,12 +124,14 @@ class _LinesTab extends StatefulWidget {
     required this.channel,
     required this.hint,
     required this.placeholder,
+    this.splitLines = true,
     required this.onAdd,
   });
 
   final String channel;
   final String hint;
   final String placeholder;
+  final bool splitLines;
   final Future<void> Function(List<Item>) onAdd;
 
   @override
@@ -144,10 +165,15 @@ class _LinesTabState extends State<_LinesTab> {
         FilledButton(
           onPressed: _text.text.trim().isEmpty
               ? null
-              : () => widget.onAdd([
-                    for (final line in _text.text.split('\n'))
-                      if (line.trim().isNotEmpty) Item(widget.channel, line.trim()),
-                  ]),
+              : () => widget.onAdd(
+                  widget.splitLines
+                      ? [
+                          for (final line in _text.text.split('\n'))
+                            if (line.trim().isNotEmpty)
+                              Item(widget.channel, line.trim()),
+                        ]
+                      : [Item(widget.channel, _text.text.trim())],
+                ),
           child: const Text('Add'),
         ),
       ],
@@ -195,16 +221,23 @@ class _VoiceTabState extends State<_VoiceTab> {
     if (_recording) {
       final path = await _recorder.stop();
       setState(() => _recording = false);
-      if (path != null) await _transcribe(await XFile(path).readAsBytes(), 'recording.wav');
+      if (path != null)
+        await _transcribe(await XFile(path).readAsBytes(), 'recording.wav');
       return;
     }
     if (!await _recorder.hasPermission()) {
       setState(() => _error = 'Allow microphone access to record a note.');
       return;
     }
-    final path = kIsWeb ? '' : '${(await getTemporaryDirectory()).path}/note.wav';
+    final path = kIsWeb
+        ? ''
+        : '${(await getTemporaryDirectory()).path}/note.wav';
     await _recorder.start(
-      const RecordConfig(encoder: AudioEncoder.wav, sampleRate: 16000, numChannels: 1),
+      const RecordConfig(
+        encoder: AudioEncoder.wav,
+        sampleRate: 16000,
+        numChannels: 1,
+      ),
       path: path,
     );
     setState(() {
@@ -231,7 +264,9 @@ class _VoiceTabState extends State<_VoiceTab> {
             padding: EdgeInsets.all(_recording ? 12 : 4),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: (_recording ? critical : scheme.primary).withValues(alpha: 0.15),
+              color: (_recording ? critical : scheme.primary).withValues(
+                alpha: 0.15,
+              ),
             ),
             child: IconButton.filled(
               iconSize: 34,
@@ -254,7 +289,11 @@ class _VoiceTabState extends State<_VoiceTab> {
         ),
         if (_busy) const LinearProgressIndicator(),
         if (_error != null) ...[
-          common.Banner(message: _error!, color: warning, icon: Icons.construction_rounded),
+          common.Banner(
+            message: _error!,
+            color: warning,
+            icon: Icons.construction_rounded,
+          ),
           const SizedBox(height: 10),
         ],
         const SizedBox(height: 4),
@@ -315,15 +354,15 @@ class _ReceiptTabState extends State<_ReceiptTab> {
     });
     if (!mounted) return;
     try {
-      final draft = await AppScope.of(context)
-          .api
+      final draft = await AppScope.of(context).api
           .readReceipt(bytes, file.mimeType ?? 'image/jpeg');
       _merchant.text = draft.description;
       _amount.text = draft.amount?.abs().toString() ?? '';
       _date = draft.date;
       _readDone = true;
       if (draft.amount == null) {
-        _error = "The amount couldn't be read. Enter it below or retake the photo.";
+        _error =
+            "The amount couldn't be read. Enter it below or retake the photo.";
       }
     } on ApiException catch (e) {
       _error = e.message;
@@ -345,11 +384,18 @@ class _ReceiptTabState extends State<_ReceiptTab> {
   void _confirm() {
     final date = DateTime.parse(_date!);
     final merchant = _merchant.text.replaceAll('|', ' ').trim();
-    widget.onAdd([Item('receipt', '${date.day}/${date.month} | ${_amount.text.trim()} | $merchant')]);
+    widget.onAdd([
+      Item(
+        'receipt',
+        '${date.day}/${date.month} | ${_amount.text.trim()} | $merchant',
+      ),
+    ]);
   }
 
   bool get _complete =>
-      _date != null && int.tryParse(_amount.text.trim()) != null && _merchant.text.trim().isNotEmpty;
+      _date != null &&
+      int.tryParse(_amount.text.trim()) != null &&
+      _merchant.text.trim().isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -364,7 +410,11 @@ class _ReceiptTabState extends State<_ReceiptTab> {
             color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
             child: _image == null
                 ? Center(
-                    child: Icon(Icons.receipt_long_rounded, size: 46, color: scheme.onSurfaceVariant),
+                    child: Icon(
+                      Icons.receipt_long_rounded,
+                      size: 46,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   )
                 : Image.memory(_image!, fit: BoxFit.cover),
           ),
@@ -391,10 +441,17 @@ class _ReceiptTabState extends State<_ReceiptTab> {
             ),
           ],
         ),
-        if (_busy) ...[const SizedBox(height: 10), const LinearProgressIndicator()],
+        if (_busy) ...[
+          const SizedBox(height: 10),
+          const LinearProgressIndicator(),
+        ],
         if (_error != null) ...[
           const SizedBox(height: 10),
-          common.Banner(message: _error!, color: warning, icon: Icons.construction_rounded),
+          common.Banner(
+            message: _error!,
+            color: warning,
+            icon: Icons.construction_rounded,
+          ),
         ],
         if (_readDone) ...[
           const SizedBox(height: 12),
@@ -417,7 +474,10 @@ class _ReceiptTabState extends State<_ReceiptTab> {
             label: Text(_date == null ? 'Choose a date' : longDate(_date!)),
           ),
           const SizedBox(height: 4),
-          FilledButton(onPressed: _complete ? _confirm : null, child: const Text('Confirm and add')),
+          FilledButton(
+            onPressed: _complete ? _confirm : null,
+            child: const Text('Confirm and add'),
+          ),
         ],
       ],
     );

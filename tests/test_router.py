@@ -103,6 +103,30 @@ def test_grabfood_screenshot_parser():
     assert routed.draft.source is Source.SCREENSHOT
 
 
+def test_platform_text_parser_is_not_limited_to_screenshots():
+    routed = route_item(
+        "platform_text",
+        "GrabFood\nOrder date: 14/10/2026\nTotal payment: 185,000 VND",
+        TODAY,
+    )
+
+    assert routed.route.used == "platform_text"
+    assert routed.draft.amount == -185_000
+    assert routed.draft.source is Source.PLATFORM
+
+
+def test_auto_detects_platform_text():
+    routed = route_item(
+        "auto",
+        "MoMo\nReceived 500,000 VND\nFrom VCB",
+        TODAY,
+    )
+
+    assert routed.route.used == "platform_text"
+    assert routed.draft.amount == 500_000
+    assert routed.draft.source is Source.PLATFORM
+
+
 def test_momo_top_up_screenshot_parser():
     routed = route_item(
         "screenshot",
