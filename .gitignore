@@ -27,6 +27,7 @@ data/raw/*
 !data/raw/.gitkeep
 data/uploads/
 config/user.json
+config/classification_history.json
 *.sqlite
 *.db
 

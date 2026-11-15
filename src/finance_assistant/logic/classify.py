@@ -23,9 +23,7 @@ def classify(
         for w in words:
             if w in text and (best is None or len(w) > len(best[1])):
                 best = (key, w)
-    remembered = (history or {}).get(text) or (history or {}).get(
-        normalize_text(r.merchant)
-    )
+    remembered = (history or {}).get(normalize_text(r.merchant)) or (history or {}).get(text)
     key = best[0] if best else remembered
 
     if key is None:

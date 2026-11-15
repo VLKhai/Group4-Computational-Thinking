@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from finance_assistant.config import load_keywords, load_user
+from finance_assistant.config import load_history, load_keywords, load_user, save_history
 from finance_assistant.pipeline import answer_question, load_items, run
 
 SAMPLE = Path(__file__).resolve().parents[1] / "data" / "samples" / "worked_example.txt"
@@ -63,4 +63,13 @@ def test_unknown_category_answer_saved_to_history():
     r2 = answer_question(r, q, "Food/Meals", budget, prefs, hist)
     tx = next(t for t in r2.transactions if t.id == q.transaction_id)
     assert (tx.category, tx.subcategory) == ("Food", "Meals")
-    assert hist
+    assert hist == {"quan abc": "Food/Meals"}
+
+
+def test_classification_history_round_trip(tmp_path):
+    history_path = tmp_path / "classification_history.json"
+    history = {"quan abc": "Food/Meals"}
+
+    save_history(history, history_path)
+
+    assert load_history(history_path) == history

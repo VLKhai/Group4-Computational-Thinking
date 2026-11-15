@@ -89,6 +89,65 @@ def test_receipt_keeps_its_source():
     assert routed.draft.source is Source.RECEIPT
 
 
+def test_grabfood_screenshot_parser():
+    routed = route_item(
+        "screenshot",
+        "GrabFood\nOrder date: 14/10/2026\nTotal payment: 185,000 VND",
+        TODAY,
+    )
+
+    assert routed.route.used == "screenshot"
+    assert routed.draft.amount == -185_000
+    assert routed.draft.date == date(2026, 10, 14)
+    assert routed.draft.description == "GrabFood"
+    assert routed.draft.source is Source.SCREENSHOT
+
+
+def test_momo_top_up_screenshot_parser():
+    routed = route_item(
+        "screenshot",
+        "MoMo\nReceived 500,000 VND\nFrom VCB",
+        TODAY,
+    )
+
+    assert routed.route.used == "screenshot"
+    assert routed.draft.amount == 500_000
+    assert routed.draft.account == "MoMo"
+    assert routed.draft.source is Source.SCREENSHOT
+
+
+def test_momo_repayment_keeps_ambiguity_marker():
+    routed = route_item(
+        "screenshot",
+        "MoMo\nReceived 150,000 VND\nFrom Nguyen Van A\nMessage: tra tien",
+        TODAY,
+    )
+
+    assert routed.draft.amount == 150_000
+    assert "tra tien" in routed.draft.description
+
+
+@pytest.mark.parametrize(
+    ("provider", "date_text", "amount", "description"),
+    [
+        ("Shopee", "Order date: 20/10/2026", -190_000, "Shopee"),
+        ("CGV", "Booking date: 18/10/2026", -220_000, "CGV"),
+    ],
+)
+def test_additional_screenshot_parsers(provider, date_text, amount, description):
+    routed = route_item(
+        "screenshot",
+        f"{provider}\n{date_text}\nTotal payment: {abs(amount):,} VND",
+        TODAY,
+    )
+
+    assert routed.route.used == "screenshot"
+    assert routed.draft.amount == amount
+    assert routed.draft.date is not None
+    assert routed.draft.description == description
+    assert routed.draft.source is Source.SCREENSHOT
+
+
 def test_unknown_channel_is_an_error():
     with pytest.raises(ValueError, match="Unknown channel"):
         route_item("fax", "hello", TODAY)
