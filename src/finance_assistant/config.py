@@ -31,14 +31,5 @@ def load_user(path: Path | None = None) -> tuple[dict[str, int], Preferences]:
     return data["budget"], prefs
 
 
-def load_month(path: Path | None = None) -> str:
-    """Return the calendar month under analysis, as 'YYYY-MM'."""
-    if path is None:
-        path = CONFIG_DIR / "user.json"
-        if not path.exists():
-            path = CONFIG_DIR / "user.example.json"
-    return _load(path)["month"]
-
-
 def load_keywords(path: Path | None = None) -> dict[str, list[str]]:
     return _load(path or CONFIG_DIR / "keywords.json")

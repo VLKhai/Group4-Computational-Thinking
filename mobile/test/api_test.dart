@@ -2,6 +2,7 @@ import 'package:finance_assistant/api.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> _report(List<Map<String, dynamic>> routes) => {
+  'month': '2026-11',
   'summary': {
     'total_income': 0,
     'total_expenses': 45000,

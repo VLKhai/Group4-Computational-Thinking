@@ -9,6 +9,7 @@ import 'format.dart';
 class AppState extends ChangeNotifier {
   AppState._(this._prefs)
     : onboarded = _prefs.getBool('onboarded') ?? false,
+      accountName = _prefs.getString('accountName'),
       serverUrl = _prefs.getString('serverUrl') ?? defaultServerUrl(),
       today = _prefs.getString('today') ?? isoDate(DateTime.now()),
       themeMode = ThemeMode.values[_prefs.getInt('themeMode') ?? 0],
@@ -31,6 +32,9 @@ class AppState extends ChangeNotifier {
   final SharedPreferences _prefs;
 
   bool onboarded;
+
+  /// Display name of the signed-in account; null while signed out.
+  String? accountName;
   String serverUrl;
   ThemeMode themeMode;
   List<Item> items;
@@ -51,10 +55,11 @@ class AppState extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      month = (await api.config())['month'] as String;
+      final config = await api.config();
       report = items.isEmpty
           ? null
           : await api.analyze(items, today, answers: clarificationAnswers);
+      month = report?.month ?? config['month'] as String;
     } on ApiException catch (e) {
       error = e.message;
     }
@@ -113,6 +118,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     try {
       report = await api.answer(items, today, nextAnswers);
+      month = report!.month;
       clarificationAnswers = nextAnswers;
       _saveAnswers();
     } on ApiException catch (e) {
@@ -132,6 +138,21 @@ class AppState extends ChangeNotifier {
       error = e.message;
       notifyListeners();
     }
+  }
+
+  /// Signs in, or creates the account first when [name] is given. Throws [ApiException].
+  Future<void> signIn(String email, String password, {String? name}) async {
+    accountName = name == null
+        ? await api.signIn(email, password)
+        : await api.signUp(name, email, password);
+    _prefs.setString('accountName', accountName!);
+    notifyListeners();
+  }
+
+  void signOut() {
+    accountName = null;
+    _prefs.remove('accountName');
+    notifyListeners();
   }
 
   void finishOnboarding(bool done) {

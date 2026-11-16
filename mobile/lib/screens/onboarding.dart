@@ -6,14 +6,15 @@ import '../theme.dart';
 
 const _pages = [
   (
+    // The first page is the photo alone.
     'assets/photos/coffee.jpg',
-    'Every đồng, in one place',
-    'Bank messages, receipts, voice notes and cash. Bring them together without connecting your bank.',
+    '',
+    '',
   ),
   (
     'assets/photos/table.jpg',
     'No double counting',
-    'A receipt and its bank message count once. Moving money to your own e-wallet is not spending.',
+    '',
   ),
   (
     'assets/photos/desk.jpg',
@@ -113,6 +114,7 @@ class _OnboardingState extends State<Onboarding> {
                     ],
                   ),
                   const Spacer(),
+                  if (_pages[_page].$2.isNotEmpty)
                   KeyedSubtree(
                     key: ValueKey(_page),
                     child: Column(
@@ -127,11 +129,13 @@ class _OnboardingState extends State<Onboarding> {
                             fontWeight: FontWeight.w700,
                           ),
                         ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.2, end: 0),
+                        if (_pages[_page].$3.isNotEmpty) ...[
                         const SizedBox(height: 12),
                         Text(
                           _pages[_page].$3,
                           style: const TextStyle(color: Colors.white70, fontSize: 15, height: 1.45),
                         ).animate(delay: 100.ms).fadeIn(duration: 400.ms).slideY(begin: 0.2, end: 0),
+                        ],
                       ],
                     ),
                   ),

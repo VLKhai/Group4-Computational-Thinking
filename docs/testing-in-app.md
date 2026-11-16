@@ -12,6 +12,9 @@ uvicorn --app-dir src finance_assistant.api:app --reload --host 0.0.0.0
 
 Choose one:
 
+- **Phone browser:** `python scripts/serve_phone.py --build`, then open the printed
+  `https://` address on the phone (see the main README). This is a release build, so the Test
+  Lab is hidden unless you build with `--dart-define=SHOW_LAB=true`.
 - **Android emulator or phone:** install the APK and run it. On a real phone, open Settings
   (top right of Home) and set the server to `http://<your-computer-ip>:8000`. The phone and
   computer must be on the same Wi-Fi.
@@ -20,6 +23,9 @@ Choose one:
 
 Build the APK with `cd mobile && flutter build apk --debug`. It is written to
 `mobile/build/app/outputs/flutter-apk/`.
+
+After the welcome pages the app asks you to sign in. Create any local account; it only unlocks
+the app.
 
 ## Check your work
 
@@ -36,16 +42,11 @@ and the transactions after each pipeline stage.
 | `readers/voice.py` | Three voice notes; "Yesterday" | Add > Voice: record or upload audio |
 | `readers/ocr.py` | No scenario yet, it needs a real image | Add > Scan: choose a photo |
 
-Scan and record show "... is not built yet" until `read_image` and `transcribe` stop raising
-`NotImplementedError`. No API or app change is needed after that.
+Scan needs Tesseract with Vietnamese and English data; without it the app says so and asks
+for the receipt by hand. Voice needs faster-whisper; the first note downloads the model.
 
 ## Add a scenario
 
 Add an entry to `data/samples/scenarios.json`. Check types are in `check_report`
 (`src/finance_assistant/api.py`). Use synthetic data only, and take expected numbers from the
 report, use cases or benchmark, not from your code's output.
-
-## Not in the app yet
-
-Questions are shown but can't be answered. That flow (D2) needs an API endpoint and buttons
-when pair A builds it.

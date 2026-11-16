@@ -35,7 +35,7 @@ class HomeScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
           children: [
-            _Header(month: state.month),
+            const _Header(),
             const SizedBox(height: 14),
             if (state.error != null) ...[
               common.Banner(
@@ -159,28 +159,16 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({this.month});
-
-  final String? month;
+  const _Header();
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Row(
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                month == null ? 'Your month' : monthLabel(month!),
-                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
-              ),
-              const Text(
-                'Pocket',
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
-              ),
-            ],
+        const Expanded(
+          child: Text(
+            'Pocket',
+            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
           ),
         ),
         IconButton.filledTonal(
