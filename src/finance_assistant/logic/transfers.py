@@ -21,11 +21,14 @@ def _is_own_account(account: str | None, own_accounts: list[dict]) -> bool:
         return False
     account_digits = _digits(account)
     account_text = account.casefold()
-    return any(
-        str(item.get("number_suffix", "")) in account_digits
-        or str(item.get("provider", "")).casefold() in account_text
-        for item in own_accounts
-    )
+    for item in own_accounts:
+        suffix = _digits(str(item.get("number_suffix", "")))
+        provider = str(item.get("provider", "")).strip().casefold()
+        suffix_matches = bool(suffix) and suffix in account_digits
+        provider_matches = bool(provider) and provider in account_text
+        if suffix_matches or provider_matches:
+            return True
+    return False
 
 
 def match_opposite_transfers(
