@@ -49,7 +49,7 @@ def test_invalid_answer_keeps_question_open():
 
 
 def test_missing_date_answer_updates_transaction():
-    budget, prefs, r = _report()
+    budget, prefs, r = _report("\nmanual ::  | 40k | cafe with friends\n")
     q = next(q for q in r.questions if q.kind == "missing_field")
     r2 = answer_question(r, q, "10/10", budget, prefs)
     tx = next(t for t in r2.transactions if t.id == q.transaction_id)

@@ -17,4 +17,4 @@ def test_pipeline_runs_on_sample():
     assert by_desc["Nap tien vi MoMo"].status is TxStatus.EXCLUDED
     assert by_desc["HIGHLANDS COFFEE"].subcategory == "Coffee"
     assert report.summary.total_income == 3_000_000
-    assert any(q.kind == "missing_field" for q in report.questions)
+    assert not any(q.kind == "missing_field" for q in report.questions)

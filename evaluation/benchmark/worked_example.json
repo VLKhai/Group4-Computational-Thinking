@@ -457,9 +457,10 @@
       },
       "expected": {
         "transaction": {
-          "id": "T19",
+          "id": "T17",
           "date": "20/10/2026",
           "sources": [
+            "Manual entry",
             "Voice"
           ],
           "merchant": "Canteen lunch (cash)",
@@ -472,8 +473,8 @@
         },
         "questions": [
           {
-            "kind": "missing_field",
-            "message": "When did 'an trua can tin' happen? Leaving it blank uses today's date."
+            "kind": "duplicate",
+            "message": "These two records appear to be the same purchase, so they were merged into T17 and counted once."
           }
         ]
       }
@@ -499,12 +500,7 @@
           "amount": 35000,
           "status": "Confirmed"
         },
-        "questions": [
-          {
-            "kind": "missing_field",
-            "message": "When did 'an trua can tin' happen? Leaving it blank uses today's date."
-          }
-        ]
+        "questions": []
       }
     },
     {
@@ -528,12 +524,7 @@
           "amount": 35000,
           "status": "Confirmed"
         },
-        "questions": [
-          {
-            "kind": "missing_field",
-            "message": "When did 'an trua can tin' happen? Leaving it blank uses today's date."
-          }
-        ]
+        "questions": []
       }
     },
     {
@@ -882,19 +873,19 @@
     {
       "id": "I36",
       "input": {
-        "channel": "bank",
-        "raw": "VCB: TK 0123xxx -45,000VND luc 08:14 05/10/2026. ND: HIGHLANDS COFFEE receipt duplicate"
+        "channel": "receipt",
+        "raw": "05/10 | 45000 | Highlands Coffee"
       },
       "expected": {
         "transaction": {
           "id": "T02",
           "date": "05/10/2026",
           "sources": [
-            "Receipt",
-            "Bank message"
+            "Bank message",
+            "Receipt"
           ],
-          "merchant": "Highlands Coffee",
-          "description": "HIGHLANDS COFFEE receipt duplicate",
+          "merchant": "HIGHLANDS COFFEE",
+          "description": "HIGHLANDS COFFEE",
           "category": "Food",
           "subcategory": "Coffee",
           "type": "Expense",

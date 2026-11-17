@@ -33,7 +33,7 @@ _SPOKEN_DATE = re.compile(
 _INCOME_WORDS = ("nhan luong", "tien luong", "nhan tien", "duoc cho", "duoc tang", "thu nhap",
                  "hoan tien")
 # Not "da"/"mat": without accents they collide with "da banh", "kham mat".
-_FILLER = re.compile(r"\b(?:toi|minh|vua|het|tieu)\b")
+_FILLER = re.compile(r"\b(?:minh|vua|het|tieu)\b")
 
 # Biases Whisper towards digits and the words and shops people mention with money.
 _PROMPT = (
@@ -85,8 +85,8 @@ def _amount(m: re.Match) -> int:
 
 def _spoken_date(text: str, today: date) -> tuple[date | None, str]:
     """Find 'hom qua', 'ngay 12 thang 10' or '12/10' and return it with the text left over."""
-    # 'hom nay' is the day of the note itself, which only the app's recording date knows.
-    text = text.replace("hom nay", " ")
+    if "hom nay" in text:
+        return today, text.replace("hom nay", " ")
     for phrase, days in _RELATIVE_DAYS.items():
         if phrase in text:
             return today - timedelta(days=days), text.replace(phrase, " ")
@@ -115,6 +115,7 @@ def parse_transcript(transcript: str, today: date) -> Draft:
         return Draft(source=Source.VOICE, raw=transcript)
     note = _PUNCTUATION.sub(" ", text[: m.start()] + " " + text[m.end():])
     note = " ".join(_FILLER.sub(" ", note).split())
+    note = re.sub(r"^toi\b\s*", "", note)
     sign = "+" if any(w in note for w in _INCOME_WORDS) else ""
     draft = parse_manual_entry(f" | {_amount(m)} | {sign}{note}", today, source=Source.VOICE)
     # A typed note with no date stays undated, so the pipeline asks when it happened.

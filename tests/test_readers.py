@@ -56,7 +56,7 @@ def test_voice_transcript():
         ("đóng học phí 1 triệu 2", -1_200_000, None, "dong hoc phi"),
         ("đóng học phí 1 triệu 200 nghìn", -1_200_000, None, "dong hoc phi"),
         ("mua giày 1.5tr", -1_500_000, None, "mua giay"),
-        ("Hôm nay nhận lương 5 triệu", 5_000_000, None, "nhan luong"),
+        ("Hôm nay nhận lương 5 triệu", 5_000_000, TODAY, "nhan luong"),
         ("ngày 12 tháng 10 xem phim 90 nghìn", -90_000, date(2026, 10, 12), "xem phim"),
         ("đi đá banh 30k", -30_000, None, "di da banh"),
         # Whisper writes amounts with thousands separators and ends with a full stop
