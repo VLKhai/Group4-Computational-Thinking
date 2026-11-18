@@ -17,12 +17,13 @@ String defaultServerUrl() {
 }
 
 class ApiException implements Exception {
-  ApiException(this.message, {this.notBuilt = false});
+  ApiException(this.message, {this.notBuilt = false, this.statusCode});
 
   final String message;
 
   /// The backend module behind this feature is not implemented yet (HTTP 501).
   final bool notBuilt;
+  final int? statusCode;
 
   @override
   String toString() => message;
@@ -257,7 +258,11 @@ class ApiClient {
         : detail is String
         ? detail
         : 'The server rejected the request (${response.statusCode}).';
-    throw ApiException(message, notBuilt: response.statusCode == 501);
+    throw ApiException(
+      message,
+      notBuilt: response.statusCode == 501,
+      statusCode: response.statusCode,
+    );
   }
 
   Future<dynamic> _get(String path) =>
@@ -302,7 +307,10 @@ class ApiClient {
           as String;
 
   Future<String> signIn(String email, String password) async =>
-      (await _post('/api/signin', {'email': email, 'password': password}))['name']
+      (await _post('/api/signin', {
+            'email': email,
+            'password': password,
+          }))['name']
           as String;
 
   Future<(List<Item>, String)> sample() async {
