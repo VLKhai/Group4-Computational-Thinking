@@ -29,6 +29,7 @@ class Source(str, Enum):
     BANK = "Bank message"
     RECEIPT = "Receipt"
     SCREENSHOT = "Screenshot"
+    PLATFORM = "Platform text"
 
 
 class BudgetLevel(str, Enum):

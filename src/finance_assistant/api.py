@@ -59,7 +59,9 @@ app.add_middleware(
 
 
 class Item(BaseModel):
-    channel: Literal["auto", "bank", "manual", "voice", "receipt"]
+    channel: Literal[
+        "auto", "bank", "manual", "voice", "receipt", "screenshot", "platform_text"
+    ]
     content: str = Field(min_length=1, max_length=1000)
 
 
