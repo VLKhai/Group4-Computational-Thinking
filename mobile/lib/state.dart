@@ -9,6 +9,7 @@ import 'format.dart';
 class AppState extends ChangeNotifier {
   AppState._(this._prefs)
     : onboarded = _prefs.getBool('onboarded') ?? false,
+      accountName = _prefs.getString('accountName'),
       serverUrl = _prefs.getString('serverUrl') ?? defaultServerUrl(),
       today = _prefs.getString('today') ?? isoDate(DateTime.now()),
       themeMode = ThemeMode.values[_prefs.getInt('themeMode') ?? 0],
@@ -17,6 +18,11 @@ class AppState extends ChangeNotifier {
             in _prefs.getStringList('clarificationAnswers') ?? const <String>[])
           ClarificationAnswer.fromJson(jsonDecode(raw)),
       ],
+      jarPercentages =
+          _prefs.getStringList('jarPercentages')?.map(double.parse).toList() ??
+          [55, 10, 10, 10, 10, 5],
+      noTransactionDays =
+          _prefs.getStringList('noTransactionDays')?.toSet() ?? {},
       items = [
         for (final raw in _prefs.getStringList('items') ?? const <String>[])
           Item.fromJson(jsonDecode(raw)),
@@ -31,10 +37,15 @@ class AppState extends ChangeNotifier {
   final SharedPreferences _prefs;
 
   bool onboarded;
+
+  /// Display name of the signed-in account; null while signed out.
+  String? accountName;
   String serverUrl;
   ThemeMode themeMode;
   List<Item> items;
   List<ClarificationAnswer> clarificationAnswers;
+  List<double> jarPercentages;
+  Set<String> noTransactionDays;
 
   /// Date used for entries that don't say when they happened.
   String today;
@@ -51,12 +62,27 @@ class AppState extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      month = (await api.config())['month'] as String;
+      final config = await api.config();
       report = items.isEmpty
           ? null
           : await api.analyze(items, today, answers: clarificationAnswers);
+      month = report?.month ?? config['month'] as String;
     } on ApiException catch (e) {
-      error = e.message;
+      if (e.statusCode == 409 && clarificationAnswers.isNotEmpty) {
+        // Local answers may refer to a previous set of transactions. Discard
+        // them and retry so the current report and its questions can load.
+        clarificationAnswers = [];
+        _saveAnswers();
+        try {
+          report = await api.analyze(items, today);
+          month = report!.month;
+          error = 'An old saved answer expired. Please review the current questions.';
+        } on ApiException catch (retryError) {
+          error = retryError.message;
+        }
+      } else {
+        error = e.message;
+      }
     }
     busy = false;
     notifyListeners();
@@ -69,6 +95,41 @@ class AppState extends ChangeNotifier {
   void _saveAnswers() => _prefs.setStringList('clarificationAnswers', [
     for (final answer in clarificationAnswers) jsonEncode(answer.toJson()),
   ]);
+
+  void setJarPercentages(List<double> values) {
+    jarPercentages = values;
+    _prefs.setStringList(
+      'jarPercentages',
+      values.map((v) => v.toString()).toList(),
+    );
+    notifyListeners();
+  }
+
+  void markNoTransactions(String date) {
+    noTransactionDays = {...noTransactionDays, date};
+    _prefs.setStringList(
+      'noTransactionDays',
+      noTransactionDays.toList()..sort(),
+    );
+    notifyListeners();
+  }
+
+  bool hasTransactionsOn(String date) =>
+      report?.transactions.any((t) => t.date == date && t.counted) ?? false;
+
+  bool checkedInOn(String date) =>
+      hasTransactionsOn(date) || noTransactionDays.contains(date);
+
+  int get currentStreak {
+    var day = DateTime.now();
+    if (!checkedInOn(isoDate(day))) day = day.subtract(const Duration(days: 1));
+    var streak = 0;
+    while (checkedInOn(isoDate(day))) {
+      streak++;
+      day = day.subtract(const Duration(days: 1));
+    }
+    return streak;
+  }
 
   Future<void> addItems(List<Item> added) async {
     items = [...items, ...added];
@@ -113,6 +174,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     try {
       report = await api.answer(items, today, nextAnswers);
+      month = report!.month;
       clarificationAnswers = nextAnswers;
       _saveAnswers();
     } on ApiException catch (e) {
@@ -132,6 +194,21 @@ class AppState extends ChangeNotifier {
       error = e.message;
       notifyListeners();
     }
+  }
+
+  /// Signs in, or creates the account first when [name] is given. Throws [ApiException].
+  Future<void> signIn(String email, String password, {String? name}) async {
+    accountName = name == null
+        ? await api.signIn(email, password)
+        : await api.signUp(name, email, password);
+    _prefs.setString('accountName', accountName!);
+    notifyListeners();
+  }
+
+  void signOut() {
+    accountName = null;
+    _prefs.remove('accountName');
+    notifyListeners();
   }
 
   void finishOnboarding(bool done) {

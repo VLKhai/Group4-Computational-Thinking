@@ -8,6 +8,8 @@ import 'package:http_parser/http_parser.dart';
 String defaultServerUrl() {
   const configured = String.fromEnvironment('API_URL');
   if (configured.isNotEmpty) return configured;
+  // A release web build is served by the API itself (scripts/serve_phone.py).
+  if (kIsWeb && kReleaseMode) return Uri.base.origin;
   // The Android emulator reaches the host computer through 10.0.2.2.
   return !kIsWeb && defaultTargetPlatform == TargetPlatform.android
       ? 'http://10.0.2.2:8000'
@@ -15,12 +17,13 @@ String defaultServerUrl() {
 }
 
 class ApiException implements Exception {
-  ApiException(this.message, {this.notBuilt = false});
+  ApiException(this.message, {this.notBuilt = false, this.statusCode});
 
   final String message;
 
   /// The backend module behind this feature is not implemented yet (HTTP 501).
   final bool notBuilt;
+  final int? statusCode;
 
   @override
   String toString() => message;
@@ -131,7 +134,8 @@ class CategoryStatus {
 
 class Report {
   Report(Map<String, dynamic> j)
-    : income = j['summary']['total_income'],
+    : month = j['month'],
+      income = j['summary']['total_income'],
       expenses = j['summary']['total_expenses'],
       remaining = j['summary']['remaining'],
       savingsGoal = j['summary']['savings_goal'],
@@ -147,6 +151,8 @@ class Report {
       },
       outsideMonth = Set<String>.from(j['outside_month']);
 
+  /// The month under analysis, 'YYYY-MM'.
+  final String month;
   final int income;
   final int expenses;
   final int remaining;
@@ -228,10 +234,13 @@ class ApiClient {
   final String baseUrl;
   static const _timeout = Duration(seconds: 30);
 
-  Future<dynamic> _send(Future<http.Response> Function() call) async {
+  Future<dynamic> _send(
+    Future<http.Response> Function() call, {
+    Duration timeout = _timeout,
+  }) async {
     final http.Response response;
     try {
-      response = await call().timeout(_timeout);
+      response = await call().timeout(timeout);
     } catch (_) {
       throw ApiException(
         "Can't reach the server at $baseUrl. Is the API running?",
@@ -249,7 +258,11 @@ class ApiClient {
         : detail is String
         ? detail
         : 'The server rejected the request (${response.statusCode}).';
-    throw ApiException(message, notBuilt: response.statusCode == 501);
+    throw ApiException(
+      message,
+      notBuilt: response.statusCode == 501,
+      statusCode: response.statusCode,
+    );
   }
 
   Future<dynamic> _get(String path) =>
@@ -267,8 +280,9 @@ class ApiClient {
     String path,
     Uint8List bytes,
     String name,
-    MediaType type,
-  ) => _send(() async {
+    MediaType type, {
+    Duration timeout = _timeout,
+  }) => _send(timeout: timeout, () async {
     final request = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'))
       ..files.add(
         http.MultipartFile.fromBytes(
@@ -282,6 +296,22 @@ class ApiClient {
   });
 
   Future<Map<String, dynamic>> config() async => await _get('/api/config');
+
+  /// Returns the account's display name.
+  Future<String> signUp(String name, String email, String password) async =>
+      (await _post('/api/signup', {
+            'name': name,
+            'email': email,
+            'password': password,
+          }))['name']
+          as String;
+
+  Future<String> signIn(String email, String password) async =>
+      (await _post('/api/signin', {
+            'email': email,
+            'password': password,
+          }))['name']
+          as String;
 
   Future<(List<Item>, String)> sample() async {
     final j = await _get('/api/sample');
@@ -334,6 +364,8 @@ class ApiClient {
       bytes,
       filename,
       MediaType('application', 'octet-stream'),
+      // Speech-to-text runs on the server's CPU, and its first call loads the model.
+      timeout: const Duration(minutes: 2),
     );
     return j['transcript'] as String;
   }

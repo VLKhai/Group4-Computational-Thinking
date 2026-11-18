@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'screens/auth.dart';
 import 'screens/onboarding.dart';
 import 'screens/shell.dart';
 import 'state.dart';
@@ -25,7 +26,11 @@ class FinanceApp extends StatelessWidget {
       themeMode: state.themeMode,
       home: AnimatedSwitcher(
         duration: const Duration(milliseconds: 450),
-        child: state.onboarded ? const Shell() : const Onboarding(),
+        child: !state.onboarded
+            ? const Onboarding()
+            : state.accountName == null
+            ? const AuthScreen()
+            : const Shell(),
       ),
     );
   }

@@ -17,6 +17,22 @@ def analyze(*items, today="2026-10-20"):
     return client.post("/api/analyze", json={"items": payload, "today": today})
 
 
+def test_sign_up_then_sign_in(tmp_path, monkeypatch):
+    monkeypatch.setattr("finance_assistant.api.USERS", tmp_path / "users.json")
+    account = {"name": "Khoa", "email": "khoa@example.com", "password": "secret123"}
+    assert client.post("/api/signup", json=account).json() == {"name": "Khoa"}
+
+    again = client.post("/api/signup", json=account)
+    assert again.status_code == 422
+    assert "already exists" in again.json()["detail"]["message"]
+
+    login = {"email": "KHOA@example.com", "password": "secret123"}
+    assert client.post("/api/signin", json=login).json() == {"name": "Khoa"}
+    wrong = client.post("/api/signin", json=login | {"password": "secret124"})
+    assert wrong.status_code == 401
+    assert wrong.json()["detail"]["message"] == "Wrong email or password."
+
+
 def test_sample_analyses_to_pipeline_totals():
     sample = client.get("/api/sample").json()
     response = client.post("/api/analyze", json=sample)
@@ -52,7 +68,8 @@ def test_receipt_channel_keeps_its_source():
 
 
 def test_entry_outside_the_month_is_flagged():
-    data = analyze(("manual", "| 35k | an trua"), today="2026-11-01").json()
+    data = analyze(("manual", "05/10 | 35k | an trua"), today="2026-11-01").json()
+    assert data["month"] == "2026-11"
     assert data["outside_month"] == ["T01"]
 
 
@@ -101,16 +118,45 @@ def test_rejects_oversized_upload():
     assert client.post("/api/receipt", files=files).status_code == 413
 
 
-def test_receipt_rejects_corrupt_image_and_unbuilt_voice_names_itself():
+def test_receipt_rejects_corrupt_image():
     image = {"file": ("r.png", b"not an image", "image/png")}
     response = client.post("/api/receipt", files=image)
     assert response.status_code == 400
     assert "valid readable image" in response.json()["detail"]["message"]
 
+
+def test_receipt_without_tesseract_data_is_a_clear_503(monkeypatch):
+    import pytesseract
+
+    def fail(path, source):
+        raise pytesseract.TesseractError(1, "Failed loading language 'vie'")
+
+    monkeypatch.setattr("finance_assistant.api.read_image", fail)
+    response = client.post("/api/receipt", files={"file": ("r.png", b"png", "image/png")})
+    assert response.status_code == 503
+    assert "by hand" in response.json()["detail"]["message"]
+
+
+def test_voice_errors_are_explained(monkeypatch):
+    from finance_assistant.readers.voice import SpeechUnavailable
+
     audio = {"file": ("a.wav", b"wav", "audio/wav")}
+
+    def missing(path):
+        raise SpeechUnavailable("Install faster-whisper to turn voice notes into text.")
+
+    monkeypatch.setattr("finance_assistant.api.transcribe", missing)
     response = client.post("/api/voice", files=audio)
-    assert response.status_code == 501
-    assert "voice.py" in response.json()["detail"]["message"]
+    assert response.status_code == 503
+    assert "faster-whisper" in response.json()["detail"]["message"]
+
+    def broken(path):
+        raise ValueError("Invalid data found when processing input")
+
+    monkeypatch.setattr("finance_assistant.api.transcribe", broken)
+    response = client.post("/api/voice", files=audio)
+    assert response.status_code == 400
+    assert "type the note" in response.json()["detail"]["message"]
 
 
 def test_finished_readers_reach_the_app_without_api_changes(monkeypatch):

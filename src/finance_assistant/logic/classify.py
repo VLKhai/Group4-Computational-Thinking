@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from finance_assistant.models import Question, Transaction, TxType
 from finance_assistant.text_utils import normalize_text
 
@@ -21,7 +23,9 @@ def classify(
     best = None
     for key, words in keywords.items():
         for w in words:
-            if w in text and (best is None or len(w) > len(best[1])):
+            # Match whole words/phrases: e.g. "com" must not classify "computer" as Food.
+            pattern = rf"(?<!\w){re.escape(normalize_text(w))}(?!\w)"
+            if re.search(pattern, text) and (best is None or len(w) > len(best[1])):
                 best = (key, w)
     remembered = (history or {}).get(normalize_text(r.merchant)) or (history or {}).get(text)
     key = best[0] if best else remembered

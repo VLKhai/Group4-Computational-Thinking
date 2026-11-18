@@ -28,6 +28,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.account_circle_rounded),
+              title: Text(state.accountName ?? ''),
+              trailing: TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  state.signOut();
+                },
+                child: const Text('Sign out'),
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
           TextField(
             controller: _server,
             keyboardType: TextInputType.url,
@@ -102,7 +116,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ListTile(
                   leading: const Icon(Icons.delete_outline_rounded),
                   title: const Text('Clear all records'),
-                  onTap: () => state.replaceItems(const []),
+                  // Back to the real month after the sample moved the date to October.
+                  onTap: () => state.replaceItems(const [], date: isoDate(DateTime.now())),
                 ),
                 ListTile(
                   leading: const Icon(Icons.replay_rounded),

@@ -210,7 +210,11 @@ class _VoiceTabState extends State<_VoiceTab> {
       _error = null;
     });
     try {
-      _text.text = await AppScope.of(context).api.transcribe(bytes, name);
+      final transcript = await AppScope.of(context).api.transcribe(bytes, name);
+      _text.text = transcript;
+      if (transcript.isEmpty) {
+        _error = "Didn't catch anything. Try again closer to the mic, or type the note.";
+      }
     } on ApiException catch (e) {
       _error = e.message;
     }
@@ -225,8 +229,22 @@ class _VoiceTabState extends State<_VoiceTab> {
         await _transcribe(await XFile(path).readAsBytes(), 'recording.wav');
       return;
     }
-    if (!await _recorder.hasPermission()) {
-      setState(() => _error = 'Allow microphone access to record a note.');
+    // Phone browsers only offer the microphone on HTTPS pages (scripts/serve_phone.py).
+    const micHint = kIsWeb
+        ? 'Allow microphone access. On a phone, open the app over https://.'
+        : 'Allow microphone access to record a note.';
+    try {
+      if (!await _recorder.hasPermission()) {
+        setState(() => _error = micHint);
+        return;
+      }
+      final path = kIsWeb ? '' : '${(await getTemporaryDirectory()).path}/note.wav';
+      await _recorder.start(
+        const RecordConfig(encoder: AudioEncoder.wav, sampleRate: 16000, numChannels: 1),
+        path: path,
+      );
+    } catch (_) {
+      setState(() => _error = micHint);
       return;
     }
     final path = kIsWeb
@@ -309,7 +327,8 @@ class _VoiceTabState extends State<_VoiceTab> {
         FilledButton(
           onPressed: _text.text.trim().isEmpty
               ? null
-              : () => widget.onAdd([Item('voice', _text.text.trim())]),
+              // Stamped with today, so 'hom qua' still means yesterday when re-analysed later.
+              : () => widget.onAdd([Item('voice', '@${isoDate(DateTime.now())} ${_text.text.trim()}')]),
           child: const Text('Add'),
         ),
       ],

@@ -35,7 +35,7 @@ class HomeScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
           children: [
-            _Header(month: state.month),
+            const _Header(),
             const SizedBox(height: 14),
             if (state.error != null) ...[
               common.Banner(
@@ -49,6 +49,8 @@ class HomeScreen extends StatelessWidget {
               ).rise(0),
               const SizedBox(height: 14),
             ],
+            _CheckInCard(state: state).rise(0),
+            const SizedBox(height: 14),
             if (report == null)
               state.busy
                   ? const Padding(
@@ -158,29 +160,106 @@ class HomeScreen extends StatelessWidget {
   ]..sort((a, b) => b.date.compareTo(a.date))).take(5).toList();
 }
 
-class _Header extends StatelessWidget {
-  const _Header({this.month});
+class _CheckInCard extends StatelessWidget {
+  const _CheckInCard({required this.state});
 
-  final String? month;
+  final AppState state;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final today = isoDate(DateTime.now());
+    final hasTransaction = state.hasTransactionsOn(today);
+    final checkedIn = state.checkedInOn(today);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            const Icon(Icons.local_fire_department_rounded, color: accent),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${state.currentStreak} day streak',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    checkedIn
+                        ? hasTransaction
+                              ? 'Today counted from a transaction'
+                              : 'You checked in today'
+                        : 'Keep your daily money log going',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            if (checkedIn)
+              const Icon(Icons.check_circle_rounded, color: good)
+            else
+              TextButton(
+                onPressed: () => _checkIn(context, today),
+                child: const Text('Check in'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _checkIn(BuildContext context, String today) async {
+    if (state.hasTransactionsOn(today)) return;
+    final yesterday = isoDate(DateTime.now().subtract(const Duration(days: 1)));
+    final repeated = _consecutiveNoTransactionDays(yesterday) >= 2;
+    if (repeated) {
+      final confirm = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Confirm no transactions'),
+          content: const Text(
+            'Several days in a row have no transactions. Did you have cash or offline purchases to add?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Review later'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('No purchases to add'),
+            ),
+          ],
+        ),
+      );
+      if (confirm != true) return;
+    }
+    state.markNoTransactions(today);
+  }
+
+  int _consecutiveNoTransactionDays(String fromDay) {
+    var date = DateTime.parse(fromDay);
+    var count = 0;
+    while (state.noTransactionDays.contains(isoDate(date))) {
+      count++;
+      date = date.subtract(const Duration(days: 1));
+    }
+    return count;
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                month == null ? 'Your month' : monthLabel(month!),
-                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
-              ),
-              const Text(
-                'Pocket',
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
-              ),
-            ],
+        const Expanded(
+          child: Text(
+            'Pocket',
+            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
           ),
         ),
         IconButton.filledTonal(

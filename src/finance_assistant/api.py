@@ -1,6 +1,7 @@
 """HTTP API for the mobile app (R6).
 
 Run: uvicorn --app-dir src finance_assistant.api:app --reload --host 0.0.0.0
+For a phone, `python scripts/serve_phone.py` also serves the web app over HTTPS.
 
 Every endpoint calls the real module, so finished work shows up in the app with no API change.
 A module that is not built yet answers 501 and names itself.
@@ -9,6 +10,7 @@ A module that is not built yet answers 501 and names itself.
 from __future__ import annotations
 
 import json
+import os
 import re
 import tempfile
 from collections import defaultdict
@@ -17,19 +19,29 @@ from datetime import date
 from pathlib import Path
 from typing import Literal
 
+import pytesseract
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from finance_assistant.config import load_keywords, load_month, load_user
+from finance_assistant.accounts import create_account, sign_in
+from finance_assistant.config import load_keywords, load_user
 from finance_assistant.models import Source, TxStatus, TxType
 from finance_assistant.pipeline import Report, answer_question, load_items, run
 from finance_assistant.readers.ocr import read_image
-from finance_assistant.readers.voice import transcribe
+from finance_assistant.readers.voice import SpeechUnavailable, transcribe
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLE = ROOT / "data" / "samples" / "worked_example.txt"
 SCENARIOS = ROOT / "data" / "samples" / "scenarios.json"
+WEB_BUILD = ROOT / "mobile" / "build" / "web"
+USERS = ROOT / "data" / "users.json"  # shared with the Streamlit prototype; gitignored
+
+load_dotenv(ROOT / ".env")
+if os.getenv("TESSERACT_CMD"):
+    pytesseract.pytesseract.tesseract_cmd = os.environ["TESSERACT_CMD"]
 
 # The sample's undated entries belong to its month, so it is analysed as of this date.
 SAMPLE_TODAY = date(2026, 10, 20)
@@ -69,12 +81,24 @@ class AnswerRequest(AnalyzeRequest):
     answers: list[ClarificationAnswer] = Field(min_length=1, max_length=500)
 
 
-def _serialize(report: Report, month: str) -> dict:
+class SignInRequest(BaseModel):
+    email: str = Field(max_length=200)
+    password: str = Field(max_length=200)
+
+
+class SignUpRequest(SignInRequest):
+    name: str = Field(max_length=100)
+
+
+def _serialize(report: Report, today: date) -> dict:
+    """The month under analysis is the month of `today`."""
+    month = today.isoformat()[:7]
     daily: dict[str, int] = defaultdict(int)
     for t in report.transactions:
         if t.status is TxStatus.CONFIRMED and t.type is TxType.EXPENSE:
             daily[t.date.isoformat()] += t.amount
     return {
+        "month": month,
         "summary": {**asdict(report.summary), "goal_achieved": report.summary.goal_achieved},
         "budget": report.budget,
         "transactions": report.transactions,
@@ -159,10 +183,29 @@ def _load_scenarios() -> list[dict]:
     return json.loads(SCENARIOS.read_text(encoding="utf-8"))["scenarios"]
 
 
+@app.post("/api/signup")
+def signup(request: SignUpRequest) -> dict:
+    """Accounts only unlock the app; they don't own separate data (see accounts.py)."""
+    try:
+        name = create_account(USERS, request.name, request.email, request.password)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"message": str(exc)}) from exc
+    return {"name": name}
+
+
+@app.post("/api/signin")
+def signin(request: SignInRequest) -> dict:
+    try:
+        return {"name": sign_in(USERS, request.email, request.password)}
+    except ValueError as exc:
+        raise HTTPException(status_code=401, detail={"message": str(exc)}) from exc
+
+
 @app.get("/api/config")
 def get_config() -> dict:
     budget, prefs = load_user()
-    return {"month": load_month(), "budget": budget, "savings_goal": prefs.savings_goal}
+    month = date.today().isoformat()[:7]
+    return {"month": month, "budget": budget, "savings_goal": prefs.savings_goal}
 
 
 @app.get("/api/sample")
@@ -174,16 +217,16 @@ def get_sample() -> dict:
 @app.post("/api/analyze")
 def analyze(request: AnalyzeRequest) -> dict:
     items = [(i.channel, i.content) for i in request.items]
-    report = _analyze(items, request.today or date.today(), answers=request.answers)
-    return _serialize(report, load_month())
+    today = request.today or date.today()
+    return _serialize(_analyze(items, today, answers=request.answers), today)
 
 
 @app.post("/api/answer")
 def answer(request: AnswerRequest) -> dict:
     """Rebuild the report from its inputs and apply the saved clarification answers."""
     items = [(i.channel, i.content) for i in request.items]
-    report = _analyze(items, request.today or date.today(), answers=request.answers)
-    return _serialize(report, load_month())
+    today = request.today or date.today()
+    return _serialize(_analyze(items, today, answers=request.answers), today)
 
 
 @app.post("/api/receipt")
@@ -203,6 +246,12 @@ async def receipt(file: UploadFile) -> dict:
                 status_code=400,
                 detail={"message": "The uploaded file is not a valid readable image."},
             ) from exc
+        except (pytesseract.TesseractNotFoundError, pytesseract.TesseractError) as exc:
+            raise HTTPException(
+                status_code=503,
+                detail={"message": "Receipt reading is not set up on the server (Tesseract with "
+                        "Vietnamese and English data). Enter the receipt by hand for now."},
+            ) from exc
     return {
         "amount": draft.amount,
         "date": draft.date,
@@ -219,8 +268,13 @@ async def voice(file: UploadFile) -> dict:
         path = await _save_upload(file, suffix, directory)
         try:
             return {"transcript": transcribe(path)}
-        except NotImplementedError as exc:
-            raise _not_built("readers/voice.py transcribe()") from exc
+        except SpeechUnavailable as exc:
+            raise HTTPException(status_code=503, detail={"message": str(exc)}) from exc
+        except Exception as exc:  # the audio decoder raises several unrelated error types
+            raise HTTPException(
+                status_code=400,
+                detail={"message": "The recording could not be read. Try again or type the note."},
+            ) from exc
 
 
 @app.get("/api/scenarios")
@@ -239,11 +293,18 @@ def run_scenario(scenario_id: str) -> dict:
         raise HTTPException(status_code=404, detail={"message": "Unknown scenario."})
     items = [(i["channel"], i["content"]) for i in scenario["items"]]
     trace: list[dict] = []
-    report = _analyze(items, date.fromisoformat(scenario["today"]), trace)
+    today = date.fromisoformat(scenario["today"])
+    report = _analyze(items, today, trace)
     checks = [check_report(report, c) for c in scenario["checks"]]
     return {
         "passed": all(c["passed"] for c in checks),
         "checks": checks,
         "trace": trace,
-        "report": _serialize(report, load_month()),
+        "report": _serialize(report, today),
     }
+
+
+# `flutter build web` output, so a phone browser opens the app from the API's own address.
+# Mounted last so it never shadows an /api route.
+if WEB_BUILD.is_dir():
+    app.mount("/", StaticFiles(directory=WEB_BUILD, html=True), name="web")

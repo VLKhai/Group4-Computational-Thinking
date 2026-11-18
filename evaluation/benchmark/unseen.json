@@ -1,0 +1,26 @@
+{
+  "description": "Self-authored holdout cases for text parsing and classification; keep separate from worked-example tuning.",
+  "evaluation_date": "2026-11-20",
+  "items": [
+    {"id":"U01","input":{"channel":"manual","raw":"02/11 | 42k | an pho"},"expected":{"amount":-42000,"date":"2026-11-02","description":"an pho","category":"Food","subcategory":"Meals","type":"Expense","status":"Confirmed"}},
+    {"id":"U02","input":{"channel":"manual","raw":"03/11 | 1.5tr | + thuong thang 11"},"expected":{"amount":1500000,"date":"2026-11-03","description":"thuong thang 11","category":"Income","subcategory":null,"type":"Income","status":"Confirmed"}},
+    {"id":"U03","input":{"channel":"manual","raw":"04/11 | 58.000 | Highlands coffee"},"expected":{"amount":-58000,"date":"2026-11-04","description":"Highlands coffee","category":"Food","subcategory":"Coffee","type":"Expense","status":"Confirmed"}},
+    {"id":"U04","input":{"channel":"manual","raw":"05/11 | 25k | tra sua"},"expected":{"amount":-25000,"date":"2026-11-05","description":"tra sua","category":"Food","subcategory":"Coffee","type":"Expense","status":"Confirmed"}},
+    {"id":"U05","input":{"channel":"manual","raw":"06/11 | 120k | grabfood"},"expected":{"amount":-120000,"date":"2026-11-06","description":"grabfood","category":"Food","subcategory":"Delivery","type":"Expense","status":"Confirmed"}},
+    {"id":"U06","input":{"channel":"manual","raw":"07/11 | 30k | xe buyt"},"expected":{"amount":-30000,"date":"2026-11-07","description":"xe buyt","category":"Transport","subcategory":null,"type":"Expense","status":"Confirmed"}},
+    {"id":"U07","input":{"channel":"manual","raw":"08/11 | 50k | do xang"},"expected":{"amount":-50000,"date":"2026-11-08","description":"do xang","category":"Transport","subcategory":null,"type":"Expense","status":"Confirmed"}},
+    {"id":"U08","input":{"channel":"manual","raw":"09/11 | 90k | mua sach lap trinh"},"expected":{"amount":-90000,"date":"2026-11-09","description":"mua sach lap trinh","category":"Education","subcategory":null,"type":"Expense","status":"Confirmed"}},
+    {"id":"U09","input":{"channel":"manual","raw":"10/11 | 300k | hoc phi"},"expected":{"amount":-300000,"date":"2026-11-10","description":"hoc phi","category":"Education","subcategory":null,"type":"Expense","status":"Confirmed"}},
+    {"id":"U10","input":{"channel":"manual","raw":"11/11 | 150k | xem phim CGV"},"expected":{"amount":-150000,"date":"2026-11-11","description":"xem phim CGV","category":"Entertainment","subcategory":null,"type":"Expense","status":"Confirmed"}},
+    {"id":"U11","input":{"channel":"manual","raw":"12/11 | 60k | nap dien thoai Viettel"},"expected":{"amount":-60000,"date":"2026-11-12","description":"nap dien thoai Viettel","category":"Other","subcategory":null,"type":"Expense","status":"Confirmed"}},
+    {"id":"U12","input":{"channel":"manual","raw":"13/11 | 400k | mua do tiki"},"expected":{"amount":-400000,"date":"2026-11-13","description":"mua do tiki","category":"Shopping","subcategory":null,"type":"Expense","status":"Confirmed"}},
+    {"id":"U13","input":{"channel":"manual","raw":"14/11 | 35k | computer accessories"},"expected":{"amount":-35000,"date":"2026-11-14","description":"computer accessories","category":"Other","subcategory":null,"type":"Expense","status":"Confirmed"}},
+    {"id":"U14","input":{"channel":"voice","raw":"hom nay an toi 65 nghin"},"expected":{"amount":-65000,"date":"2026-11-20","description":"an toi","category":"Food","subcategory":"Meals","type":"Expense","status":"Confirmed"}},
+    {"id":"U15","input":{"channel":"voice","raw":"hom qua uong cafe 1.5tr"},"expected":{"amount":-1500000,"date":"2026-11-19","description":"uong cafe","category":"Food","subcategory":"Coffee","type":"Expense","status":"Confirmed"}},
+    {"id":"U16","input":{"channel":"voice","raw":"ngay 15 thang 11 di grab bike 32k"},"expected":{"amount":-32000,"date":"2026-11-15","description":"di grab bike","category":"Transport","subcategory":null,"type":"Expense","status":"Confirmed"}},
+    {"id":"U17","input":{"channel":"voice","raw":"ngay 16 thang 11 nhan luong 8 trieu"},"expected":{"amount":8000000,"date":"2026-11-16","description":"nhan luong","category":"Income","subcategory":null,"type":"Income","status":"Confirmed"}},
+    {"id":"U18","input":{"channel":"bank","raw":"VCB: TK 0123xxx -75,000VND luc 09:10 17/11/2026. ND: PHUC LONG"},"expected":{"amount":-75000,"date":"2026-11-17","description":"PHUC LONG","category":"Food","subcategory":"Coffee","type":"Expense","status":"Confirmed"}},
+    {"id":"U19","input":{"channel":"bank","raw":"MoMo: TK 456 +200,000VND luc 12:00 18/11/2026. ND: NGUYEN VAN A tra tien"},"expected":{"amount":200000,"date":"2026-11-18","description":"NGUYEN VAN A tra tien","category":null,"subcategory":null,"type":"Income","status":"NeedsClarification"}},
+    {"id":"U20","input":{"channel":"manual","raw":"19/11 | 80k | tiệm bánh nhà làm"},"expected":{"amount":-80000,"date":"2026-11-19","description":"tiệm bánh nhà làm","category":"Other","subcategory":null,"type":"Expense","status":"Confirmed","question":"unknown_category"}}
+  ]
+}

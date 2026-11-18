@@ -1,5 +1,7 @@
 from datetime import date
 
+import pytest
+
 from finance_assistant.readers.bank_message import parse_bank_message
 from finance_assistant.readers.manual_entry import parse_manual_entry
 from finance_assistant.readers.voice import parse_transcript
@@ -42,6 +44,42 @@ def test_voice_transcript():
     d = parse_transcript("Hôm nay ăn trưa căn tin 35 nghìn", TODAY)
     assert d.amount == -35_000
     assert d.description == "an trua can tin"
+
+
+@pytest.mark.parametrize(
+    ("transcript", "amount", "day", "description"),
+    [
+        ("Hôm qua ăn phở 35 nghìn", -35_000, date(2026, 10, 19), "an pho"),
+        ("hôm kia đổ xăng 50k", -50_000, date(2026, 10, 18), "do xang"),
+        ("Tôi uống cà phê 45.000 đồng", -45_000, None, "uong ca phe"),
+        ("mua sách 120000", -120_000, None, "mua sach"),
+        ("đóng học phí 1 triệu 2", -1_200_000, None, "dong hoc phi"),
+        ("đóng học phí 1 triệu 200 nghìn", -1_200_000, None, "dong hoc phi"),
+        ("mua giày 1.5tr", -1_500_000, None, "mua giay"),
+        ("Hôm nay nhận lương 5 triệu", 5_000_000, TODAY, "nhan luong"),
+        ("ngày 12 tháng 10 xem phim 90 nghìn", -90_000, date(2026, 10, 12), "xem phim"),
+        ("đi đá banh 30k", -30_000, None, "di da banh"),
+        # Whisper writes amounts with thousands separators and ends with a full stop
+        ("Hôm qua ăn phở 35.000.", -35_000, date(2026, 10, 19), "an pho"),
+        ("Đóng học phí 1 triệu 200.000.", -1_200_000, None, "dong hoc phi"),
+    ],
+)
+def test_voice_transcript_dates_amounts_and_income(transcript, amount, day, description):
+    d = parse_transcript(transcript, TODAY)
+    assert (d.amount, d.date, d.description) == (amount, day, description)
+
+
+def test_voice_recorded_date_anchors_relative_words():
+    # Re-analysed weeks later, 'hom qua' still means the day before the recording.
+    d = parse_transcript("@2026-10-05 hôm qua ăn trưa 35 nghìn", date(2026, 11, 16))
+    assert d.date == date(2026, 10, 4)
+    assert d.description == "an trua"
+    later = date(2026, 11, 16)
+    assert parse_transcript("@2026-10-05 hôm nay ăn trưa 35k", later).date == date(2026, 10, 5)
+
+
+def test_voice_without_an_amount_is_unreadable():
+    assert parse_transcript("hôm qua ăn phở", TODAY).amount is None
 
 
 def test_receipt_ocr_parses_total_date_and_merchant():

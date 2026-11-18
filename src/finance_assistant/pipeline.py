@@ -91,7 +91,7 @@ def run(
     records = mark_internal_transfers(records, prefs.own_accounts, questions)
     snapshot("B3 Transfers")
     for r in records:
-        if r.status is not TxStatus.EXCLUDED:
+        if r.status is TxStatus.CONFIRMED:
             classify(r, keywords, questions, history)
     snapshot("B4 Classify")
 

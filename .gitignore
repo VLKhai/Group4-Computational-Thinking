@@ -61,3 +61,6 @@ Thumbs.db
 
 # Local sign-in accounts (hashed passwords, still personal data)
 data/users.json
+
+# Local HTTPS certificates made by scripts/serve_phone.py
+.certs/

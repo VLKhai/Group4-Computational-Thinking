@@ -1,6 +1,5 @@
 {
   "_comment": "Example from Report §2.4. Copy to config/user.json (gitignored) for your own values.",
-  "month": "2026-10",
   "budget": {
     "Food": 1000000,
     "Transport": 300000,

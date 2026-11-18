@@ -1,11 +1,29 @@
 import csv
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 OUT = Path("data/ocr_samples")
-FONT = "/System/Library/Fonts/Supplemental/Arial.ttf"
-BOLD = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+
+
+def _font(candidates: tuple[str, ...], size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    for candidate in candidates:
+        path = Path(candidate)
+        if path.is_file():
+            return ImageFont.truetype(str(path), size)
+    return ImageFont.load_default()
+
+
+FONT = (
+    "C:/Windows/Fonts/arial.ttf",
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+    "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
+)
+BOLD = (
+    "C:/Windows/Fonts/arialbd.ttf",
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+    "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+)
 
 receipts = [
     {
@@ -74,10 +92,10 @@ receipts = [
     },
 ]
 
-regular = ImageFont.truetype(FONT, 32)
-small = ImageFont.truetype(FONT, 27)
-bold = ImageFont.truetype(BOLD, 37)
-total_font = ImageFont.truetype(BOLD, 39)
+regular = _font(FONT, 32)
+small = _font(FONT, 27)
+bold = _font(BOLD, 37)
+total_font = _font(BOLD, 39)
 
 for index, receipt in enumerate(receipts, start=1):
     width, height = 1000, 850
