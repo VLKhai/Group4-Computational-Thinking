@@ -71,7 +71,21 @@ class AppState extends ChangeNotifier {
           : await api.analyze(items, today, answers: clarificationAnswers);
       month = report?.month ?? config['month'] as String;
     } on ApiException catch (e) {
-      error = e.message;
+      if (e.statusCode == 409 && clarificationAnswers.isNotEmpty) {
+        // Local answers may refer to a previous set of transactions. Discard
+        // them and retry so the current report and its questions can load.
+        clarificationAnswers = [];
+        _saveAnswers();
+        try {
+          report = await api.analyze(items, today);
+          month = report!.month;
+          error = 'An old saved answer expired. Please review the current questions.';
+        } on ApiException catch (retryError) {
+          error = retryError.message;
+        }
+      } else {
+        error = e.message;
+      }
     }
     busy = false;
     notifyListeners();

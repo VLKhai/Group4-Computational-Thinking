@@ -12,13 +12,21 @@ from datetime import date
 from finance_assistant.models import Draft, Source
 from finance_assistant.readers.bank_message import parse_bank_message
 from finance_assistant.readers.manual_entry import parse_manual_entry
+from finance_assistant.readers.platform_text import detect_platform, parse_platform_text
+from finance_assistant.readers.screenshot import parse_screenshot_text
 from finance_assistant.readers.voice import _AMOUNT_IN_SPEECH, parse_transcript
 from finance_assistant.text_utils import normalize_text
 
 _BANK_SHAPE = re.compile(r"[+-][\d,.]+\s*VND|\b(?:TK|Account)\b.*VND", re.IGNORECASE)
 _DATE_SHAPE = re.compile(r"\b\d{1,2}/\d{1,2}\b")
 
-CHANNEL_LABELS = {"bank": "a bank message", "manual": "a manual entry", "voice": "a voice note"}
+CHANNEL_LABELS = {
+    "bank": "a bank message",
+    "manual": "a manual entry",
+    "voice": "a voice note",
+    "screenshot": "a GrabFood, MoMo, Shopee or CGV screenshot",
+    "platform_text": "GrabFood, MoMo, Shopee or CGV text",
+}
 
 
 @dataclass
@@ -43,6 +51,10 @@ def _read(channel: str, content: str, today: date) -> Draft:
         return parse_transcript(content, today)
     if channel == "receipt":  # a receipt the user confirmed, in manual-entry format
         return parse_manual_entry(content, today, source=Source.RECEIPT)
+    if channel == "platform_text":
+        return parse_platform_text(content)
+    if channel == "screenshot":
+        return parse_screenshot_text(content)
     raise AssertionError(channel)
 
 
@@ -61,6 +73,8 @@ def detect_channel(text: str) -> str | None:
     if text.count("|") == 2:
         return "manual"
     normalized = normalize_text(text)
+    if detect_platform(text):
+        return "platform_text"
     if _DATE_SHAPE.search(normalized):
         return None  # the voice reader would lose this date
     return "voice" if len(_AMOUNT_IN_SPEECH.findall(normalized)) == 1 else None

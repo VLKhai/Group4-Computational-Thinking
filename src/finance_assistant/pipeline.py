@@ -6,6 +6,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from datetime import date
 
+from finance_assistant.config import load_history, save_history
 from finance_assistant.logic.answers import apply_answer
 from finance_assistant.logic.classify import classify
 from finance_assistant.logic.dedup import remove_duplicates
@@ -50,6 +51,7 @@ def run(
             trace.append({"stage": stage, "transactions": deepcopy(records)})
 
     today = today or date.today()
+    history = load_history() if history is None else history
     records: list[Transaction] = []
     questions: list[Question] = []
     routes: list[Route] = []
@@ -120,10 +122,14 @@ def answer_question(
     history: dict[str, str] | None = None,
 ) -> Report:
     """Apply a valid reply, close that question, and rebuild totals and advice."""
+    persist_history = history is None
+    history = load_history() if history is None else history
     tx = next((r for r in report.transactions if r.id == question.transaction_id), None)
     if tx is None:
         raise ValueError("This question is not linked to a transaction.")
     apply_answer(tx, question, answer, history)
+    if persist_history and question.kind == "unknown_category":
+        save_history(history)
     open_questions = [q for q in report.questions if q is not question]
     return build_report(report.transactions, open_questions, budget, prefs, report.routes)
 
