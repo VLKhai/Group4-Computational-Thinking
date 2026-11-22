@@ -1,6 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -225,8 +225,9 @@ class _VoiceTabState extends State<_VoiceTab> {
     if (_recording) {
       final path = await _recorder.stop();
       setState(() => _recording = false);
-      if (path != null)
+      if (path != null) {
         await _transcribe(await XFile(path).readAsBytes(), 'recording.wav');
+      }
       return;
     }
     // Phone browsers only offer the microphone on HTTPS pages (scripts/serve_phone.py).
