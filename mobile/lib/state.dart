@@ -18,6 +18,7 @@ class AppState extends ChangeNotifier {
             in _prefs.getStringList('clarificationAnswers') ?? const <String>[])
           ClarificationAnswer.fromJson(jsonDecode(raw)),
       ],
+      jarPercentages = _readJarPercentages(_prefs),
       noTransactionDays =
           _prefs.getStringList('noTransactionDays')?.toSet() ?? <String>{},
       lastActiveDate = _prefs.getString('lastActiveDate'),
@@ -44,6 +45,7 @@ class AppState extends ChangeNotifier {
   ThemeMode themeMode;
   List<Item> items;
   List<ClarificationAnswer> clarificationAnswers;
+  List<double> jarPercentages;
   Set<String> noTransactionDays;
 
   /// Last local calendar date on which the signed-in user opened the app.
@@ -84,6 +86,23 @@ class AppState extends ChangeNotifier {
   void _saveAnswers() => _prefs.setStringList('clarificationAnswers', [
     for (final answer in clarificationAnswers) jsonEncode(answer.toJson()),
   ]);
+
+  void setJarPercentages(List<double> values) {
+    if (values.length != 6 ||
+        values.any((value) => !value.isFinite || value < 0) ||
+        (values.fold<double>(0, (sum, value) => sum + value) - 100).abs() >
+            0.01) {
+      throw ArgumentError(
+        'Six jar percentages must be non-negative and total 100%.',
+      );
+    }
+    jarPercentages = List<double>.of(values);
+    _prefs.setStringList(
+      'jarPercentages',
+      jarPercentages.map((value) => value.toString()).toList(),
+    );
+    notifyListeners();
+  }
 
   void markNoTransactions(String date) {
     noTransactionDays = {...noTransactionDays, date};
@@ -237,4 +256,18 @@ class AppScope extends InheritedNotifier<AppState> {
 
   static AppState of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!.notifier!;
+}
+
+List<double> _readJarPercentages(SharedPreferences prefs) {
+  const List<double> defaults = [55, 10, 10, 10, 10, 5];
+  final saved = prefs.getStringList('jarPercentages');
+  if (saved == null || saved.length != 6) return defaults;
+
+  final values = saved.map(double.tryParse).toList();
+  if (values.any((value) => value == null || !value.isFinite || value < 0)) {
+    return defaults;
+  }
+  final percentages = [for (final value in values) value!];
+  final total = percentages.fold<double>(0, (sum, value) => sum + value);
+  return (total - 100).abs() <= 0.01 ? percentages : defaults;
 }
