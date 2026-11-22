@@ -1,4 +1,4 @@
-"""Manual entry parser. Fixed format: `dd/mm | amount | note` (empty date = today)."""
+"""Manual entry parser. Date is `dd/mm[/yyyy]`; an empty date means today."""
 
 from __future__ import annotations
 
@@ -18,8 +18,12 @@ def parse_manual_entry(line: str, today: date, source: Source = Source.MANUAL) -
     date_part, amount_part, note = parts
     if date_part:
         try:
-            day, month = (int(x) for x in date_part.split("/")[:2])
-            draft.date = date(today.year, month, day)
+            date_parts = [int(x) for x in date_part.split("/")]
+            if len(date_parts) not in (2, 3):
+                raise ValueError("Use dd/mm or dd/mm/yyyy.")
+            day, month = date_parts[:2]
+            year = date_parts[2] if len(date_parts) == 3 else today.year
+            draft.date = date(year, month, day)
         except ValueError:
             draft.date = None
 
