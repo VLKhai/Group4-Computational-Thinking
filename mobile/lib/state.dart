@@ -20,6 +20,8 @@ class AppState extends ChangeNotifier {
       ],
       noTransactionDays =
           _prefs.getStringList('noTransactionDays')?.toSet() ?? <String>{},
+      lastActiveDate = _prefs.getString('lastActiveDate'),
+      currentStreak = _prefs.getInt('currentStreak') ?? 0,
       items = [
         for (final raw in _prefs.getStringList('items') ?? const <String>[])
           Item.fromJson(jsonDecode(raw)),
@@ -27,6 +29,7 @@ class AppState extends ChangeNotifier {
 
   static Future<AppState> load() async {
     final state = AppState._(await SharedPreferences.getInstance());
+    if (state.accountName != null) state.recordDailyVisit();
     state.refresh();
     return state;
   }
@@ -42,6 +45,10 @@ class AppState extends ChangeNotifier {
   List<Item> items;
   List<ClarificationAnswer> clarificationAnswers;
   Set<String> noTransactionDays;
+
+  /// Last local calendar date on which the signed-in user opened the app.
+  String? lastActiveDate;
+  int currentStreak;
 
   /// Date used for entries that don't say when they happened.
   String today;
@@ -80,7 +87,10 @@ class AppState extends ChangeNotifier {
 
   void markNoTransactions(String date) {
     noTransactionDays = {...noTransactionDays, date};
-    _prefs.setStringList('noTransactionDays', noTransactionDays.toList()..sort());
+    _prefs.setStringList(
+      'noTransactionDays',
+      noTransactionDays.toList()..sort(),
+    );
     notifyListeners();
   }
 
@@ -90,17 +100,30 @@ class AppState extends ChangeNotifier {
   bool checkedInOn(String date) =>
       hasTransactionsOn(date) || noTransactionDays.contains(date);
 
-  int get currentStreak {
-    var day = DateTime.now();
-    if (!checkedInOn(isoDate(day))) {
-      day = day.subtract(const Duration(days: 1));
+  /// Counts one app visit per local calendar day. Reopening on the same day
+  /// does not add to the streak; missing a full day resets it on the next visit.
+  void recordDailyVisit() {
+    final today = isoDate(DateTime.now());
+    if (lastActiveDate == today) return;
+
+    final previous = lastActiveDate;
+    if (previous == null) {
+      currentStreak = 1;
+    } else {
+      final last = DateTime.parse(previous);
+      final now = DateTime.now();
+      final daysSinceLastVisit = DateTime(
+        now.year,
+        now.month,
+        now.day,
+      ).difference(DateTime(last.year, last.month, last.day)).inDays;
+      currentStreak = daysSinceLastVisit == 1 ? currentStreak + 1 : 1;
     }
-    var streak = 0;
-    while (checkedInOn(isoDate(day))) {
-      streak++;
-      day = day.subtract(const Duration(days: 1));
-    }
-    return streak;
+
+    lastActiveDate = today;
+    _prefs.setString('lastActiveDate', today);
+    _prefs.setInt('currentStreak', currentStreak);
+    notifyListeners();
   }
 
   Future<void> addItems(List<Item> added) async {
@@ -174,6 +197,7 @@ class AppState extends ChangeNotifier {
         ? await api.signIn(email, password)
         : await api.signUp(name, email, password);
     _prefs.setString('accountName', accountName!);
+    recordDailyVisit();
     notifyListeners();
   }
 

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'activity.dart';
 import 'add_sheet.dart';
 import 'budget.dart';
+import 'calendar.dart';
 import 'home.dart';
 import 'lab.dart';
 
@@ -27,6 +28,7 @@ class _ShellState extends State<Shell> {
       HomeScreen(onSeeAll: () => setState(() => _tab = 1)),
       const ActivityScreen(),
       const BudgetScreen(),
+      const CalendarScreen(),
       if (_showLab) const LabScreen(),
     ];
     return Scaffold(
@@ -34,7 +36,7 @@ class _ShellState extends State<Shell> {
         duration: const Duration(milliseconds: 240),
         child: KeyedSubtree(key: ValueKey(_tab), child: pages[_tab]),
       ),
-      floatingActionButton: _tab == 3 && _showLab
+      floatingActionButton: _showLab && _tab == pages.length - 1
           ? null
           : FloatingActionButton.extended(
               onPressed: () => showAddSheet(context),
@@ -56,6 +58,10 @@ class _ShellState extends State<Shell> {
               icon: Icon(Icons.pie_chart_outline_rounded),
               selectedIcon: Icon(Icons.pie_chart_rounded),
               label: 'Budget'),
+          NavigationDestination(
+              icon: Icon(Icons.calendar_month_outlined),
+              selectedIcon: Icon(Icons.calendar_month_rounded),
+              label: 'Calendar'),
           ],
           if (_showLab)
             const NavigationDestination(
