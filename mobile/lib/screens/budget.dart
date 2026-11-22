@@ -29,8 +29,13 @@ class BudgetScreen extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.only(left: 4, bottom: 12),
-            child: Text('Budget', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+            child: Text(
+              'Budget',
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+            ),
           ),
+          _SixJarsCard(income: report?.income ?? 0),
+          const SizedBox(height: 14),
           if (report == null)
             const Padding(
               padding: EdgeInsets.only(top: 100),
@@ -43,9 +48,7 @@ class BudgetScreen extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
-                  children: [
-                    for (final b in report.budget) _BudgetRow(b),
-                  ],
+                  children: [for (final b in report.budget) _BudgetRow(b)],
                 ),
               ),
             ).rise(1),
@@ -59,6 +62,140 @@ class BudgetScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+const _jarNames = [
+  'Needs',
+  'Financial freedom',
+  'Long-term savings',
+  'Education',
+  'Play',
+  'Giving',
+];
+
+class _SixJarsCard extends StatelessWidget {
+  const _SixJarsCard({required this.income});
+  final int income;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Six jars',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => _editJars(context, state.jarPercentages),
+                  child: const Text('Edit split'),
+                ),
+              ],
+            ),
+            Text(
+              income > 0
+                  ? 'Allocation preview from this month’s income'
+                  : 'Add income to see the allocation amounts',
+              style: TextStyle(fontSize: 12),
+            ),
+            const SizedBox(height: 10),
+            for (var i = 0; i < 6; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _jarNames[i],
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                    ),
+                    Text(
+                      '${state.jarPercentages[i].toStringAsFixed(0)}%  ·  ${vnd(income * state.jarPercentages[i] / 100)}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+            Text(
+              'Splits are a planning guide; they do not move money between accounts.',
+              style: TextStyle(
+                fontSize: 11,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _editJars(BuildContext context, List<double> current) async {
+  final controllers = [
+    for (final value in current)
+      TextEditingController(text: value.toStringAsFixed(0)),
+  ];
+  final state = AppScope.of(context);
+  final values = await showDialog<List<double>>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Set six jar percentages'),
+      content: SizedBox(
+        width: 360,
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (var i = 0; i < 6; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: TextField(
+                  controller: controllers[i],
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: _jarNames[i],
+                    suffixText: '%',
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            final parsed = controllers
+                .map((c) => double.tryParse(c.text))
+                .toList();
+            if (parsed.any((v) => v == null || v < 0) ||
+                (parsed.fold<double>(0, (s, v) => s + v!) - 100).abs() > 0.01) {
+              return;
+            }
+            Navigator.pop(dialogContext, parsed.cast<double>());
+          },
+          child: const Text('Save (must total 100%)'),
+        ),
+      ],
+    ),
+  );
+  for (final controller in controllers) {
+    controller.dispose();
+  }
+  if (values != null) state.setJarPercentages(values);
 }
 
 class _SpendingDonut extends StatefulWidget {
@@ -77,7 +214,9 @@ class _SpendingDonutState extends State<_SpendingDonut> {
   Widget build(BuildContext context) {
     final spending = widget.report.budget.where((b) => b.spent > 0).toList();
     final total = spending.fold<int>(0, (sum, b) => sum + b.spent);
-    final focus = _touched != null && _touched! < spending.length ? spending[_touched!] : null;
+    final focus = _touched != null && _touched! < spending.length
+        ? spending[_touched!]
+        : null;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -93,8 +232,10 @@ class _SpendingDonutState extends State<_SpendingDonut> {
                       sectionsSpace: 3,
                       centerSpaceRadius: 68,
                       pieTouchData: PieTouchData(
-                        touchCallback: (_, response) => setState(() =>
-                            _touched = response?.touchedSection?.touchedSectionIndex),
+                        touchCallback: (_, response) => setState(
+                          () => _touched =
+                              response?.touchedSection?.touchedSectionIndex,
+                        ),
                       ),
                       sections: [
                         for (var i = 0; i < spending.length; i++)
@@ -111,12 +252,20 @@ class _SpendingDonutState extends State<_SpendingDonut> {
                   Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(focus?.category ?? 'Spent',
-                          style: TextStyle(
-                              fontSize: 12.5,
-                              color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                      Text(compact(focus?.spent ?? total),
-                          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+                      Text(
+                        focus?.category ?? 'Spent',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      Text(
+                        compact(focus?.spent ?? total),
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -137,7 +286,12 @@ class _SpendingDonutState extends State<_SpendingDonut> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Expanded(child: Text(b.category, style: const TextStyle(fontSize: 13))),
+                    Expanded(
+                      child: Text(
+                        b.category,
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                    ),
                     Text(vnd(b.spent), style: const TextStyle(fontSize: 13)),
                     SizedBox(
                       width: 52,
@@ -164,7 +318,8 @@ class _BudgetRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (color, icon) = _levels[b.level] ?? (good, Icons.check_circle_rounded);
+    final (color, icon) =
+        _levels[b.level] ?? (good, Icons.check_circle_rounded);
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),
@@ -179,8 +334,13 @@ class _BudgetRow extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(b.category,
-                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                      child: Text(
+                        b.category,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
                     ),
                     Icon(icon, size: 14, color: color),
                     const SizedBox(width: 4),
@@ -193,9 +353,14 @@ class _BudgetRow extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('${vnd(b.spent)} of ${vnd(b.limit)}',
-                        style: TextStyle(fontSize: 11.5, color: muted)),
-                    Text('${b.percent}%', style: TextStyle(fontSize: 11.5, color: muted)),
+                    Text(
+                      '${vnd(b.spent)} of ${vnd(b.limit)}',
+                      style: TextStyle(fontSize: 11.5, color: muted),
+                    ),
+                    Text(
+                      '${b.percent}%',
+                      style: TextStyle(fontSize: 11.5, color: muted),
+                    ),
                   ],
                 ),
               ],
@@ -235,8 +400,10 @@ class _DailyBars extends StatelessWidget {
               gridData: FlGridData(
                 drawVerticalLine: false,
                 horizontalInterval: top / 2,
-                getDrawingHorizontalLine: (_) =>
-                    FlLine(color: scheme.outlineVariant.withValues(alpha: 0.5), strokeWidth: 1),
+                getDrawingHorizontalLine: (_) => FlLine(
+                  color: scheme.outlineVariant.withValues(alpha: 0.5),
+                  strokeWidth: 1,
+                ),
               ),
               titlesData: FlTitlesData(
                 topTitles: const AxisTitles(),
@@ -246,8 +413,13 @@ class _DailyBars extends StatelessWidget {
                     showTitles: true,
                     reservedSize: 42,
                     interval: top / 2,
-                    getTitlesWidget: (v, _) => Text(compact(v),
-                        style: TextStyle(fontSize: 10.5, color: scheme.onSurfaceVariant)),
+                    getTitlesWidget: (v, _) => Text(
+                      compact(v),
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
                   ),
                 ),
                 bottomTitles: AxisTitles(
@@ -255,8 +427,13 @@ class _DailyBars extends StatelessWidget {
                     showTitles: true,
                     interval: 1,
                     getTitlesWidget: (v, _) => (v.toInt() - 1) % 7 == 0
-                        ? Text('${v.toInt()}',
-                            style: TextStyle(fontSize: 10.5, color: scheme.onSurfaceVariant))
+                        ? Text(
+                            '${v.toInt()}',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          )
                         : const SizedBox.shrink(),
                   ),
                 ),
@@ -266,20 +443,28 @@ class _DailyBars extends StatelessWidget {
                   getTooltipItem: (group, _, rod, _) => BarTooltipItem(
                     'Day ${group.x}\n${vnd(rod.toY)}',
                     const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12),
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ),
               barGroups: [
                 for (var d = 1; d <= days; d++)
-                  BarChartGroupData(x: d, barRods: [
-                    BarChartRodData(
-                      toY: (byDay[d] ?? 0).toDouble(),
-                      width: 6,
-                      color: scheme.primary,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-                    ),
-                  ]),
+                  BarChartGroupData(
+                    x: d,
+                    barRods: [
+                      BarChartRodData(
+                        toY: (byDay[d] ?? 0).toDouble(),
+                        width: 6,
+                        color: scheme.primary,
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(4),
+                        ),
+                      ),
+                    ],
+                  ),
               ],
             ),
           ),

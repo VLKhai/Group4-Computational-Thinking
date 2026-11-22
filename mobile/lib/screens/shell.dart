@@ -48,13 +48,17 @@ class _ShellState extends State<Shell> {
         onDestinationSelected: (t) => setState(() => _tab = t),
         destinations: [
           ...const [
-          NavigationDestination(
-              icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
-          NavigationDestination(
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home_rounded),
+              label: 'Home',
+            ),
+            NavigationDestination(
               icon: Icon(Icons.receipt_long_outlined),
               selectedIcon: Icon(Icons.receipt_long_rounded),
-              label: 'Activity'),
-          NavigationDestination(
+              label: 'Activity',
+            ),
+            NavigationDestination(
               icon: Icon(Icons.pie_chart_outline_rounded),
               selectedIcon: Icon(Icons.pie_chart_rounded),
               label: 'Budget'),
@@ -65,9 +69,10 @@ class _ShellState extends State<Shell> {
           ],
           if (_showLab)
             const NavigationDestination(
-                icon: Icon(Icons.science_outlined),
-                selectedIcon: Icon(Icons.science_rounded),
-                label: 'Test Lab'),
+              icon: Icon(Icons.science_outlined),
+              selectedIcon: Icon(Icons.science_rounded),
+              label: 'Test Lab',
+            ),
         ],
       ),
     );

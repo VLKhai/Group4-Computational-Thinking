@@ -54,7 +54,7 @@ def apply_answer(
         tx.category, _, sub = key.partition("/")
         tx.subcategory = sub or None
         if history is not None:  # remembered for next time (B4: past choice)
-            history[normalize_text(f"{tx.merchant} {tx.description}")] = key
+            history[normalize_text(tx.merchant or tx.description)] = key
     elif question.kind == "missing_field":
         tx.date = _parse_date(answer, tx.date.year)
     else:
