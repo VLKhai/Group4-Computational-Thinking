@@ -48,11 +48,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '${_currentStreak(state)} day streak',
+                      '${state.currentStreak} day streak',
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
-                  if (_checkedInOn(state, today))
+                  if (state.checkedInOn(today))
                     const Chip(label: Text('Today checked in'))
                   else
                     TextButton(

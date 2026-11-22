@@ -18,6 +18,8 @@ class AppState extends ChangeNotifier {
             in _prefs.getStringList('clarificationAnswers') ?? const <String>[])
           ClarificationAnswer.fromJson(jsonDecode(raw)),
       ],
+      noTransactionDays =
+          _prefs.getStringList('noTransactionDays')?.toSet() ?? <String>{},
       items = [
         for (final raw in _prefs.getStringList('items') ?? const <String>[])
           Item.fromJson(jsonDecode(raw)),
@@ -39,6 +41,7 @@ class AppState extends ChangeNotifier {
   ThemeMode themeMode;
   List<Item> items;
   List<ClarificationAnswer> clarificationAnswers;
+  Set<String> noTransactionDays;
 
   /// Date used for entries that don't say when they happened.
   String today;
@@ -74,6 +77,31 @@ class AppState extends ChangeNotifier {
   void _saveAnswers() => _prefs.setStringList('clarificationAnswers', [
     for (final answer in clarificationAnswers) jsonEncode(answer.toJson()),
   ]);
+
+  void markNoTransactions(String date) {
+    noTransactionDays = {...noTransactionDays, date};
+    _prefs.setStringList('noTransactionDays', noTransactionDays.toList()..sort());
+    notifyListeners();
+  }
+
+  bool hasTransactionsOn(String date) =>
+      report?.transactions.any((t) => t.date == date && t.counted) ?? false;
+
+  bool checkedInOn(String date) =>
+      hasTransactionsOn(date) || noTransactionDays.contains(date);
+
+  int get currentStreak {
+    var day = DateTime.now();
+    if (!checkedInOn(isoDate(day))) {
+      day = day.subtract(const Duration(days: 1));
+    }
+    var streak = 0;
+    while (checkedInOn(isoDate(day))) {
+      streak++;
+      day = day.subtract(const Duration(days: 1));
+    }
+    return streak;
+  }
 
   Future<void> addItems(List<Item> added) async {
     items = [...items, ...added];
