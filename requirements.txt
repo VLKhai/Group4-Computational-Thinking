@@ -15,3 +15,5 @@ av>=11,<16  # PyAV 16+ dropped an argument faster-whisper 1.2 still passes
 
 # scripts/serve_phone.py: a local HTTPS certificate, since phones allow the mic only on HTTPS
 cryptography>=42
+
+groq>=1.7.0
