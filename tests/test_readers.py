@@ -126,3 +126,137 @@ def test_receipt_ocr_does_not_guess_missing_total():
     assert draft.description == "HIGHLANDS COFFEE"
     assert draft.date == date(2026, 11, 4)
     assert draft.amount is None
+
+
+def test_receipt_low_confidence_uses_groq(tmp_path, monkeypatch):
+    from datetime import date
+    from PIL import Image
+
+    from finance_assistant.models import Draft, Source
+    from finance_assistant.readers import ocr
+
+    image_path = tmp_path / "receipt.png"
+    Image.new("RGB", (100, 100), "white").save(image_path)
+
+    monkeypatch.setattr(
+        ocr.pytesseract,
+        "image_to_string",
+        lambda *args, **kwargs: "UNKNOWN RECEIPT",
+    )
+    monkeypatch.setattr(
+        ocr.pytesseract,
+        "image_to_data",
+        lambda *args, **kwargs: {
+            "text": ["UNKNOWN"],
+            "conf": ["20"],
+        },
+    )
+
+    vision_draft = Draft(
+        source=Source.RECEIPT,
+        raw="Groq result",
+        amount=-65_000,
+        date=date(2026, 11, 4),
+        description="HIGHLANDS COFFEE",
+    )
+
+    calls = []
+
+    def fake_groq(path, source):
+        calls.append(True)
+        return vision_draft
+
+    monkeypatch.setattr(ocr, "_read_with_groq", fake_groq)
+
+    draft = ocr.read_image(str(image_path))
+
+    assert calls
+    assert draft.amount == -65_000
+    assert draft.date == date(2026, 11, 4)
+    assert draft.description == "HIGHLANDS COFFEE"
+
+
+def test_receipt_high_confidence_skips_groq(tmp_path, monkeypatch):
+    from datetime import date
+    from PIL import Image
+
+    from finance_assistant.readers import ocr
+
+    image_path = tmp_path / "receipt.png"
+    Image.new("RGB", (100, 100), "white").save(image_path)
+
+    text = (
+        "HIGHLANDS COFFEE\n"
+        "Ngay / Date: 04/11/2026\n"
+        "TOTAL\n"
+        "65.000 VND"
+    )
+
+    monkeypatch.setattr(
+        ocr.pytesseract,
+        "image_to_string",
+        lambda *args, **kwargs: text,
+    )
+    monkeypatch.setattr(
+        ocr.pytesseract,
+        "image_to_data",
+        lambda *args, **kwargs: {
+            "text": ["HIGHLANDS", "COFFEE", "TOTAL"],
+            "conf": ["95", "95", "95"],
+        },
+    )
+
+    def unexpected_groq(*args, **kwargs):
+        raise AssertionError("Groq should not be called")
+
+    monkeypatch.setattr(ocr, "_read_with_groq", unexpected_groq)
+
+    draft = ocr.read_image(str(image_path))
+
+    assert draft.description == "HIGHLANDS COFFEE"
+    assert draft.date == date(2026, 11, 4)
+    assert draft.amount == -65_000
+
+
+def test_receipt_groq_failure_preserves_tesseract_result(
+    tmp_path, monkeypatch
+):
+    from datetime import date
+    from PIL import Image
+
+    from finance_assistant.readers import ocr
+
+    image_path = tmp_path / "receipt.png"
+    Image.new("RGB", (100, 100), "white").save(image_path)
+
+    text = (
+        "HIGHLANDS COFFEE\n"
+        "Ngay / Date: 04/11/2026\n"
+        "TOTAL\n"
+        "65.000 VND"
+    )
+
+    monkeypatch.setattr(
+        ocr.pytesseract,
+        "image_to_string",
+        lambda *args, **kwargs: text,
+    )
+    monkeypatch.setattr(
+        ocr.pytesseract,
+        "image_to_data",
+        lambda *args, **kwargs: {
+            "text": ["HIGHLANDS"],
+            "conf": ["20"],
+        },
+    )
+    monkeypatch.setattr(
+        ocr,
+        "_read_with_groq",
+        lambda *args, **kwargs: None,
+    )
+
+    draft = ocr.read_image(str(image_path))
+
+    assert draft.description == "HIGHLANDS COFFEE"
+    assert draft.date == date(2026, 11, 4)
+    assert draft.amount == -65_000
