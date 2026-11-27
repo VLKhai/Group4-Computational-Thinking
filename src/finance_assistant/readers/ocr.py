@@ -9,17 +9,14 @@ import json
 import logging
 import os
 import re
-
 from datetime import date
 from pathlib import Path
 
 import pytesseract
-
 from PIL import Image, ImageOps, UnidentifiedImageError
 from unidecode import unidecode
 
 from finance_assistant.models import Draft, Source
-
 
 logger = logging.getLogger(__name__)
 

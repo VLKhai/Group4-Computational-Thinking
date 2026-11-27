@@ -130,6 +130,7 @@ def test_receipt_ocr_does_not_guess_missing_total():
 
 def test_receipt_low_confidence_uses_groq(tmp_path, monkeypatch):
     from datetime import date
+
     from PIL import Image
 
     from finance_assistant.models import Draft, Source
@@ -178,6 +179,7 @@ def test_receipt_low_confidence_uses_groq(tmp_path, monkeypatch):
 
 def test_receipt_high_confidence_skips_groq(tmp_path, monkeypatch):
     from datetime import date
+
     from PIL import Image
 
     from finance_assistant.readers import ocr
@@ -222,6 +224,7 @@ def test_receipt_groq_failure_preserves_tesseract_result(
     tmp_path, monkeypatch
 ):
     from datetime import date
+
     from PIL import Image
 
     from finance_assistant.readers import ocr
