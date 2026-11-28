@@ -168,8 +168,7 @@ class _CheckInCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final today = isoDate(DateTime.now());
-    final hasTransaction = state.hasTransactionsOn(today);
-    final checkedIn = state.checkedInOn(today);
+    final visitRecorded = state.lastActiveDate == today;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -186,66 +185,20 @@ class _CheckInCard extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   Text(
-                    checkedIn
-                        ? hasTransaction
-                              ? 'Today counted from a transaction'
-                              : 'You checked in today'
-                        : 'Keep your daily money log going',
+                    visitRecorded
+                        ? 'Visit counted today'
+                        : 'Open the app while signed in to keep your streak',
                     style: const TextStyle(fontSize: 12),
                   ),
                 ],
               ),
             ),
-            if (checkedIn)
-              const Icon(Icons.check_circle_rounded, color: good)
-            else
-              TextButton(
-                onPressed: () => _checkIn(context, today),
-                child: const Text('Check in'),
-              ),
+            if (visitRecorded)
+              const Icon(Icons.check_circle_rounded, color: good),
           ],
         ),
       ),
     );
-  }
-
-  Future<void> _checkIn(BuildContext context, String today) async {
-    if (state.hasTransactionsOn(today)) return;
-    final yesterday = isoDate(DateTime.now().subtract(const Duration(days: 1)));
-    final repeated = _consecutiveNoTransactionDays(yesterday) >= 2;
-    if (repeated) {
-      final confirm = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Confirm no transactions'),
-          content: const Text(
-            'Several days in a row have no transactions. Did you have cash or offline purchases to add?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Review later'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('No purchases to add'),
-            ),
-          ],
-        ),
-      );
-      if (confirm != true) return;
-    }
-    state.markNoTransactions(today);
-  }
-
-  int _consecutiveNoTransactionDays(String fromDay) {
-    var date = DateTime.parse(fromDay);
-    var count = 0;
-    while (state.noTransactionDays.contains(isoDate(date))) {
-      count++;
-      date = date.subtract(const Duration(days: 1));
-    }
-    return count;
   }
 }
 

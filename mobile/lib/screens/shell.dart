@@ -61,13 +61,11 @@ class _ShellState extends State<Shell> {
             NavigationDestination(
               icon: Icon(Icons.pie_chart_outline_rounded),
               selectedIcon: Icon(Icons.pie_chart_rounded),
-              label: 'Budget',
-            ),
-            NavigationDestination(
+              label: 'Budget'),
+          NavigationDestination(
               icon: Icon(Icons.calendar_month_outlined),
               selectedIcon: Icon(Icons.calendar_month_rounded),
-              label: 'Calendar',
-            ),
+              label: 'Calendar'),
           ],
           if (_showLab)
             const NavigationDestination(

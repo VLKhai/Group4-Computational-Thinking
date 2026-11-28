@@ -239,26 +239,21 @@ class _VoiceTabState extends State<_VoiceTab> {
         setState(() => _error = micHint);
         return;
       }
-      final path = kIsWeb ? '' : '${(await getTemporaryDirectory()).path}/note.wav';
+      final path = kIsWeb
+          ? ''
+          : '${(await getTemporaryDirectory()).path}/note.wav';
       await _recorder.start(
-        const RecordConfig(encoder: AudioEncoder.wav, sampleRate: 16000, numChannels: 1),
+        const RecordConfig(
+          encoder: AudioEncoder.wav,
+          sampleRate: 16000,
+          numChannels: 1,
+        ),
         path: path,
       );
     } catch (_) {
       setState(() => _error = micHint);
       return;
     }
-    final path = kIsWeb
-        ? ''
-        : '${(await getTemporaryDirectory()).path}/note.wav';
-    await _recorder.start(
-      const RecordConfig(
-        encoder: AudioEncoder.wav,
-        sampleRate: 16000,
-        numChannels: 1,
-      ),
-      path: path,
-    );
     setState(() {
       _recording = true;
       _error = null;
@@ -329,7 +324,12 @@ class _VoiceTabState extends State<_VoiceTab> {
           onPressed: _text.text.trim().isEmpty
               ? null
               // Stamped with today, so 'hom qua' still means yesterday when re-analysed later.
-              : () => widget.onAdd([Item('voice', '@${isoDate(DateTime.now())} ${_text.text.trim()}')]),
+              : () => widget.onAdd([
+                  Item(
+                    'voice',
+                    '@${isoDate(DateTime.now())} ${_text.text.trim()}',
+                  ),
+                ]),
           child: const Text('Add'),
         ),
       ],
@@ -392,11 +392,19 @@ class _ReceiptTabState extends State<_ReceiptTab> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
+    final firstDate = DateTime(now.year - 2);
+    final lastDate = DateTime(now.year + 1);
+    final selectedDate = _date == null ? now : DateTime.parse(_date!);
+    final initialDate = selectedDate.isBefore(firstDate)
+        ? firstDate
+        : selectedDate.isAfter(lastDate)
+        ? lastDate
+        : selectedDate;
     final picked = await showDatePicker(
       context: context,
-      firstDate: DateTime(now.year - 2),
-      lastDate: DateTime(now.year + 1),
-      initialDate: _date == null ? now : DateTime.parse(_date!),
+      firstDate: firstDate,
+      lastDate: lastDate,
+      initialDate: initialDate,
     );
     if (picked != null) setState(() => _date = isoDate(picked));
   }
@@ -407,7 +415,7 @@ class _ReceiptTabState extends State<_ReceiptTab> {
     widget.onAdd([
       Item(
         'receipt',
-        '${date.day}/${date.month} | ${_amount.text.trim()} | $merchant',
+        '${date.day}/${date.month}/${date.year} | ${_amount.text.trim()} | $merchant',
       ),
     ]);
   }

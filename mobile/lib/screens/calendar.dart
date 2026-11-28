@@ -39,25 +39,33 @@ class _CalendarScreenState extends State<CalendarScreen> {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Row(
+              child: Column(
                 children: [
-                  const Icon(
-                    Icons.local_fire_department_rounded,
-                    color: accent,
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.local_fire_department_rounded,
+                        color: accent,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '${state.currentStreak} day streak',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      if (state.lastActiveDate == today)
+                        const Chip(label: Text('Visit counted today')),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '${state.currentStreak} day streak',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                  if (state.checkedInOn(today))
-                    const Chip(label: Text('Today checked in'))
-                  else
-                    TextButton(
-                      onPressed: () => _checkIn(context, state, today),
-                      child: const Text('No transactions today'),
+                  if (!state.noTransactionDays.contains(today) &&
+                      !state.hasTransactionsOn(today))
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () => _checkIn(context, state, today),
+                        child: const Text('Confirm no transactions'),
+                      ),
                     ),
                 ],
               ),

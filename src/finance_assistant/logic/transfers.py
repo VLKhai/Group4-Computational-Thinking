@@ -1,6 +1,7 @@
-"""B3 — Mark internal transfers (Excluded) and ambiguous incoming money (NeedsClarification).
+"""B3 — Mark internal transfers and ambiguous incoming money.
 
-TODO(phase 2): opposite-sign matching across own accounts within 1 day.
+Opposite-sign transactions between configured own accounts are paired when their amounts match
+and their dates are at most one day apart.
 """
 
 from __future__ import annotations

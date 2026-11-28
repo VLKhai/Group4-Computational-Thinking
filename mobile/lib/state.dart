@@ -18,11 +18,11 @@ class AppState extends ChangeNotifier {
             in _prefs.getStringList('clarificationAnswers') ?? const <String>[])
           ClarificationAnswer.fromJson(jsonDecode(raw)),
       ],
-      jarPercentages =
-          _prefs.getStringList('jarPercentages')?.map(double.parse).toList() ??
-          [55, 10, 10, 10, 10, 5],
+      jarPercentages = _readJarPercentages(_prefs),
       noTransactionDays =
-          _prefs.getStringList('noTransactionDays')?.toSet() ?? {},
+          _prefs.getStringList('noTransactionDays')?.toSet() ?? <String>{},
+      lastActiveDate = _prefs.getString('lastActiveDate'),
+      currentStreak = _prefs.getInt('currentStreak') ?? 0,
       items = [
         for (final raw in _prefs.getStringList('items') ?? const <String>[])
           Item.fromJson(jsonDecode(raw)),
@@ -30,6 +30,7 @@ class AppState extends ChangeNotifier {
 
   static Future<AppState> load() async {
     final state = AppState._(await SharedPreferences.getInstance());
+    if (state.accountName != null) state.recordDailyVisit();
     state.refresh();
     return state;
   }
@@ -46,6 +47,10 @@ class AppState extends ChangeNotifier {
   List<ClarificationAnswer> clarificationAnswers;
   List<double> jarPercentages;
   Set<String> noTransactionDays;
+
+  /// Last local calendar date on which the signed-in user opened the app.
+  String? lastActiveDate;
+  int currentStreak;
 
   /// Date used for entries that don't say when they happened.
   String today;
@@ -97,10 +102,18 @@ class AppState extends ChangeNotifier {
   ]);
 
   void setJarPercentages(List<double> values) {
-    jarPercentages = values;
+    if (values.length != 6 ||
+        values.any((value) => !value.isFinite || value < 0) ||
+        (values.fold<double>(0, (sum, value) => sum + value) - 100).abs() >
+            0.01) {
+      throw ArgumentError(
+        'Six jar percentages must be non-negative and total 100%.',
+      );
+    }
+    jarPercentages = List<double>.of(values);
     _prefs.setStringList(
       'jarPercentages',
-      values.map((v) => v.toString()).toList(),
+      jarPercentages.map((value) => value.toString()).toList(),
     );
     notifyListeners();
   }
@@ -120,15 +133,30 @@ class AppState extends ChangeNotifier {
   bool checkedInOn(String date) =>
       hasTransactionsOn(date) || noTransactionDays.contains(date);
 
-  int get currentStreak {
-    var day = DateTime.now();
-    if (!checkedInOn(isoDate(day))) day = day.subtract(const Duration(days: 1));
-    var streak = 0;
-    while (checkedInOn(isoDate(day))) {
-      streak++;
-      day = day.subtract(const Duration(days: 1));
+  /// Counts one app visit per local calendar day. Reopening on the same day
+  /// does not add to the streak; missing a full day resets it on the next visit.
+  void recordDailyVisit() {
+    final today = isoDate(DateTime.now());
+    if (lastActiveDate == today) return;
+
+    final previous = lastActiveDate;
+    if (previous == null) {
+      currentStreak = 1;
+    } else {
+      final last = DateTime.parse(previous);
+      final now = DateTime.now();
+      final daysSinceLastVisit = DateTime(
+        now.year,
+        now.month,
+        now.day,
+      ).difference(DateTime(last.year, last.month, last.day)).inDays;
+      currentStreak = daysSinceLastVisit == 1 ? currentStreak + 1 : 1;
     }
-    return streak;
+
+    lastActiveDate = today;
+    _prefs.setString('lastActiveDate', today);
+    _prefs.setInt('currentStreak', currentStreak);
+    notifyListeners();
   }
 
   Future<void> addItems(List<Item> added) async {
@@ -202,6 +230,7 @@ class AppState extends ChangeNotifier {
         ? await api.signIn(email, password)
         : await api.signUp(name, email, password);
     _prefs.setString('accountName', accountName!);
+    recordDailyVisit();
     notifyListeners();
   }
 
@@ -241,4 +270,18 @@ class AppScope extends InheritedNotifier<AppState> {
 
   static AppState of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!.notifier!;
+}
+
+List<double> _readJarPercentages(SharedPreferences prefs) {
+  const List<double> defaults = [55, 10, 10, 10, 10, 5];
+  final saved = prefs.getStringList('jarPercentages');
+  if (saved == null || saved.length != 6) return defaults;
+
+  final values = saved.map(double.tryParse).toList();
+  if (values.any((value) => value == null || !value.isFinite || value < 0)) {
+    return defaults;
+  }
+  final percentages = [for (final value in values) value!];
+  final total = percentages.fold<double>(0, (sum, value) => sum + value);
+  return (total - 100).abs() <= 0.01 ? percentages : defaults;
 }
