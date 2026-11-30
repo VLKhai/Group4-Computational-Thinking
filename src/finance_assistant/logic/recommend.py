@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from finance_assistant.logic.forecast import Forecast
 from finance_assistant.models import (
     BudgetLevel,
     CategoryStatus,
@@ -108,6 +109,7 @@ def recommend(
     status: list[CategoryStatus],
     summary: MonthlySummary,
     prefs: Preferences,
+    forecasts: list[Forecast] | None = None,
 ) -> list[str]:
     over = [s for s in status if s.level is BudgetLevel.OVER]
     warn = [s for s in status if s.level is BudgetLevel.WARNING]
@@ -139,9 +141,29 @@ def recommend(
         cuts = _greedy(everywhere, summary.savings_goal - summary.remaining)
     advice.extend(o.message for o in cuts)
 
-    # 3. One line for every category close to its limit.
+    # 3. E2 adaptive alert: spending already above its usual level (forecast + k * deviation).
+    above = [f for f in forecasts or [] if f.above_alert]
+    # Name the most specific category: 'Food · Delivery' already explains a high 'Food'.
+    flagged = {f.category for f in above}
+    above = [f for f in above if not any(o.startswith(f"{f.category}/") for o in flagged)]
+    if above:
+        parts = ", ".join(
+            f"{f.category.replace('/', ' · ')} {f.spent:,} (usual {f.estimate:,}, "
+            f"alert {f.alert_level:,})" for f in above
+        )
+        advice.append(f"Higher than usual this month: {parts} VND.")
+
+    # 4. One line for categories near their limit or ahead of a steady pace (C3, P12).
+    pace = [s for s in status if s.ahead_of_pace]
+    notes = []
     if warn:
-        names = ", ".join(f"{s.category} ({s.percent:.0f}%)" for s in warn)
-        advice.append(f"Close to the limit: {names}. Slow down there.")
+        notes.append("close to the limit: " + ", ".join(
+            f"{s.category} ({s.percent:.0f}%)" for s in warn))
+    if pace:
+        notes.append("ahead of a steady pace: " + ", ".join(
+            f"{s.category} ({s.spent:,} vs {s.expected_by_today:,} by today)" for s in pace))
+    if notes:
+        line = "; ".join(notes)
+        advice.append(f"{line[0].upper()}{line[1:]}. Slow down there.")
 
     return advice[:MAX_LINES]
