@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'reminders.dart';
 import 'screens/auth.dart';
 import 'screens/onboarding.dart';
 import 'screens/shell.dart';
@@ -55,7 +56,7 @@ class _FinanceAppState extends State<FinanceApp> with WidgetsBindingObserver {
             ? const Onboarding()
             : state.accountName == null
             ? const AuthScreen()
-            : const Shell(),
+            : const ReminderScheduler(child: Shell()),
       ),
     );
   }
