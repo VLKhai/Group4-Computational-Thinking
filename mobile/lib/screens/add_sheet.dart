@@ -9,12 +9,17 @@ import '../api.dart';
 import '../format.dart';
 import '../state.dart';
 import '../theme.dart';
+import '../widgets/answer_dialog.dart';
 import '../widgets/common.dart' as common show Banner;
 
-enum AddTab { auto, receipt, voice, manual, bank, platformText }
+/// `text` reads typed entries, pasted bank SMS and anything else, one per line.
+enum AddTab { text, receipt, voice, platformText }
 
-Future<void> showAddSheet(BuildContext context, {AddTab tab = AddTab.manual}) {
-  return showModalBottomSheet(
+/// Opens the add sheet. Whatever the user confirms is added, and any question about the
+/// new transactions (e.g. is this money income or a repayment?) is asked straight away.
+Future<void> showAddSheet(BuildContext context, {AddTab tab = AddTab.text}) async {
+  final state = AppScope.of(context);
+  final added = await showModalBottomSheet<List<Item>>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -24,6 +29,12 @@ Future<void> showAddSheet(BuildContext context, {AddTab tab = AddTab.manual}) {
     ),
     builder: (_) => _AddSheet(initial: tab),
   );
+  if (added == null || added.isEmpty) return;
+  final followUps = await state.addItems(added);
+  for (final question in followUps) {
+    if (!context.mounted) return;
+    if (!await answerQuestion(context, state, question)) return;
+  }
 }
 
 class _AddSheet extends StatefulWidget {
@@ -38,14 +49,14 @@ class _AddSheet extends StatefulWidget {
 class _AddSheetState extends State<_AddSheet> {
   late AddTab _tab = widget.initial;
 
-  Future<void> _add(List<Item> items) async {
-    final state = AppScope.of(context);
-    Navigator.of(context).pop();
-    await state.addItems(items);
-  }
+  /// Items waiting for the user to confirm how they were read.
+  List<Item>? _pending;
+
+  void _review(List<Item> items) => setState(() => _pending = items);
 
   @override
   Widget build(BuildContext context) {
+    final pending = _pending;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -53,74 +64,70 @@ class _AddSheetState extends State<_AddSheet> {
         20,
         MediaQuery.of(context).viewInsets.bottom + 20,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text(
-            'Add records',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 2,
-            children: [
-              for (final (tab, label) in const [
-                (AddTab.auto, 'Auto'),
-                (AddTab.receipt, 'Scan'),
-                (AddTab.voice, 'Voice'),
-                (AddTab.manual, 'Type'),
-                (AddTab.bank, 'SMS'),
-                (AddTab.platformText, 'App text'),
-              ])
-                ChoiceChip(
-                  label: Text(label),
-                  selected: _tab == tab,
-                  onSelected: (_) => setState(() => _tab = tab),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: switch (_tab) {
-              AddTab.auto => _LinesTab(
-                key: const ValueKey('auto'),
-                channel: 'auto',
-                hint: 'Paste anything, one per line. We work out how to read each one.',
-                placeholder: 'hom nay an trua can tin 35 nghin',
-                onAdd: _add,
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: pending != null
+            ? _ConfirmStep(
+                key: ValueKey(pending),
+                items: pending,
+                onBack: () => setState(() => _pending = null),
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Add records',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 2,
+                    children: [
+                      for (final (tab, label) in const [
+                        (AddTab.text, 'Type or paste'),
+                        (AddTab.receipt, 'Scan'),
+                        (AddTab.voice, 'Voice'),
+                        (AddTab.platformText, 'App text'),
+                      ])
+                        ChoiceChip(
+                          label: Text(label),
+                          selected: _tab == tab,
+                          onSelected: (_) => setState(() => _tab = tab),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  switch (_tab) {
+                    AddTab.text => _LinesTab(
+                      key: const ValueKey('text'),
+                      channel: 'auto',
+                      hint:
+                          'One per line: date, amount, note (date optional, '
+                          '+ for income), or paste a bank SMS. Each line is read '
+                          'on its own and shown to you before it is added.',
+                      placeholder:
+                          '12/10, 35k, an trua can tin\n'
+                          'vcb: tk 0123 -45,000vnd 05/10 highlands',
+                      onAdd: _review,
+                    ),
+                    AddTab.receipt => _ReceiptTab(onRead: _review),
+                    AddTab.voice => _VoiceTab(onAdd: _review),
+                    AddTab.platformText => _LinesTab(
+                      key: const ValueKey('platform_text'),
+                      channel: 'platform_text',
+                      hint: 'Paste GrabFood, MoMo, Shopee or CGV text.',
+                      placeholder:
+                          'GrabFood\nOrder date: 14/11/2026\nTotal payment: 185,000 VND',
+                      splitLines: false,
+                      onAdd: _review,
+                    ),
+                  },
+                ],
               ),
-              AddTab.receipt => _ReceiptTab(onAdd: _add),
-              AddTab.voice => _VoiceTab(onAdd: _add),
-              AddTab.manual => _LinesTab(
-                key: const ValueKey('manual'),
-                channel: 'manual',
-                hint: 'One per line: date | amount | note. Start the note with + for income.',
-                placeholder: '12/10 | 35k | an trua can tin',
-                onAdd: _add,
-              ),
-              AddTab.bank => _LinesTab(
-                key: const ValueKey('bank'),
-                channel: 'bank',
-                hint: 'Paste bank SMS or app notifications, one per line.',
-                placeholder: 'VCB: TK 0123xxx -45,000VND luc 08:12 05/10/2026. ND: HIGHLANDS COFFEE',
-                onAdd: _add,
-              ),
-              AddTab.platformText => _LinesTab(
-                key: const ValueKey('platform_text'),
-                channel: 'platform_text',
-                hint: 'Paste GrabFood, MoMo, Shopee or CGV text.',
-                placeholder: 'GrabFood\nOrder date: 14/11/2026\nTotal payment: 185,000 VND',
-                splitLines: false,
-                onAdd: _add,
-              ),
-            },
-          ),
-        ],
       ),
     );
   }
@@ -140,7 +147,7 @@ class _LinesTab extends StatefulWidget {
   final String hint;
   final String placeholder;
   final bool splitLines;
-  final Future<void> Function(List<Item>) onAdd;
+  final void Function(List<Item>) onAdd;
 
   @override
   State<_LinesTab> createState() => _LinesTabState();
@@ -182,9 +189,398 @@ class _LinesTabState extends State<_LinesTab> {
                         ]
                       : [Item(widget.channel, _text.text.trim())],
                 ),
-          child: const Text('Add'),
+          child: const Text('Check'),
         ),
       ],
+    );
+  }
+}
+
+/// Shows how each new item was read and lets the user fix it before it is added: the
+/// amount, income or expense, the note, and the date and category when they are missing.
+class _ConfirmStep extends StatefulWidget {
+  const _ConfirmStep({super.key, required this.items, required this.onBack});
+
+  final List<Item> items;
+  final VoidCallback onBack;
+
+  @override
+  State<_ConfirmStep> createState() => _ConfirmStepState();
+}
+
+class _ConfirmStepState extends State<_ConfirmStep> {
+  List<_Draft>? _drafts;
+  String? _error;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    for (final d in _drafts ?? const <_Draft>[]) {
+      d.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final state = AppScope.of(context);
+    try {
+      final read = await state.api.preview(widget.items, state.today);
+      if (!mounted) return;
+      setState(() {
+        _drafts = [
+          for (var i = 0; i < widget.items.length; i++)
+            _Draft(widget.items[i], read[i]),
+        ];
+      });
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
+  }
+
+  List<_Draft> get _kept => [
+    for (final d in _drafts ?? const <_Draft>[])
+      if (!d.removed) d,
+  ];
+
+  Future<void> _confirm() async {
+    final state = AppScope.of(context);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      for (final d in _kept) {
+        if (d.preview.needsCategory && d.category != null) {
+          await state.api.rememberCategory(d.note.text.trim(), d.category!);
+        }
+      }
+    } on ApiException catch (e) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = e.message;
+        });
+      }
+      return;
+    }
+    if (mounted) Navigator.of(context).pop([for (final d in _kept) d.toItem()]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final drafts = _drafts;
+    final kept = _kept;
+    final ready = kept.isNotEmpty && kept.every((d) => d.complete);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            IconButton(
+              tooltip: 'Back',
+              onPressed: _saving ? null : widget.onBack,
+              icon: const Icon(Icons.arrow_back_rounded),
+            ),
+            const SizedBox(width: 4),
+            const Expanded(
+              child: Text(
+                'Is this right?',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+        const Text(
+          'Check each entry before it joins your month.',
+          style: TextStyle(fontSize: 13),
+        ),
+        const SizedBox(height: 12),
+        if (_error != null) ...[
+          common.Banner(
+            message: _error!,
+            color: critical,
+            icon: Icons.cloud_off_rounded,
+          ),
+          const SizedBox(height: 10),
+        ],
+        if (drafts == null && _error == null)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        for (final d in kept) ...[
+          _DraftCard(draft: d, onChanged: () => setState(() {})),
+          const SizedBox(height: 10),
+        ],
+        if (drafts != null && kept.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Text('Nothing left to add.', textAlign: TextAlign.center),
+          ),
+        const SizedBox(height: 4),
+        FilledButton.icon(
+          onPressed: ready && !_saving ? _confirm : null,
+          icon: const Icon(Icons.check_rounded),
+          label: Text(
+            kept.length > 1 ? 'Confirm and add ${kept.length}' : 'Confirm and add',
+          ),
+        ),
+        if (drafts != null && !ready && kept.isNotEmpty)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text(
+              'Fill in what is marked before adding.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12.5),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Draft {
+  _Draft(this.item, this.preview)
+    : note = TextEditingController(text: preview.description),
+      amount = TextEditingController(text: preview.amount?.toString() ?? ''),
+      date = preview.date,
+      type = preview.type == 'Income' ? 'Income' : 'Expense',
+      category = preview.needsCategory ? null : preview.category;
+
+  final Item item;
+  final PreviewItem preview;
+  final TextEditingController note;
+  final TextEditingController amount;
+  String? date;
+  String type;
+  String? category;
+  bool removed = false;
+
+  bool get isTransfer => preview.type == 'Transfer';
+  int? get amountValue => int.tryParse(amount.text.replaceAll(RegExp(r'[,.\s]'), ''));
+
+  bool get complete =>
+      (amountValue ?? 0) > 0 &&
+      date != null &&
+      note.text.trim().isNotEmpty &&
+      (!preview.needsCategory || category != null);
+
+  bool get _edited =>
+      !preview.readable ||
+      preview.needsDate ||
+      date != preview.date ||
+      amountValue != preview.amount ||
+      note.text.trim() != preview.description.trim() ||
+      (!isTransfer && type != preview.type);
+
+  /// The original item when nothing changed; otherwise a typed entry with the fixed values.
+  Item toItem() {
+    if (!_edited) return item;
+    final d = DateTime.parse(date!);
+    final sign = type == 'Income' && !isTransfer ? '+' : '';
+    final channel = item.channel == 'receipt' ? 'receipt' : 'manual';
+    return Item(
+      channel,
+      '${d.day}/${d.month}/${d.year}, $sign$amountValue, ${note.text.trim()}',
+    );
+  }
+
+  void dispose() {
+    note.dispose();
+    amount.dispose();
+  }
+}
+
+const _readerLabels = {
+  'bank': 'Bank SMS',
+  'manual': 'Typed entry',
+  'voice': 'Voice note',
+  'receipt': 'Receipt',
+  'platform_text': 'App text',
+  'screenshot': 'Screenshot',
+};
+
+class _DraftCard extends StatelessWidget {
+  const _DraftCard({required this.draft, required this.onChanged});
+
+  final _Draft draft;
+  final VoidCallback onChanged;
+
+  Future<void> _pickDate(BuildContext context) async {
+    final now = DateTime.now();
+    // Start on the month being analysed (it differs from today for the sample month).
+    final current = DateTime.parse(draft.date ?? AppScope.of(context).today);
+    final first = DateTime(now.year - 2);
+    final last = DateTime(now.year + 1);
+    final picked = await showDatePicker(
+      context: context,
+      helpText: 'When did this happen?',
+      firstDate: first,
+      lastDate: last,
+      initialDate: current.isBefore(first) || current.isAfter(last) ? now : current,
+    );
+    if (picked != null) {
+      draft.date = isoDate(picked);
+      onChanged();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = draft.preview;
+    final scheme = Theme.of(context).colorScheme;
+    final missingDate = draft.date == null;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 6, 6, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  p.readable ? Icons.check_circle_outline_rounded : Icons.help_outline_rounded,
+                  size: 18,
+                  color: p.readable ? good : warning,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    p.readable
+                        ? 'Read as ${_readerLabels[p.used] ?? 'an entry'}'
+                        : "Couldn't read: ${draft.item.content}",
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Remove',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () {
+                    draft.removed = true;
+                    onChanged();
+                  },
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (draft.isTransfer)
+                    const Text(
+                      'Transfer between your own accounts: not counted as income or expense.',
+                      style: TextStyle(fontSize: 12.5),
+                    )
+                  else
+                    SegmentedButton<String>(
+                      segments: const [
+                        ButtonSegment(value: 'Expense', label: Text('Expense')),
+                        ButtonSegment(value: 'Income', label: Text('Income')),
+                      ],
+                      selected: {draft.type},
+                      showSelectedIcon: false,
+                      onSelectionChanged: (s) {
+                        draft.type = s.first;
+                        onChanged();
+                      },
+                    ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: TextField(
+                          controller: draft.note,
+                          onChanged: (_) => onChanged(),
+                          decoration: const InputDecoration(
+                            labelText: 'What for',
+                            isDense: true,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 2,
+                        child: TextField(
+                          controller: draft.amount,
+                          keyboardType: TextInputType.number,
+                          onChanged: (_) => onChanged(),
+                          decoration: const InputDecoration(
+                            labelText: 'Amount (VND)',
+                            isDense: true,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => _pickDate(context),
+                      style: missingDate
+                          ? TextButton.styleFrom(foregroundColor: warning)
+                          : null,
+                      icon: Icon(
+                        missingDate ? Icons.event_busy_rounded : Icons.event_rounded,
+                      ),
+                      label: Text(
+                        missingDate
+                            ? 'When was this? Choose a date'
+                            : longDate(draft.date!),
+                      ),
+                    ),
+                  ),
+                  if (p.needsCategory)
+                    DropdownButtonFormField<String>(
+                      initialValue: draft.category,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Which category?',
+                        helperText: 'Remembered for this shop next time',
+                        isDense: true,
+                      ),
+                      items: [
+                        for (final c in categoryChoices)
+                          DropdownMenuItem(value: c, child: Text(categoryLabel(c))),
+                      ],
+                      onChanged: (value) {
+                        draft.category = value;
+                        onChanged();
+                      },
+                    )
+                  else if (draft.category != null && draft.type == 'Expense')
+                    Text(
+                      'Category: ${categoryLabel(draft.category!)}',
+                      style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+                    ),
+                  if (p.ambiguous && draft.type == 'Income')
+                    const Padding(
+                      padding: EdgeInsets.only(top: 6),
+                      child: Text(
+                        'Looks like someone paying you back. You will be asked '
+                        'right after adding whether it is income.',
+                        style: TextStyle(fontSize: 12.5),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -192,7 +588,7 @@ class _LinesTabState extends State<_LinesTab> {
 class _VoiceTab extends StatefulWidget {
   const _VoiceTab({required this.onAdd});
 
-  final Future<void> Function(List<Item>) onAdd;
+  final void Function(List<Item>) onAdd;
 
   @override
   State<_VoiceTab> createState() => _VoiceTabState();
@@ -338,37 +734,28 @@ class _VoiceTabState extends State<_VoiceTab> {
                     '@${isoDate(DateTime.now())} ${_text.text.trim()}',
                   ),
                 ]),
-          child: const Text('Add'),
+          child: const Text('Check'),
         ),
       ],
     );
   }
 }
 
+/// Takes or picks a photo of a bill, reads it on the server, then hands the result to the
+/// confirm step, where the user fixes anything the photo got wrong.
 class _ReceiptTab extends StatefulWidget {
-  const _ReceiptTab({required this.onAdd});
+  const _ReceiptTab({required this.onRead});
 
-  final Future<void> Function(List<Item>) onAdd;
+  final void Function(List<Item>) onRead;
 
   @override
   State<_ReceiptTab> createState() => _ReceiptTabState();
 }
 
 class _ReceiptTabState extends State<_ReceiptTab> {
-  final _merchant = TextEditingController();
-  final _amount = TextEditingController();
-  String? _date;
   Uint8List? _image;
   bool _busy = false;
-  bool _readDone = false;
   String? _error;
-
-  @override
-  void dispose() {
-    _merchant.dispose();
-    _amount.dispose();
-    super.dispose();
-  }
 
   Future<void> _pick(ImageSource source) async {
     final file = await ImagePicker().pickImage(source: source, maxWidth: 2000);
@@ -377,61 +764,27 @@ class _ReceiptTabState extends State<_ReceiptTab> {
     setState(() {
       _image = bytes;
       _busy = true;
-      _readDone = false;
       _error = null;
     });
     if (!mounted) return;
     try {
       final draft = await AppScope.of(context).api
           .readReceipt(bytes, file.mimeType ?? 'image/jpeg');
-      _merchant.text = draft.description;
-      _amount.text = draft.amount?.abs().toString() ?? '';
-      _date = draft.date;
-      _readDone = true;
-      if (draft.amount == null) {
-        _error =
-            "The amount couldn't be read. Enter it below or retake the photo.";
-      }
+      final date = draft.date == null ? null : DateTime.parse(draft.date!);
+      final when = date == null ? '' : '${date.day}/${date.month}/${date.year}';
+      final what = draft.description.replaceAll(RegExp(r'[|;]'), ' ').trim();
+      // An unread amount stays empty, so the confirm step asks for it.
+      widget.onRead([
+        Item(
+          'receipt',
+          '$when, ${draft.amount?.abs() ?? ''}, ${what.isEmpty ? 'Receipt' : what}',
+        ),
+      ]);
     } on ApiException catch (e) {
       _error = e.message;
     }
     if (mounted) setState(() => _busy = false);
   }
-
-  Future<void> _pickDate() async {
-    final now = DateTime.now();
-    final firstDate = DateTime(now.year - 2);
-    final lastDate = DateTime(now.year + 1);
-    final selectedDate = _date == null ? now : DateTime.parse(_date!);
-    final initialDate = selectedDate.isBefore(firstDate)
-        ? firstDate
-        : selectedDate.isAfter(lastDate)
-        ? lastDate
-        : selectedDate;
-    final picked = await showDatePicker(
-      context: context,
-      firstDate: firstDate,
-      lastDate: lastDate,
-      initialDate: initialDate,
-    );
-    if (picked != null) setState(() => _date = isoDate(picked));
-  }
-
-  void _confirm() {
-    final date = DateTime.parse(_date!);
-    final merchant = _merchant.text.replaceAll('|', ' ').trim();
-    widget.onAdd([
-      Item(
-        'receipt',
-        '${date.day}/${date.month}/${date.year} | ${_amount.text.trim()} | $merchant',
-      ),
-    ]);
-  }
-
-  bool get _complete =>
-      _date != null &&
-      int.tryParse(_amount.text.trim()) != null &&
-      _merchant.text.trim().isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -458,16 +811,14 @@ class _ReceiptTabState extends State<_ReceiptTab> {
         const SizedBox(height: 10),
         Row(
           children: [
-            if (!kIsWeb) ...[
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _busy ? null : () => _pick(ImageSource.camera),
-                  icon: const Icon(Icons.photo_camera_rounded),
-                  label: const Text('Camera'),
-                ),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _busy ? null : () => _pick(ImageSource.camera),
+                icon: const Icon(Icons.photo_camera_rounded),
+                label: const Text('Take photo'),
               ),
-              const SizedBox(width: 10),
-            ],
+            ),
+            const SizedBox(width: 10),
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: _busy ? null : () => _pick(ImageSource.gallery),
@@ -487,32 +838,6 @@ class _ReceiptTabState extends State<_ReceiptTab> {
             message: _error!,
             color: warning,
             icon: Icons.construction_rounded,
-          ),
-        ],
-        if (_readDone) ...[
-          const SizedBox(height: 12),
-          TextField(
-            controller: _merchant,
-            onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(labelText: 'Merchant'),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _amount,
-            keyboardType: TextInputType.number,
-            onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(labelText: 'Amount (VND)'),
-          ),
-          const SizedBox(height: 4),
-          TextButton.icon(
-            onPressed: _pickDate,
-            icon: const Icon(Icons.event_rounded),
-            label: Text(_date == null ? 'Choose a date' : longDate(_date!)),
-          ),
-          const SizedBox(height: 4),
-          FilledButton(
-            onPressed: _complete ? _confirm : null,
-            child: const Text('Confirm and add'),
           ),
         ],
       ],
