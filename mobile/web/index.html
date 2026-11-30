@@ -41,6 +41,36 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+    // Meal reminders (lib/notify_web.dart). Android Chrome only shows notifications through a
+    // service worker, so a tiny one (reminder_sw.js) is registered just for that.
+    window.pocketNotify = (function () {
+      var registration = null;
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('reminder_sw.js', { scope: './reminders/' })
+          .then(function (r) { registration = r; })
+          .catch(function () {});
+      }
+      return {
+        permission: function () {
+          return 'Notification' in window ? Notification.permission : 'unsupported';
+        },
+        request: function () {
+          if (!('Notification' in window)) return Promise.resolve('unsupported');
+          return Notification.requestPermission();
+        },
+        show: function (title, body) {
+          if (!('Notification' in window) || Notification.permission !== 'granted') return;
+          var options = { body: body, icon: 'icons/Icon-192.png', tag: title };
+          if (registration && registration.active) {
+            registration.showNotification(title, options);
+            return;
+          }
+          try { new Notification(title, options); } catch (e) {}
+        }
+      };
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
