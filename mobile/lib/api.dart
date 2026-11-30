@@ -178,6 +178,40 @@ class ReceiptDraft {
   final String description;
 }
 
+/// How the server read one new item, shown for confirmation before it is added.
+class PreviewItem {
+  PreviewItem(Map<String, dynamic> j)
+    : readable = j['readable'] as bool,
+      used = j['used'] as String?,
+      amount = j['amount'] as int?,
+      type = j['type'] as String?,
+      date = j['date'] as String?,
+      needsDate = j['needs_date'] as bool? ?? false,
+      description = j['description'] as String? ?? '',
+      category = j['category'] as String?,
+      needsCategory = j['needs_category'] as bool? ?? false,
+      ambiguous = j['ambiguous'] as bool? ?? false;
+
+  final bool readable;
+
+  /// Reader that understood the item ('bank', 'manual', 'voice', ...).
+  final String? used;
+  final int? amount;
+
+  /// 'Expense', 'Income' or 'Transfer'.
+  final String? type;
+  final String? date;
+  final bool needsDate;
+  final String description;
+
+  /// 'Food/Coffee', 'Transport', 'Income', ...
+  final String? category;
+  final bool needsCategory;
+
+  /// Incoming money that may be a friend paying back ('tra tien').
+  final bool ambiguous;
+}
+
 class Scenario {
   Scenario(Map<String, dynamic> j)
     : id = j['id'],
@@ -345,6 +379,22 @@ class ApiClient {
     List<ClarificationAnswer> answers,
   ) async =>
       Report(await _post('/api/answer', _reportRequest(items, today, answers)));
+
+  /// Reads new items without adding them, so the user can confirm them first.
+  Future<List<PreviewItem>> preview(List<Item> items, String today) async {
+    final j = await _post('/api/preview', {
+      'items': [for (final i in items) i.toJson()],
+      'today': today,
+    });
+    return [for (final p in j['items']) PreviewItem(p)];
+  }
+
+  /// Remembers the category chosen for a merchant, so it is filed there from now on.
+  Future<void> rememberCategory(String merchant, String category) =>
+      _post('/api/remember-category', {
+        'merchant': merchant,
+        'category': category,
+      });
 
   Future<ReceiptDraft> readReceipt(Uint8List bytes, String mime) async {
     final parts = mime.split('/');
