@@ -4,20 +4,11 @@ import '../api.dart';
 import '../format.dart';
 import '../state.dart';
 import '../theme.dart';
+import '../widgets/answer_dialog.dart';
 import '../widgets/common.dart' hide Banner;
 import '../widgets/common.dart' as common show Banner;
 import 'add_sheet.dart';
 import 'settings.dart';
-
-const _questionStyles = <String, (String, IconData)>{
-  'ambiguous': ('Needs your decision', Icons.help_outline_rounded),
-  'unknown_category': ('Unknown category', Icons.sell_outlined),
-  'unreadable': ("Couldn't be read", Icons.broken_image_outlined),
-  'missing_field': ('Missing date', Icons.event_busy_rounded),
-  'duplicate': ('Duplicate merged', Icons.copy_rounded),
-  'transfer': ('Internal transfer', Icons.swap_horiz_rounded),
-  'routed': ('Read another way', Icons.alt_route_rounded),
-};
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.onSeeAll});
@@ -49,19 +40,44 @@ class HomeScreen extends StatelessWidget {
               ).rise(0),
               const SizedBox(height: 14),
             ],
-            _CheckInCard(state: state).rise(0),
-            const SizedBox(height: 14),
-            if (report == null)
+            if (state.reminderBanner != null) ...[
+              _ReminderCard(state: state).rise(0),
+              const SizedBox(height: 14),
+            ],
+            if (report == null) ...[
               state.busy
                   ? const Padding(
                       padding: EdgeInsets.only(top: 120),
                       child: Center(child: CircularProgressIndicator()),
                     )
-                  : _Empty(state: state)
-            else ...[
+                  : _Empty(state: state),
+              const SizedBox(height: 16),
+              _CheckInCard(state: state).rise(3),
+            ] else ...[
               _BalanceCard(report: report).rise(0),
               const SizedBox(height: 14),
               const _QuickActions().rise(1),
+              // Recent comes first: it is what people check right after adding something.
+              const SizedBox(height: 16),
+              SectionTitle(
+                'Recent',
+                trailing: TextButton(
+                  onPressed: onSeeAll,
+                  child: const Text('See all'),
+                ),
+              ).rise(1),
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    for (final t in _recent(report))
+                      TransactionTile(
+                        t,
+                        outside: report.outsideMonth.contains(t.id),
+                      ),
+                  ],
+                ),
+              ).rise(1),
               if (report.outsideMonth.isNotEmpty && state.month != null) ...[
                 const SizedBox(height: 14),
                 common.Banner(
@@ -89,7 +105,7 @@ class HomeScreen extends StatelessWidget {
                       return _QuestionCard(
                         question,
                         onAnswer: question.canAnswer && !state.busy
-                            ? () => _answerQuestion(context, state, question)
+                            ? () => answerQuestion(context, state, question)
                             : null,
                       ).rise(i + 2);
                     },
@@ -129,25 +145,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ).rise(3),
               const SizedBox(height: 16),
-              SectionTitle(
-                'Recent',
-                trailing: TextButton(
-                  onPressed: onSeeAll,
-                  child: const Text('See all'),
-                ),
-              ).rise(4),
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    for (final t in _recent(report))
-                      TransactionTile(
-                        t,
-                        outside: report.outsideMonth.contains(t.id),
-                      ),
-                  ],
-                ),
-              ).rise(4),
+              _CheckInCard(state: state).rise(4),
             ],
           ],
         ),
@@ -155,9 +153,57 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  /// The last five entries added (ids follow the order items were added), newest first,
+  /// so something just entered shows at the top even when it happened days ago.
   List<Transaction> _recent(Report report) => ([
     ...report.transactions,
-  ]..sort((a, b) => b.date.compareTo(a.date))).take(5).toList();
+  ]..sort((a, b) => _order(b.id).compareTo(_order(a.id)))).take(5).toList();
+
+  static int _order(String id) => int.tryParse(id.replaceAll(RegExp(r'\D'), '')) ?? 0;
+}
+
+class _ReminderCard extends StatelessWidget {
+  const _ReminderCard({required this.state});
+
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final (title, message) = state.reminderBanner!;
+    return Card(
+      color: accent.withValues(alpha: 0.14),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
+        child: Row(
+          children: [
+            const Icon(Icons.restaurant_rounded, color: accent),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(message, style: const TextStyle(fontSize: 12.5)),
+                ],
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                state.dismissReminder();
+                showAddSheet(context);
+              },
+              child: const Text('Add'),
+            ),
+            IconButton(
+              tooltip: 'Dismiss',
+              onPressed: state.dismissReminder,
+              icon: const Icon(Icons.close_rounded, size: 18),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _CheckInCard extends StatelessWidget {
@@ -354,10 +400,10 @@ class _QuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const actions = [
-      (AddTab.receipt, Icons.document_scanner_rounded, 'Scan'),
+      (AddTab.receipt, Icons.document_scanner_rounded, 'Scan bill'),
       (AddTab.voice, Icons.mic_rounded, 'Speak'),
-      (AddTab.manual, Icons.edit_rounded, 'Type'),
-      (AddTab.bank, Icons.sms_rounded, 'Paste SMS'),
+      (AddTab.text, Icons.edit_rounded, 'Type / SMS'),
+      (AddTab.platformText, Icons.apps_rounded, 'App text'),
     ];
     final scheme = Theme.of(context).colorScheme;
     return Row(
@@ -407,7 +453,7 @@ class _QuestionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (title, icon) =
-        _questionStyles[question.kind] ??
+        questionStyles[question.kind] ??
         (question.kind, Icons.help_outline_rounded);
     return SizedBox(
       width: 280,
@@ -462,134 +508,6 @@ class _QuestionCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-Future<void> _answerQuestion(
-  BuildContext context,
-  AppState state,
-  Question question,
-) async {
-  final answer = await showDialog<String>(
-    context: context,
-    builder: (_) => _AnswerDialog(question: question),
-  );
-  if (answer == null) return;
-  try {
-    await state.answerQuestion(question, answer);
-  } on ApiException catch (e) {
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(e.message)));
-  }
-}
-
-class _AnswerDialog extends StatefulWidget {
-  const _AnswerDialog({required this.question});
-
-  final Question question;
-
-  @override
-  State<_AnswerDialog> createState() => _AnswerDialogState();
-}
-
-class _AnswerDialogState extends State<_AnswerDialog> {
-  static const _categories = [
-    'Food',
-    'Food/Meals',
-    'Food/Coffee',
-    'Food/Delivery',
-    'Transport',
-    'Education',
-    'Entertainment',
-    'Shopping',
-    'Other',
-  ];
-
-  final _date = TextEditingController();
-  String? _selected;
-
-  @override
-  void initState() {
-    super.initState();
-    _selected = switch (widget.question.kind) {
-      'ambiguous' => 'income',
-      'unknown_category' => 'Food',
-      _ => null,
-    };
-  }
-
-  @override
-  void dispose() {
-    _date.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final kind = widget.question.kind;
-    final choices = switch (kind) {
-      'ambiguous' => const {
-        'income': 'Income',
-        'repayment': 'Repayment / shared money',
-      },
-      'unknown_category' => {
-        for (final category in _categories) category: category,
-      },
-      _ => const <String, String>{},
-    };
-
-    return AlertDialog(
-      title: Text(_questionStyles[kind]?.$1 ?? 'Answer question'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(widget.question.message),
-          const SizedBox(height: 16),
-          if (choices.isNotEmpty)
-            DropdownButtonFormField<String>(
-              initialValue: _selected,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: kind == 'ambiguous'
-                    ? 'Choose an answer'
-                    : 'Category',
-              ),
-              items: [
-                for (final entry in choices.entries)
-                  DropdownMenuItem(value: entry.key, child: Text(entry.value)),
-              ],
-              onChanged: (value) => setState(() => _selected = value),
-            )
-          else
-            TextField(
-              controller: _date,
-              autofocus: true,
-              keyboardType: TextInputType.datetime,
-              decoration: const InputDecoration(
-                labelText: 'Date',
-                hintText: '12/10 or 12/10/2026',
-              ),
-            ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () {
-            final answer = choices.isNotEmpty ? _selected : _date.text.trim();
-            if (answer != null && answer.isNotEmpty) {
-              Navigator.pop(context, answer);
-            }
-          },
-          child: const Text('Apply answer'),
-        ),
-      ],
     );
   }
 }
