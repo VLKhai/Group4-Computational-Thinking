@@ -23,7 +23,7 @@ Each use case is a test scenario. "Capability" maps to the course requirements
 
 | ID | User wants to… | Example input | Expected system behaviour | Capability |
 |---|---|---|---|---|
-| UC1 | Log a cash expense by typing | `12/10 \| 35k \| an trua can tin` | Expense 35,000, 12/10, Food – Meals | R2 parser |
+| UC1 | Log a cash expense by typing | `12/10, 35k, an trua can tin` | Expense 35,000, 12/10, Food – Meals | R2 parser |
 | UC2 | Log a cash expense by voice | "Hôm nay ăn trưa căn tin 35 nghìn" | Same record as UC1, date = today | R4 speech-to-text → R2 parser |
 | UC3 | Import a bank SMS / notification (VI or EN) | `VCB: TK 0123xxx -45,000VND luc 08:12 05/10/2026. ND: HIGHLANDS COFFEE` | Expense 45,000, 05/10, Highlands Coffee, Food – Coffee | R2 regex templates |
 | UC4 | Upload a receipt photo | Highlands receipt, "Phin Sua Da – 45,000 VND" | Amount from the line next to "Total / Tổng cộng", date, merchant | R4 OCR |
