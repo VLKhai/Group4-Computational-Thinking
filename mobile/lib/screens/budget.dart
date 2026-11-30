@@ -52,6 +52,16 @@ class BudgetScreen extends StatelessWidget {
                 ),
               ),
             ).rise(1),
+            if (report.forecast.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              const SectionTitle('Compared with your usual month').rise(2),
+              _ForecastCard(report.forecast).rise(2),
+            ],
+            if (report.recurring.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              const SectionTitle('Repeats every month').rise(2),
+              _RecurringCard(report.recurring).rise(2),
+            ],
             if (state.month != null && report.daily.isNotEmpty) ...[
               const SizedBox(height: 16),
               const SectionTitle('Daily spending').rise(2),
@@ -363,6 +373,22 @@ class _BudgetRow extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (b.aheadOfPace && b.expectedByToday != null) ...[
+                  const SizedBox(height: 3),
+                  Row(
+                    children: [
+                      const Icon(Icons.speed_rounded, size: 14, color: warning),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          'Ahead of pace: a steady month would be at '
+                          '${vnd(b.expectedByToday!)} by today',
+                          style: const TextStyle(fontSize: 11.5, color: warning),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -469,6 +495,113 @@ class _DailyBars extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Stage E: this month so far against the usual level learned from earlier months, with
+/// the alert line (usual + 2 x typical deviation) that triggers a warning.
+class _ForecastCard extends StatelessWidget {
+  const _ForecastCard(this.forecast);
+
+  final List<Forecast> forecast;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final rows = [...forecast]
+      ..sort((a, b) => (b.aboveAlert ? 1 : 0).compareTo(a.aboveAlert ? 1 : 0));
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Usual level from your past months; a warning shows when this month '
+              'passes the alert line.',
+              style: TextStyle(fontSize: 12, color: muted),
+            ),
+            const SizedBox(height: 6),
+            for (final f in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    Icon(
+                      f.aboveAlert
+                          ? Icons.trending_up_rounded
+                          : Icons.check_circle_outline_rounded,
+                      size: 18,
+                      color: f.aboveAlert ? critical : good,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            f.category.replaceAll('/', ' · '),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                          Text(
+                            'Usual ${vnd(f.estimate)} · alert ${vnd(f.alertLevel)} · '
+                            'α ${f.alpha.toStringAsFixed(2)} from ${f.months} months',
+                            style: TextStyle(fontSize: 11.5, color: muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      vnd(f.spent),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                        color: f.aboveAlert ? critical : null,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// E0 (P11): payments that came around the same day for several months in a row.
+class _RecurringCard extends StatelessWidget {
+  const _RecurringCard(this.recurring);
+
+  final List<Recurring> recurring;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Card(
+      child: Column(
+        children: [
+          for (final r in recurring)
+            ListTile(
+              leading: Icon(
+                r.type == 'Income' ? Icons.south_west_rounded : Icons.event_repeat_rounded,
+              ),
+              title: Text(r.merchant),
+              subtitle: Text(
+                'Around day ${r.day} each month',
+                style: TextStyle(fontSize: 12, color: muted),
+              ),
+              trailing: Text(
+                '${r.type == 'Income' ? '+' : '−'}${vnd(r.amount)}',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+        ],
       ),
     );
   }
