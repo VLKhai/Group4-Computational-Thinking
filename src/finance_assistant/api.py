@@ -17,7 +17,7 @@ from collections import defaultdict
 from dataclasses import asdict
 from datetime import date
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 import pytesseract
 from dotenv import load_dotenv
@@ -28,6 +28,7 @@ from pydantic import BaseModel, Field
 
 from finance_assistant.accounts import create_account, sign_in
 from finance_assistant.config import load_keywords, load_user
+from finance_assistant.logic.forecast import spending_by_key
 from finance_assistant.models import Source, TxStatus, TxType
 from finance_assistant.pipeline import (
     Report,
@@ -43,6 +44,7 @@ from finance_assistant.readers.voice import SpeechUnavailable, transcribe
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLE = ROOT / "data" / "samples" / "worked_example.txt"
 SCENARIOS = ROOT / "data" / "samples" / "scenarios.json"
+SAMPLE_PAST = ROOT / "data" / "samples" / "past_months.json"
 WEB_BUILD = ROOT / "mobile" / "build" / "web"
 USERS = ROOT / "data" / "users.json"  # shared with the Streamlit prototype; gitignored
 
@@ -76,6 +78,10 @@ class AnalyzeRequest(BaseModel):
     items: list[Item] = Field(min_length=1, max_length=500)
     today: date | None = None
     answers: list["ClarificationAnswer"] = Field(default_factory=list, max_length=500)
+    # Spending of earlier months per category, oldest first, for the forecast (stage E).
+    past_months: dict[str, list[Annotated[int, Field(ge=0)]]] = Field(
+        default_factory=dict, max_length=20
+    )
 
 
 class ClarificationAnswer(BaseModel):
@@ -124,6 +130,12 @@ def _serialize(report: Report, today: date) -> dict:
         "routes": report.routes,
         "daily_expenses": [{"date": d, "amount": a} for d, a in sorted(daily.items())],
         "outside_month": [t.id for t in report.transactions if t.date.isoformat()[:7] != month],
+        "forecast": report.forecast,
+        "recurring": report.recurring,
+        # The app stores this per month, so later months can be forecast from it.
+        "spending": spending_by_key(
+            [t for t in report.transactions if t.date.isoformat()[:7] == month]
+        ),
     }
 
 
@@ -132,9 +144,11 @@ def _analyze(
     today: date,
     trace: list[dict] | None = None,
     answers: list[ClarificationAnswer] | None = None,
+    past_months: dict[str, list[int]] | None = None,
 ) -> Report:
     budget, prefs = load_user()
-    report = run(items, budget, prefs, load_keywords(), today=today, trace=trace)
+    report = run(items, budget, prefs, load_keywords(), today=today, trace=trace,
+                 past_months=past_months)
     for saved in answers or []:
         question = next(
             (
@@ -228,14 +242,20 @@ def get_config() -> dict:
 @app.get("/api/sample")
 def get_sample() -> dict:
     items = load_items(SAMPLE.read_text(encoding="utf-8"))
-    return {"items": [{"channel": c, "content": t} for c, t in items], "today": SAMPLE_TODAY}
+    return {
+        "items": [{"channel": c, "content": t} for c, t in items],
+        "today": SAMPLE_TODAY,
+        # Synthetic earlier months, so the sample also shows the forecast (stage E).
+        "month_totals": json.loads(SAMPLE_PAST.read_text(encoding="utf-8"))["month_totals"],
+    }
 
 
 @app.post("/api/analyze")
 def analyze(request: AnalyzeRequest) -> dict:
     items = [(i.channel, i.content) for i in request.items]
     today = request.today or date.today()
-    return _serialize(_analyze(items, today, answers=request.answers), today)
+    report = _analyze(items, today, answers=request.answers, past_months=request.past_months)
+    return _serialize(report, today)
 
 
 @app.post("/api/preview")
@@ -259,7 +279,8 @@ def answer(request: AnswerRequest) -> dict:
     """Rebuild the report from its inputs and apply the saved clarification answers."""
     items = [(i.channel, i.content) for i in request.items]
     today = request.today or date.today()
-    return _serialize(_analyze(items, today, answers=request.answers), today)
+    report = _analyze(items, today, answers=request.answers, past_months=request.past_months)
+    return _serialize(report, today)
 
 
 @app.post("/api/receipt")
@@ -283,8 +304,9 @@ async def receipt(file: UploadFile) -> dict:
             # Only reached when Tesseract is missing AND the Groq vision call gave nothing.
             raise HTTPException(
                 status_code=503,
-                detail={"message": "The receipt could not be read: set GROQ_API_KEY in .env "
-                        "(or install Tesseract). Enter the receipt by hand for now."},
+                detail={"message": "The receipt could not be read right now: the vision model "
+                        "did not answer (busy, or GROQ_API_KEY missing in .env) and Tesseract is "
+                        "not installed. Try again in a minute or enter it by hand."},
             ) from exc
     return {
         "amount": draft.amount,
