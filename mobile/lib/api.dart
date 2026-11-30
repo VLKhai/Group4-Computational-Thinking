@@ -123,13 +123,55 @@ class CategoryStatus {
       spent = j['spent'],
       limit = j['limit'],
       percent = (j['percent'] as num).toDouble(),
-      level = j['level'];
+      level = j['level'],
+      expectedByToday = j['expected_by_today'] as int?,
+      aheadOfPace = j['ahead_of_pace'] as bool? ?? false;
 
   final String category;
   final int spent;
   final int limit;
   final double percent;
   final String level;
+
+  /// What a steady pace would have spent by today (P12); null when unknown.
+  final int? expectedByToday;
+  final bool aheadOfPace;
+}
+
+/// Stage E: this month's spending against the usual level learned from past months.
+class Forecast {
+  Forecast(Map<String, dynamic> j)
+    : category = j['category'],
+      months = j['months'],
+      alpha = (j['alpha'] as num).toDouble(),
+      alphaReason = j['alpha_reason'],
+      estimate = j['estimate'],
+      alertLevel = j['alert_level'],
+      spent = j['spent'],
+      aboveAlert = j['above_alert'];
+
+  final String category;
+  final int months;
+  final double alpha;
+  final String alphaReason;
+  final int estimate;
+  final int alertLevel;
+  final int spent;
+  final bool aboveAlert;
+}
+
+/// E0 (P11): a payment that repeats around the same day every month.
+class Recurring {
+  Recurring(Map<String, dynamic> j)
+    : merchant = j['merchant'],
+      amount = j['amount'],
+      type = j['type'],
+      day = j['day'];
+
+  final String merchant;
+  final int amount;
+  final String type;
+  final int day;
 }
 
 class Report {
@@ -149,7 +191,13 @@ class Report {
         for (final d in j['daily_expenses'])
           d['date'] as String: d['amount'] as int,
       },
-      outsideMonth = Set<String>.from(j['outside_month']);
+      outsideMonth = Set<String>.from(j['outside_month']),
+      forecast = [for (final f in j['forecast'] ?? const []) Forecast(f)],
+      recurring = [for (final r in j['recurring'] ?? const []) Recurring(r)],
+      spending = {
+        for (final e in (j['spending'] as Map? ?? const {}).entries)
+          e.key as String: e.value as int,
+      };
 
   /// The month under analysis, 'YYYY-MM'.
   final String month;
@@ -165,6 +213,11 @@ class Report {
   final List<RouteInfo> routes;
   final Map<String, int> daily;
   final Set<String> outsideMonth;
+  final List<Forecast> forecast;
+  final List<Recurring> recurring;
+
+  /// This month's spending per category and Food subcategory, kept for later forecasts.
+  final Map<String, int> spending;
 }
 
 class ReceiptDraft {
@@ -347,11 +400,18 @@ class ApiClient {
           }))['name']
           as String;
 
-  Future<(List<Item>, String)> sample() async {
+  /// The sample month, its date, and synthetic spending for the months before it.
+  Future<(List<Item>, String, Map<String, Map<String, int>>)> sample() async {
     final j = await _get('/api/sample');
     return (
       [for (final i in j['items']) Item.fromJson(i)],
       j['today'] as String,
+      {
+        for (final m in (j['month_totals'] as Map? ?? const {}).entries)
+          m.key as String: {
+            for (final e in (m.value as Map).entries) e.key as String: e.value as int,
+          },
+      },
     );
   }
 
@@ -359,26 +419,34 @@ class ApiClient {
     List<Item> items,
     String today,
     List<ClarificationAnswer> answers,
+    Map<String, List<int>> pastMonths,
   ) => {
     'items': [for (final i in items) i.toJson()],
     'today': today,
     'answers': [for (final answer in answers) answer.toJson()],
+    'past_months': pastMonths,
   };
 
   Future<Report> analyze(
     List<Item> items,
     String today, {
     List<ClarificationAnswer> answers = const [],
+    Map<String, List<int>> pastMonths = const {},
   }) async => Report(
-    await _post('/api/analyze', _reportRequest(items, today, answers)),
+    await _post(
+      '/api/analyze',
+      _reportRequest(items, today, answers, pastMonths),
+    ),
   );
 
   Future<Report> answer(
     List<Item> items,
     String today,
-    List<ClarificationAnswer> answers,
-  ) async =>
-      Report(await _post('/api/answer', _reportRequest(items, today, answers)));
+    List<ClarificationAnswer> answers, {
+    Map<String, List<int>> pastMonths = const {},
+  }) async => Report(
+    await _post('/api/answer', _reportRequest(items, today, answers, pastMonths)),
+  );
 
   /// Reads new items without adding them, so the user can confirm them first.
   Future<List<PreviewItem>> preview(List<Item> items, String today) async {
