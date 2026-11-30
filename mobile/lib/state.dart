@@ -23,6 +23,7 @@ class AppState extends ChangeNotifier {
           _prefs.getStringList('noTransactionDays')?.toSet() ?? <String>{},
       lastActiveDate = _prefs.getString('lastActiveDate'),
       remindersOn = _prefs.getBool('remindersOn') ?? false,
+      monthTotals = _readMonthTotals(_prefs),
       currentStreak = _prefs.getInt('currentStreak') ?? 0,
       items = [
         for (final raw in _prefs.getStringList('items') ?? const <String>[])
@@ -56,6 +57,28 @@ class AppState extends ChangeNotifier {
   /// Date used for entries that don't say when they happened.
   String today;
 
+  /// Spending per category for each month the app has seen, 'YYYY-MM' -> key -> VND.
+  /// Earlier months feed the forecast (stage E) for the month being analysed.
+  Map<String, Map<String, int>> monthTotals;
+
+  /// Past months' spending per category, oldest first, for the month of [today].
+  Map<String, List<int>> get pastMonths {
+    final current = today.substring(0, 7);
+    final months = monthTotals.keys.where((m) => m.compareTo(current) < 0).toList()..sort();
+    final keys = {for (final m in months) ...monthTotals[m]!.keys};
+    return {
+      for (final k in keys) k: [for (final m in months) monthTotals[m]![k] ?? 0],
+    };
+  }
+
+  void _rememberMonth(Report r) {
+    monthTotals = {...monthTotals, r.month: r.spending};
+    _saveMonthTotals();
+  }
+
+  void _saveMonthTotals() =>
+      _prefs.setString('monthTotals', jsonEncode(monthTotals));
+
   /// Short nudges before lunch and dinner (see reminders.dart).
   bool remindersOn;
 
@@ -77,7 +100,13 @@ class AppState extends ChangeNotifier {
       final config = await api.config();
       report = items.isEmpty
           ? null
-          : await api.analyze(items, today, answers: clarificationAnswers);
+          : await api.analyze(
+              items,
+              today,
+              answers: clarificationAnswers,
+              pastMonths: pastMonths,
+            );
+      if (report != null) _rememberMonth(report!);
       month = report?.month ?? config['month'] as String;
     } on ApiException catch (e) {
       if (e.statusCode == 409 && clarificationAnswers.isNotEmpty) {
@@ -86,7 +115,7 @@ class AppState extends ChangeNotifier {
         clarificationAnswers = [];
         _saveAnswers();
         try {
-          report = await api.analyze(items, today);
+          report = await api.analyze(items, today, pastMonths: pastMonths);
           month = report!.month;
           error = 'An old saved answer expired. Please review the current questions.';
         } on ApiException catch (retryError) {
@@ -192,6 +221,11 @@ class AppState extends ChangeNotifier {
     clarificationAnswers = [];
     _saveAnswers();
     _saveItems();
+    if (next.isEmpty) {
+      // Clearing everything also forgets earlier months (e.g. the sample's history).
+      monthTotals = {};
+      _saveMonthTotals();
+    }
     if (date != null) {
       today = date;
       _prefs.setString('today', date);
@@ -215,7 +249,12 @@ class AppState extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      report = await api.answer(items, today, nextAnswers);
+      report = await api.answer(
+        items,
+        today,
+        nextAnswers,
+        pastMonths: pastMonths,
+      );
       month = report!.month;
       clarificationAnswers = nextAnswers;
       _saveAnswers();
@@ -230,7 +269,9 @@ class AppState extends ChangeNotifier {
 
   Future<void> loadSample() async {
     try {
-      final (sample, date) = await api.sample();
+      final (sample, date, history) = await api.sample();
+      monthTotals = history;
+      _saveMonthTotals();
       await replaceItems(sample, date: date);
     } on ApiException catch (e) {
       error = e.message;
@@ -305,6 +346,20 @@ class AppScope extends InheritedNotifier<AppState> {
 
   static AppState of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!.notifier!;
+}
+
+Map<String, Map<String, int>> _readMonthTotals(SharedPreferences prefs) {
+  try {
+    final raw = jsonDecode(prefs.getString('monthTotals') ?? '{}') as Map;
+    return {
+      for (final m in raw.entries)
+        m.key as String: {
+          for (final e in (m.value as Map).entries) e.key as String: e.value as int,
+        },
+    };
+  } catch (_) {
+    return {};
+  }
 }
 
 List<double> _readJarPercentages(SharedPreferences prefs) {
