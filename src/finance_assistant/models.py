@@ -89,6 +89,10 @@ class CategoryStatus:
     limit: int
     percent: float
     level: BudgetLevel
+    # C3 pace check (P12): what a steady pace would have spent by today, and whether the
+    # category is ahead of it while still under the 80% warning line.
+    expected_by_today: int | None = None
+    ahead_of_pace: bool = False
 
 
 @dataclass
