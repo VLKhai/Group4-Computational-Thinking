@@ -25,7 +25,7 @@ from finance_assistant.text_utils import normalize_text  # noqa: E402
 
 
 def _date(value: str) -> date:
-    for fmt in ("%Y-%m-%d", "%d/%m/%Y"):
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"):  # receipts print both 04/11 and 04-11
         try:
             return datetime.strptime(value, fmt).date()
         except ValueError:
@@ -190,7 +190,7 @@ def _evaluate_text(
 
     recommendations = [line for line in report.advice if "(low priority)" in line]
     savings = [int(x.replace(",", "")) for line in recommendations
-               for x in re.findall(r"saves(?: a further)?\s+([\d,]+) VND", line)]
+               for x in re.findall(r"saves?(?: a further)?\s+([\d,]+) VND", line)]
     over = sum(s.spent - s.limit for s in report.budget if s.spent > s.limit)
     has_action_and_amount = all(
         re.search(r"(?i)\b(cut|cutting|reduce|reducing|replace|replacing|switch)\b", line)
