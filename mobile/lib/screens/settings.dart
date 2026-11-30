@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../format.dart';
+import '../reminders.dart';
 import '../state.dart';
 import '../theme.dart';
 
@@ -91,6 +92,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       initialDate: DateTime.parse(state.today),
                     );
                     if (picked != null) state.setToday(isoDate(picked));
+                  },
+                ),
+                SwitchListTile(
+                  secondary: const Icon(Icons.notifications_active_rounded),
+                  title: const Text('Meal reminders'),
+                  subtitle: Text(
+                    'A short note before lunch and dinner '
+                    '(${mealReminders.map((m) => m.time).join(' and ')})',
+                  ),
+                  value: state.remindersOn,
+                  onChanged: (on) async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    state.setRemindersOn(on);
+                    if (!on) return;
+                    final permission = await requestNotificationPermission();
+                    if (permission != 'granted') {
+                      messenger.showSnackBar(const SnackBar(
+                        content: Text(
+                          'Notifications are not allowed here, so reminders show '
+                          'on the Home screen while the app is open.',
+                        ),
+                      ));
+                    }
                   },
                 ),
                 ListTile(
