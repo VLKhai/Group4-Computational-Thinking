@@ -11,13 +11,17 @@ from datetime import date
 
 from finance_assistant.models import Draft, Source
 from finance_assistant.readers.bank_message import parse_bank_message
-from finance_assistant.readers.manual_entry import parse_manual_entry
+from finance_assistant.readers.manual_entry import parse_manual_entry, split_manual
 from finance_assistant.readers.platform_text import detect_platform, parse_platform_text
 from finance_assistant.readers.screenshot import parse_screenshot_text
 from finance_assistant.readers.voice import _AMOUNT_IN_SPEECH, parse_transcript
 from finance_assistant.text_utils import normalize_text
 
-_BANK_SHAPE = re.compile(r"[+-][\d,.]+\s*VND|\b(?:TK|Account)\b.*VND", re.IGNORECASE)
+_BANK_SHAPE = re.compile(
+    r"[+-][\d,.]+\s*VND|\b(?:TK|Account)\b.*VND"
+    r"|^\s*[^\W\d_][\w ]{0,30}:\s*(?:STK|TK|Account|Tai khoan)\s*[\w*.]+\s+[+-]\s*\d",
+    re.IGNORECASE,
+)
 _DATE_SHAPE = re.compile(r"\b\d{1,2}/\d{1,2}\b")
 
 CHANNEL_LABELS = {
@@ -44,7 +48,7 @@ class Routed:
 
 def _read(channel: str, content: str, today: date) -> Draft:
     if channel == "bank":
-        return parse_bank_message(content)
+        return parse_bank_message(content, today)
     if channel == "manual":
         return parse_manual_entry(content, today)
     if channel == "voice":
@@ -70,7 +74,7 @@ def detect_channel(text: str) -> str | None:
     """Reader for this text's shape, or None if a reader could only guess."""
     if _BANK_SHAPE.search(text):
         return "bank"  # even when broken: other readers could pick up a wrong number from it
-    if text.count("|") == 2:
+    if split_manual(text) is not None:  # 'date, amount, note' (or the older '|' form)
         return "manual"
     normalized = normalize_text(text)
     if detect_platform(text):
