@@ -7,7 +7,7 @@ and their dates are at most one day apart.
 from __future__ import annotations
 
 from finance_assistant.models import Question, Transaction, TxStatus, TxType
-from finance_assistant.text_utils import normalize_text
+from finance_assistant.text_utils import canonical_bank, normalize_text
 
 TRANSFER_KEYWORDS = ("nap tien", "top up")
 REPAYMENT_KEYWORDS = ("tra tien", "tra no")
@@ -24,7 +24,8 @@ def _is_own_account(account: str | None, own_accounts: list[dict]) -> bool:
     account_text = account.casefold()
     for item in own_accounts:
         suffix = _digits(str(item.get("number_suffix", "")))
-        provider = str(item.get("provider", "")).strip().casefold()
+        # 'vietcom' in the settings and 'VCB' in an SMS both mean Vietcombank.
+        provider = canonical_bank(str(item.get("provider", ""))).casefold()
         suffix_matches = bool(suffix) and suffix in account_digits
         provider_matches = bool(provider) and provider in account_text
         if suffix_matches or provider_matches:
