@@ -15,6 +15,8 @@ from datetime import date, datetime
 from pathlib import Path
 from time import perf_counter
 
+from dotenv import load_dotenv
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -278,6 +280,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="also save the JSON report to this path")
     args = parser.parse_args()
+    # The receipt check (S2) uses the same OCR as the app, including GROQ_API_KEY from .env.
+    load_dotenv(ROOT / ".env")
     budget, prefs = load_user()
     keywords = load_keywords()
     datasets = {
