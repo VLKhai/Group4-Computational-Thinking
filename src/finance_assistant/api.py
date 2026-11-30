@@ -29,7 +29,14 @@ from pydantic import BaseModel, Field
 from finance_assistant.accounts import create_account, sign_in
 from finance_assistant.config import load_keywords, load_user
 from finance_assistant.models import Source, TxStatus, TxType
-from finance_assistant.pipeline import Report, answer_question, load_items, run
+from finance_assistant.pipeline import (
+    Report,
+    answer_question,
+    load_items,
+    preview,
+    remember_category,
+    run,
+)
 from finance_assistant.readers.ocr import read_image
 from finance_assistant.readers.voice import SpeechUnavailable, transcribe
 
@@ -79,6 +86,16 @@ class ClarificationAnswer(BaseModel):
 
 class AnswerRequest(AnalyzeRequest):
     answers: list[ClarificationAnswer] = Field(min_length=1, max_length=500)
+
+
+class PreviewRequest(BaseModel):
+    items: list[Item] = Field(min_length=1, max_length=50)
+    today: date | None = None
+
+
+class RememberRequest(BaseModel):
+    merchant: str = Field(min_length=1, max_length=200)
+    category: str = Field(min_length=1, max_length=40)
 
 
 class SignInRequest(BaseModel):
@@ -221,6 +238,22 @@ def analyze(request: AnalyzeRequest) -> dict:
     return _serialize(_analyze(items, today, answers=request.answers), today)
 
 
+@app.post("/api/preview")
+def preview_items(request: PreviewRequest) -> dict:
+    """How new items would be read, so the user confirms them before they are added."""
+    items = [(i.channel, i.content) for i in request.items]
+    return {"items": preview(items, load_keywords(), request.today or date.today())}
+
+
+@app.post("/api/remember-category")
+def remember(request: RememberRequest) -> dict:
+    """Store the category the user picked while confirming a new item (B4: past choice)."""
+    try:
+        return {"category": remember_category(request.merchant, request.category)}
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"message": str(exc)}) from exc
+
+
 @app.post("/api/answer")
 def answer(request: AnswerRequest) -> dict:
     """Rebuild the report from its inputs and apply the saved clarification answers."""
@@ -247,10 +280,11 @@ async def receipt(file: UploadFile) -> dict:
                 detail={"message": "The uploaded file is not a valid readable image."},
             ) from exc
         except (pytesseract.TesseractNotFoundError, pytesseract.TesseractError) as exc:
+            # Only reached when Tesseract is missing AND the Groq vision call gave nothing.
             raise HTTPException(
                 status_code=503,
-                detail={"message": "Receipt reading is not set up on the server (Tesseract with "
-                        "Vietnamese and English data). Enter the receipt by hand for now."},
+                detail={"message": "The receipt could not be read: set GROQ_API_KEY in .env "
+                        "(or install Tesseract). Enter the receipt by hand for now."},
             ) from exc
     return {
         "amount": draft.amount,
