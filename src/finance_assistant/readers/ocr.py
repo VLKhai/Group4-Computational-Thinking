@@ -188,17 +188,31 @@ def _parse_model_date(value: object) -> date | None:
         return _extract_date(value)
 
 
+def _groq_keys() -> list[str]:
+    """GROQ_API_KEY first, then any backups GROQ_API_KEY_2, GROQ_API_KEY_3, ... in order."""
+    backups = sorted(
+        (name for name in os.environ if re.fullmatch(r"GROQ_API_KEY_\d+", name)),
+        key=lambda name: int(name.rsplit("_", 1)[1]),
+    )
+    keys = [os.getenv("GROQ_API_KEY", ""), *(os.environ[name] for name in backups)]
+    return list(dict.fromkeys(k.strip() for k in keys if k and k.strip()))
+
+
 def _read_with_groq(
     image_path: Path,
     source: Source,
 ) -> Draft | None:
-    """Use Qwen vision to extract fields from a difficult receipt image."""
-    api_key = os.getenv("GROQ_API_KEY")
-    if not api_key:
+    """Use Qwen vision to extract fields from a difficult receipt image.
+
+    When a key is rate-limited or rejected, the next backup key is tried, so a busy free
+    tier does not stop receipt reading.
+    """
+    keys = _groq_keys()
+    if not keys:
         return None
 
     try:
-        from groq import Groq
+        from groq import AuthenticationError, Groq, RateLimitError
 
         # Correct orientation and encode the image for Groq's vision API.
         with Image.open(image_path) as opened:
@@ -208,18 +222,18 @@ def _read_with_groq(
 
         encoded = base64.b64encode(buffer.getvalue()).decode("utf-8")
 
-        client = Groq(api_key=api_key, timeout=30.0, max_retries=1)
-
         prompt = """
         Read this Vietnamese receipt, ticket, or payment document.
 
         Extract exactly these fields:
         - merchant: merchant or business name
-        - date: transaction/document date in YYYY-MM-DD format
+        - date_text: the transaction/document date copied exactly as printed,
+          e.g. "02/11/2026" or "04-11-2026"
+        - date: the same date in YYYY-MM-DD format
         - total_amount: final amount paid as a positive integer in VND
 
         Rules:
-        - Return JSON with exactly those three keys.
+        - Return JSON with exactly those four keys.
         - Use null when a field cannot be read confidently.
         - Do not invent or guess missing information.
         - Prefer the final total over subtotal, individual item prices,
@@ -229,26 +243,36 @@ def _read_with_groq(
         - Do not calculate a total from individual items.
         """
 
-        completion = client.chat.completions.create(
-            model=GROQ_MODEL,
-            messages=[
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "text", "text": prompt},
+        completion = None
+        for number, api_key in enumerate(keys, start=1):
+            client = Groq(api_key=api_key, timeout=30.0, max_retries=1)
+            try:
+                completion = client.chat.completions.create(
+                    model=GROQ_MODEL,
+                    messages=[
                         {
-                            "type": "image_url",
-                            "image_url": {
-                                "url": f"data:image/jpeg;base64,{encoded}"
-                            },
-                        },
+                            "role": "user",
+                            "content": [
+                                {"type": "text", "text": prompt},
+                                {
+                                    "type": "image_url",
+                                    "image_url": {
+                                        "url": f"data:image/jpeg;base64,{encoded}"
+                                    },
+                                },
+                            ],
+                        }
                     ],
-                }
-            ],
-            response_format={"type": "json_object"},
-            max_completion_tokens=512,
-            reasoning_effort="none",
-        )
+                    response_format={"type": "json_object"},
+                    max_completion_tokens=512,
+                    reasoning_effort="none",
+                )
+                break
+            except (RateLimitError, AuthenticationError) as exc:
+                logger.warning("Groq key %d unavailable (%s); trying the next one.",
+                               number, type(exc).__name__)
+        if completion is None:
+            return None
 
         content = completion.choices[0].message.content
         if not content:
@@ -263,7 +287,12 @@ def _read_with_groq(
         merchant = " ".join(merchant.strip().split())[:120]
 
         amount = _parse_model_amount(result.get("total_amount"))
-        transaction_date = _parse_model_date(result.get("date"))
+        # The model sometimes swaps day and month when converting '02/11' to ISO, so the
+        # printed text is parsed here, day first as Vietnamese receipts write it (P3).
+        printed = result.get("date_text")
+        transaction_date = (
+            _extract_date(printed) if isinstance(printed, str) else None
+        ) or _parse_model_date(result.get("date"))
 
         return Draft(
             source=source,
