@@ -7,13 +7,17 @@ from dataclasses import dataclass
 from datetime import date
 
 from finance_assistant.config import load_history, save_history
-from finance_assistant.logic.answers import apply_answer
+from finance_assistant.logic.answers import apply_answer, canonical_category
 from finance_assistant.logic.classify import classify
 from finance_assistant.logic.dedup import remove_duplicates
 from finance_assistant.logic.normalise import normalise
 from finance_assistant.logic.recommend import recommend
 from finance_assistant.logic.summary import budget_status, monthly_summary
-from finance_assistant.logic.transfers import mark_internal_transfers
+from finance_assistant.logic.transfers import (
+    REPAYMENT_KEYWORDS,
+    TRANSFER_KEYWORDS,
+    mark_internal_transfers,
+)
 from finance_assistant.models import (
     CategoryStatus,
     MonthlySummary,
@@ -21,8 +25,87 @@ from finance_assistant.models import (
     Question,
     Transaction,
     TxStatus,
+    TxType,
 )
 from finance_assistant.router import CHANNEL_LABELS, Route, route_item
+from finance_assistant.text_utils import normalize_text
+
+
+@dataclass
+class PreviewItem:
+    """How one new item would be read, shown to the user before it joins the month."""
+
+    channel: str
+    used: str | None  # reader that understood it; None when nothing could
+    readable: bool
+    amount: int | None = None  # positive VND
+    type: str | None = None  # Income | Expense | Transfer
+    date: date | None = None
+    needs_date: bool = False
+    description: str = ""
+    category: str | None = None  # 'Food/Coffee', 'Transport', 'Income', ...
+    needs_category: bool = False
+    ambiguous: bool = False  # incoming money that may be a repayment ('tra tien')
+
+
+def preview(
+    items: list[tuple[str, str]],
+    keywords: dict[str, list[str]],
+    today: date,
+    history: dict[str, str] | None = None,
+) -> list[PreviewItem]:
+    """Read and classify items one by one without adding them (confirm-before-add, D2).
+
+    The app shows the result and asks for a missing date or an unknown category at once,
+    while the user still remembers the purchase, instead of later in a list of questions.
+    """
+    history = load_history() if history is None else history
+    result = []
+    for channel, content in items:
+        routed = route_item(channel, content, today)
+        draft = routed.draft
+        if draft.amount is None:
+            result.append(PreviewItem(channel, routed.route.used, readable=False))
+            continue
+        needs_date = draft.date is None
+        draft.date = draft.date or today
+        tx = normalise(draft, "preview")
+        text = normalize_text(tx.description)
+        is_transfer = any(k in text for k in TRANSFER_KEYWORDS)
+        unknown: list[Question] = []
+        if tx.type is TxType.EXPENSE and not is_transfer:
+            classify(tx, keywords, unknown, history)
+        category = "Income" if tx.type is TxType.INCOME else (
+            None if is_transfer else f"{tx.category}/{tx.subcategory}" if tx.subcategory
+            else tx.category
+        )
+        result.append(PreviewItem(
+            channel=channel,
+            used=routed.route.used,
+            readable=True,
+            amount=tx.amount,
+            type=TxType.TRANSFER.value if is_transfer else tx.type.value,
+            date=None if needs_date else tx.date,
+            needs_date=needs_date,
+            description=tx.description,
+            category=category,
+            needs_category=bool(unknown),
+            ambiguous=tx.type is TxType.INCOME and any(k in text for k in REPAYMENT_KEYWORDS),
+        ))
+    return result
+
+
+def remember_category(merchant: str, category: str, history: dict[str, str] | None = None) -> str:
+    """Save the user's category for a merchant, as answering an unknown_category question does."""
+    key = canonical_category(category)
+    if key is None or not normalize_text(merchant):
+        raise ValueError("Choose a valid category for a named merchant.")
+    persist = history is None
+    history = load_history() if history is None else history
+    history[normalize_text(merchant)] = key
+    if persist:
+        save_history(history)
+    return key
 
 
 @dataclass
