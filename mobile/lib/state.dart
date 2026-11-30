@@ -22,6 +22,7 @@ class AppState extends ChangeNotifier {
       noTransactionDays =
           _prefs.getStringList('noTransactionDays')?.toSet() ?? <String>{},
       lastActiveDate = _prefs.getString('lastActiveDate'),
+      remindersOn = _prefs.getBool('remindersOn') ?? false,
       currentStreak = _prefs.getInt('currentStreak') ?? 0,
       items = [
         for (final raw in _prefs.getStringList('items') ?? const <String>[])
@@ -54,6 +55,12 @@ class AppState extends ChangeNotifier {
 
   /// Date used for entries that don't say when they happened.
   String today;
+
+  /// Short nudges before lunch and dinner (see reminders.dart).
+  bool remindersOn;
+
+  /// The meal reminder showing on Home, as (title, message); null when there is none.
+  (String, String)? reminderBanner;
 
   String? month;
   Report? report;
@@ -159,10 +166,17 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addItems(List<Item> added) async {
+  /// Adds items and returns the answerable questions about the new transactions, so the
+  /// app can ask them right away instead of leaving them in the list for later.
+  Future<List<Question>> addItems(List<Item> added) async {
+    final before = {for (final t in report?.transactions ?? const []) t.id};
     items = [...items, ...added];
     _saveItems();
     await refresh();
+    return [
+      for (final q in report?.questions ?? const <Question>[])
+        if (q.canAnswer && !before.contains(q.transactionId)) q,
+    ];
   }
 
   Future<void> removeItem(int index) async {
@@ -256,6 +270,27 @@ class AppState extends ChangeNotifier {
     today = date;
     _prefs.setString('today', date);
     await refresh();
+  }
+
+  void setRemindersOn(bool on) {
+    remindersOn = on;
+    _prefs.setBool('remindersOn', on);
+    if (!on) reminderBanner = null;
+    notifyListeners();
+  }
+
+  /// The day a meal reminder last fired, so each one fires at most once a day.
+  String? lastReminded(String id) => _prefs.getString('reminded_$id');
+
+  void markReminded(String id, String day, String title, String message) {
+    _prefs.setString('reminded_$id', day);
+    reminderBanner = (title, message);
+    notifyListeners();
+  }
+
+  void dismissReminder() {
+    reminderBanner = null;
+    notifyListeners();
   }
 
   void setThemeMode(ThemeMode mode) {
