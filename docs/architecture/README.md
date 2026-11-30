@@ -65,7 +65,7 @@ sequenceDiagram
     participant API as api.py
     participant P as pipeline.py
     participant R as router.py
-    U->>A: Pastes a bank SMS in the Type tab
+    U->>A: Pastes a bank SMS in the Type or paste tab
     A->>API: POST /api/analyze (channel manual)
     API->>P: run(items)
     P->>R: route_item(manual, text, today)
