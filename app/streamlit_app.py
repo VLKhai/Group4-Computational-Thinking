@@ -179,7 +179,7 @@ def auth() -> None:
 def add_records() -> None:
     views.section("Inputs")
     raw = st.text_area(
-        "One item per line: `bank :: ...`, `manual :: dd/mm | amount | note`, `voice :: ...`",
+        "One item per line: `bank :: ...`, `manual :: dd/mm, amount, note`, `voice :: ...`",
         value=state.get("raw") or SAMPLE.read_text(encoding="utf-8"),
         height=320,
     )
