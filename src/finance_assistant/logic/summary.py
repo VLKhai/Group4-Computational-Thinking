@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from calendar import monthrange
 from collections import defaultdict
+from datetime import date
 
 from finance_assistant.models import (
     BudgetLevel,
@@ -29,13 +31,22 @@ def monthly_summary(valid: list[Transaction], savings_goal: int) -> MonthlySumma
     return MonthlySummary(income, expenses, income - expenses, savings_goal)
 
 
-def budget_status(valid: list[Transaction], budget: dict[str, int]) -> list[CategoryStatus]:
+def budget_status(
+    valid: list[Transaction], budget: dict[str, int], today: date | None = None
+) -> list[CategoryStatus]:
+    """C2 for every category, plus the C3 pace check (P12) when `today` is known."""
     spent: dict[str, int] = defaultdict(int)
     for r in valid:
         if r.type is TxType.EXPENSE and r.category:
             spent[r.category] += r.amount
-    return [
-        CategoryStatus(c, spent[c], limit, round(spent[c] / limit * 100, 1),
-                       category_level(spent[c], limit))
-        for c, limit in budget.items()
-    ]
+    statuses = []
+    for c, limit in budget.items():
+        level = category_level(spent[c], limit)
+        status = CategoryStatus(c, spent[c], limit, round(spent[c] / limit * 100, 1), level)
+        if today is not None:
+            # Income arrives once a month, so a steady pace spends limit * day / days_in_month.
+            days = monthrange(today.year, today.month)[1]
+            status.expected_by_today = round(limit * today.day / days)
+            status.ahead_of_pace = level is BudgetLevel.OK and spent[c] > status.expected_by_today
+        statuses.append(status)
+    return statuses
