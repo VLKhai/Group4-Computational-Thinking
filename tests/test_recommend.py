@@ -145,35 +145,40 @@ def test_greedy_recommend_coffee_220k(october_scenario):
     assert "4 cups" in coffee_lines[0] or "Highlands" in coffee_lines[0]
 
 
-def test_greedy_recommend_delivery_150k(october_scenario):
-    """Report §2.5 / Slide 14 / UC12: GrabFood swap saves 150,000 VND."""
+def test_greedy_stops_once_the_overspend_is_covered(october_scenario):
+    """Report §3.4: take options only until the overspend is covered (fewest changes).
+
+    The coffee cut (220,000) already covers Food's 200,000 overspend, so the GrabFood swap
+    (150,000) is not suggested.
+    """
     valid, status, summary, prefs = october_scenario
     advice = recommend(valid, status, summary, prefs)
 
-    delivery_lines = [line for line in advice if "Delivery" in line or "GrabFood" in line]
-    assert len(delivery_lines) == 1, "Expected one delivery recommendation"
-    assert "150,000" in delivery_lines[0]
-    assert "canteen lunch" in delivery_lines[0] or "35,000" in delivery_lines[0]
+    assert not any("GrabFood" in line or "Delivery" in line for line in advice)
+    assert any("enough to cover Food" in line for line in advice)
 
 
-def test_greedy_ordering_largest_saving_first(october_scenario):
-    """Report §3.4: Greedy algorithm sorts options by saving DESC."""
+def test_greedy_adds_the_next_cut_when_one_is_not_enough(october_scenario):
+    """Largest saving first; the 150,000 GrabFood swap follows when coffee alone falls short."""
     valid, status, summary, prefs = october_scenario
-    advice = recommend(valid, status, summary, prefs)
+    budget = {s.category: s.limit for s in status} | {"Food": 700_000}  # Food 500,000 over
+    advice = recommend(valid, budget_status(valid, budget), summary, prefs)
 
     coffee_idx = next(i for i, line in enumerate(advice) if "220,000" in line)
     delivery_idx = next(i for i, line in enumerate(advice) if "150,000" in line)
     assert coffee_idx < delivery_idx, "Option saving 220k must come before option saving 150k"
+    assert "canteen lunch" in advice[delivery_idx]
 
 
-def test_goal_achieved_and_warning_messages(october_scenario):
-    """Report §2.5: Advice notes savings goal achieved, Food overspend, and Transport warning."""
+def test_advice_is_short(october_scenario):
+    """Advice is one headline, the chosen cuts and one warning line: at most four lines."""
     valid, status, summary, prefs = october_scenario
     advice = recommend(valid, status, summary, prefs)
 
-    assert any("reached your savings goal" in line for line in advice)
-    assert any("Food went over its limit by 200,000 VND" in line for line in advice)
-    assert any("Transport has reached 80% of its limit" in line for line in advice)
+    assert len(advice) <= 4
+    assert advice[0].startswith("Savings goal reached")
+    assert "Food is 200,000 VND over its limit" in advice[0]
+    assert advice[-1] == "Close to the limit: Transport (80%). Slow down there."
 
 
 def test_uc12_scenario_action_with_vnd():
