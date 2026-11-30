@@ -1,0 +1,82 @@
+{
+  "_comment": "Synthetic spending for the months before the October 2026 sample, in VND, so the sample shows the forecast (stage E). Food/Coffee is the March-September series from Report §8.",
+  "month_totals": {
+    "2026-03": {
+      "Food/Coffee": 240000,
+      "Food/Meals": 400000,
+      "Food/Delivery": 185000,
+      "Transport": 240000,
+      "Education": 150000,
+      "Entertainment": 150000,
+      "Shopping": 200000,
+      "Other": 100000,
+      "Food": 825000
+    },
+    "2026-04": {
+      "Food/Coffee": 260000,
+      "Food/Meals": 420000,
+      "Food/Delivery": 0,
+      "Transport": 240000,
+      "Education": 120000,
+      "Entertainment": 180000,
+      "Shopping": 150000,
+      "Other": 100000,
+      "Food": 680000
+    },
+    "2026-05": {
+      "Food/Coffee": 250000,
+      "Food/Meals": 390000,
+      "Food/Delivery": 185000,
+      "Transport": 250000,
+      "Education": 100000,
+      "Entertainment": 160000,
+      "Shopping": 250000,
+      "Other": 100000,
+      "Food": 825000
+    },
+    "2026-06": {
+      "Food/Coffee": 520000,
+      "Food/Meals": 410000,
+      "Food/Delivery": 370000,
+      "Transport": 230000,
+      "Education": 130000,
+      "Entertainment": 300000,
+      "Shopping": 180000,
+      "Other": 100000,
+      "Food": 1300000
+    },
+    "2026-07": {
+      "Food/Coffee": 260000,
+      "Food/Meals": 430000,
+      "Food/Delivery": 185000,
+      "Transport": 240000,
+      "Education": 400000,
+      "Entertainment": 170000,
+      "Shopping": 220000,
+      "Other": 100000,
+      "Food": 875000
+    },
+    "2026-08": {
+      "Food/Coffee": 380000,
+      "Food/Meals": 400000,
+      "Food/Delivery": 185000,
+      "Transport": 260000,
+      "Education": 250000,
+      "Entertainment": 190000,
+      "Shopping": 160000,
+      "Other": 100000,
+      "Food": 965000
+    },
+    "2026-09": {
+      "Food/Coffee": 400000,
+      "Food/Meals": 415000,
+      "Food/Delivery": 185000,
+      "Transport": 240000,
+      "Education": 200000,
+      "Entertainment": 180000,
+      "Shopping": 190000,
+      "Other": 100000,
+      "Food": 1000000
+    }
+  }
+}
