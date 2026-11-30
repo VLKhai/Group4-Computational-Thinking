@@ -13,6 +13,30 @@ _UNIT = {"k": 1_000, "nghin": 1_000, "ngan": 1_000, "tr": 1_000_000, "trieu": 1_
          "m": 1_000_000}
 
 
+# Short or lowercase bank names people type: 'vcb', 'vietcom' and 'Vietcombank' are one bank.
+_BANK_ALIASES = {
+    "Vietcombank": ("vcb", "vietcom", "vietcombank", "ngoai thuong"),
+    "Techcombank": ("tcb", "techcom", "techcombank"),
+    "MB Bank": ("mb", "mbb", "mbbank", "quan doi"),
+    "BIDV": ("bidv",),
+    "VietinBank": ("ctg", "vietin", "vietinbank"),
+    "Agribank": ("agri", "agribank"),
+    "ACB": ("acb",),
+    "VPBank": ("vpb", "vpbank"),
+    "TPBank": ("tpb", "tpbank"),
+    "Sacombank": ("stb", "sacom", "sacombank"),
+    "MoMo": ("momo", "vimomo"),
+    "ZaloPay": ("zalopay",),
+}
+_BANK_LOOKUP = {alias: name for name, aliases in _BANK_ALIASES.items() for alias in aliases}
+
+
+def canonical_bank(name: str) -> str:
+    """'vietcom', 'VCB' or 'vietcombank' -> 'Vietcombank'. Unknown names come back trimmed."""
+    key = normalize_text(name)
+    return _BANK_LOOKUP.get(key) or _BANK_LOOKUP.get(key.replace(" ", "")) or name.strip()
+
+
 def normalize_text(text: str) -> str:
     """Lowercase, strip Vietnamese accents, collapse spaces."""
     return " ".join(unidecode(text).lower().split())
