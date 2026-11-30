@@ -46,7 +46,7 @@ class _AddSheetState extends State<_AddSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         20,
         0,
@@ -57,21 +57,29 @@ class _AddSheetState extends State<_AddSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SegmentedButton<AddTab>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: AddTab.auto, label: Text('Auto')),
-              ButtonSegment(value: AddTab.receipt, label: Text('Scan')),
-              ButtonSegment(value: AddTab.voice, label: Text('Voice')),
-              ButtonSegment(value: AddTab.manual, label: Text('Type')),
-              ButtonSegment(value: AddTab.bank, label: Text('SMS')),
-              ButtonSegment(
-                value: AddTab.platformText,
-                label: Text('App text'),
-              ),
+          const Text(
+            'Add records',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 2,
+            children: [
+              for (final (tab, label) in const [
+                (AddTab.auto, 'Auto'),
+                (AddTab.receipt, 'Scan'),
+                (AddTab.voice, 'Voice'),
+                (AddTab.manual, 'Type'),
+                (AddTab.bank, 'SMS'),
+                (AddTab.platformText, 'App text'),
+              ])
+                ChoiceChip(
+                  label: Text(label),
+                  selected: _tab == tab,
+                  onSelected: (_) => setState(() => _tab = tab),
+                ),
             ],
-            selected: {_tab},
-            onSelectionChanged: (s) => setState(() => _tab = s.first),
           ),
           const SizedBox(height: 16),
           AnimatedSize(

@@ -6,15 +6,14 @@ import '../theme.dart';
 
 const _pages = [
   (
-    // The first page is the photo alone.
     'assets/photos/coffee.jpg',
-    '',
-    '',
+    'A clearer view of your money',
+    'Bring notes, bank messages and receipts together in one monthly report.',
   ),
   (
     'assets/photos/table.jpg',
     'No double counting',
-    '',
+    'The assistant combines duplicate records and asks when something is unclear.',
   ),
   (
     'assets/photos/desk.jpg',
@@ -45,6 +44,8 @@ class _OnboardingState extends State<Onboarding> {
     }
   }
 
+  void _skip() => AppScope.of(context).finishOnboarding(true);
+
   @override
   void dispose() {
     _controller.dispose();
@@ -65,7 +66,9 @@ class _OnboardingState extends State<Onboarding> {
             itemBuilder: (_, i) => AnimatedBuilder(
               animation: _controller,
               builder: (_, _) {
-                final offset = _controller.hasClients && _controller.position.haveDimensions
+                final offset =
+                    _controller.hasClients &&
+                        _controller.position.haveDimensions
                     ? _controller.page! - i
                     : 0.0;
                 return ClipRect(
@@ -93,7 +96,11 @@ class _OnboardingState extends State<Onboarding> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   stops: [0, 0.4, 0.75],
-                  colors: [Color(0x330B3B3C), Color(0x660B3B3C), Color(0xFF0B3B3C)],
+                  colors: [
+                    Color(0x330B3B3C),
+                    Color(0x660B3B3C),
+                    Color(0xFF0B3B3C),
+                  ],
                 ),
               ),
             ),
@@ -104,41 +111,69 @@ class _OnboardingState extends State<Onboarding> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     children: [
-                      Icon(Icons.savings_rounded, color: Colors.white, size: 26),
-                      SizedBox(width: 8),
-                      Text('Pocket',
+                      const Icon(
+                        Icons.savings_rounded,
+                        color: Colors.white,
+                        size: 26,
+                      ),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: Text(
+                          'Pocket',
                           style: TextStyle(
-                              color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _skip,
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                        ),
+                        child: const Text('Skip'),
+                      ),
                     ],
                   ),
                   const Spacer(),
                   if (_pages[_page].$2.isNotEmpty)
-                  KeyedSubtree(
-                    key: ValueKey(_page),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _pages[_page].$2,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 32,
-                            height: 1.15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.2, end: 0),
-                        if (_pages[_page].$3.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        Text(
-                          _pages[_page].$3,
-                          style: const TextStyle(color: Colors.white70, fontSize: 15, height: 1.45),
-                        ).animate(delay: 100.ms).fadeIn(duration: 400.ms).slideY(begin: 0.2, end: 0),
+                    KeyedSubtree(
+                      key: ValueKey(_page),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                                _pages[_page].$2,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 32,
+                                  height: 1.15,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              )
+                              .animate()
+                              .fadeIn(duration: 400.ms)
+                              .slideY(begin: 0.2, end: 0),
+                          if (_pages[_page].$3.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                                  _pages[_page].$3,
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 15,
+                                    height: 1.45,
+                                  ),
+                                )
+                                .animate(delay: 100.ms)
+                                .fadeIn(duration: 400.ms)
+                                .slideY(begin: 0.2, end: 0),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
                   const SizedBox(height: 28),
                   Row(
                     children: [
@@ -161,7 +196,9 @@ class _OnboardingState extends State<Onboarding> {
                           padding: const EdgeInsets.symmetric(horizontal: 28),
                         ),
                         onPressed: _next,
-                        child: Text(_page == _pages.length - 1 ? 'Get started' : 'Next'),
+                        child: Text(
+                          _page == _pages.length - 1 ? 'Get started' : 'Next',
+                        ),
                       ),
                     ],
                   ),
