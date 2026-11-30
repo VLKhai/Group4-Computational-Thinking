@@ -3,13 +3,19 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 
 from finance_assistant.config import load_history, save_history
 from finance_assistant.logic.answers import apply_answer, canonical_category
 from finance_assistant.logic.classify import classify
 from finance_assistant.logic.dedup import remove_duplicates
+from finance_assistant.logic.forecast import (
+    Forecast,
+    Recurring,
+    detect_recurring,
+    forecast_categories,
+)
 from finance_assistant.logic.normalise import normalise
 from finance_assistant.logic.recommend import recommend
 from finance_assistant.logic.summary import budget_status, monthly_summary
@@ -116,6 +122,11 @@ class Report:
     advice: list[str]
     questions: list[Question]
     routes: list[Route]
+    forecast: list[Forecast] = field(default_factory=list)  # stage E (P9)
+    recurring: list[Recurring] = field(default_factory=list)  # E0 (P11)
+    # Kept so a clarification answer rebuilds the report with the same context.
+    today: date | None = None
+    past_months: dict[str, list[int]] = field(default_factory=dict)
 
 
 def run(
@@ -126,8 +137,13 @@ def run(
     today: date | None = None,
     trace: list[dict] | None = None,
     history: dict[str, str] | None = None,
+    past_months: dict[str, list[int]] | None = None,
 ) -> Report:
-    """Run all stages. If `trace` is given, a snapshot after each stage is appended to it."""
+    """Run all stages. If `trace` is given, a snapshot after each stage is appended to it.
+
+    `history` is the remembered merchant -> category choices (B4); `past_months` holds the
+    spending of earlier months per category, oldest first, for the forecast (stage E).
+    """
 
     def snapshot(stage: str) -> None:
         if trace is not None:
@@ -178,7 +194,7 @@ def run(
             classify(r, keywords, questions, history)
     snapshot("B4 Classify")
 
-    return build_report(records, questions, budget, prefs, routes)
+    return build_report(records, questions, budget, prefs, routes, today, past_months)
 
 
 def build_report(
@@ -187,13 +203,21 @@ def build_report(
     budget: dict[str, int],
     prefs: Preferences,
     routes: list[Route] | None = None,
+    today: date | None = None,
+    past_months: dict[str, list[int]] | None = None,
 ) -> Report:
-    """Recalculate all summaries after the transaction set or a clarification changes."""
+    """Recalculate all summaries after the transaction set or a clarification changes.
+
+    C1 + C2 (+ C3 pace when `today` is known) -> E0 recurring, E1–E3 forecast -> D1 advice.
+    """
+    past_months = past_months or {}
     valid = [r for r in records if r.status is TxStatus.CONFIRMED]
     summary = monthly_summary(valid, prefs.savings_goal)
-    status = budget_status(valid, budget)
-    advice = recommend(valid, status, summary, prefs)
-    return Report(records, summary, status, advice, questions, routes or [])
+    status = budget_status(valid, budget, today)
+    forecasts = forecast_categories(past_months, valid)
+    advice = recommend(valid, status, summary, prefs, forecasts)
+    return Report(records, summary, status, advice, questions, routes or [], forecasts,
+                  detect_recurring(records), today, past_months)
 
 
 def answer_question(
@@ -214,7 +238,8 @@ def answer_question(
     if persist_history and question.kind == "unknown_category":
         save_history(history)
     open_questions = [q for q in report.questions if q is not question]
-    return build_report(report.transactions, open_questions, budget, prefs, report.routes)
+    return build_report(report.transactions, open_questions, budget, prefs, report.routes,
+                        report.today, report.past_months)
 
 
 def load_items(text: str) -> list[tuple[str, str]]:
