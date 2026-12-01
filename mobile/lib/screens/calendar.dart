@@ -43,19 +43,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(
-                        Icons.local_fire_department_rounded,
-                        color: accent,
-                      ),
+                      const Icon(Icons.calendar_month_rounded, color: accent),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          '${state.currentStreak} day streak',
+                          'Daily records',
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
-                      if (state.lastActiveDate == today)
-                        const Chip(label: Text('Visit counted today')),
+                      if (state.checkedInOn(today))
+                        const Chip(label: Text('Today recorded')),
                     ],
                   ),
                   if (!state.noTransactionDays.contains(today) &&

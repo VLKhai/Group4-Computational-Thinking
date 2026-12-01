@@ -409,7 +409,8 @@ class ApiClient {
       {
         for (final m in (j['month_totals'] as Map? ?? const {}).entries)
           m.key as String: {
-            for (final e in (m.value as Map).entries) e.key as String: e.value as int,
+            for (final e in (m.value as Map).entries)
+              e.key as String: e.value as int,
           },
       },
     );
@@ -445,7 +446,10 @@ class ApiClient {
     List<ClarificationAnswer> answers, {
     Map<String, List<int>> pastMonths = const {},
   }) async => Report(
-    await _post('/api/answer', _reportRequest(items, today, answers, pastMonths)),
+    await _post(
+      '/api/answer',
+      _reportRequest(items, today, answers, pastMonths),
+    ),
   );
 
   /// Reads new items without adding them, so the user can confirm them first.
@@ -458,11 +462,10 @@ class ApiClient {
   }
 
   /// Remembers the category chosen for a merchant, so it is filed there from now on.
-  Future<void> rememberCategory(String merchant, String category) =>
-      _post('/api/remember-category', {
-        'merchant': merchant,
-        'category': category,
-      });
+  Future<void> rememberCategory(String merchant, String category) => _post(
+    '/api/remember-category',
+    {'merchant': merchant, 'category': category},
+  );
 
   Future<ReceiptDraft> readReceipt(Uint8List bytes, String mime) async {
     final parts = mime.split('/');

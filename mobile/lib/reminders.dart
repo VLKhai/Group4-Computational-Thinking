@@ -26,7 +26,8 @@ class MealReminder {
   /// Due from its time until an hour later, so opening the app at 11:40 still shows it.
   bool dueAt(DateTime now) {
     final start = DateTime(now.year, now.month, now.day, hour, minute);
-    return !now.isBefore(start) && now.difference(start) < const Duration(hours: 1);
+    return !now.isBefore(start) &&
+        now.difference(start) < const Duration(hours: 1);
   }
 }
 

@@ -70,7 +70,10 @@ class _LabScreenState extends State<LabScreen> {
             Row(
               children: [
                 const Expanded(
-                  child: Text('Test Lab', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    'Test Lab',
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+                  ),
                 ),
                 FilledButton.tonalIcon(
                   onPressed: _running ? null : _runAll,
@@ -82,16 +85,25 @@ class _LabScreenState extends State<LabScreen> {
             const SizedBox(height: 4),
             Text(
               'Restart the API after changing Python code, then run again.',
-              style: TextStyle(fontSize: 12.5, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                fontSize: 12.5,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 14),
             if (_error != null) ...[
-              common.Banner(message: _error!, color: critical, icon: Icons.cloud_off_rounded),
+              common.Banner(
+                message: _error!,
+                color: critical,
+                icon: Icons.cloud_off_rounded,
+              ),
               const SizedBox(height: 14),
             ],
             if (scenarios.isNotEmpty) ...[
-              Text('$passed of ${scenarios.length} passing',
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(
+                '$passed of ${scenarios.length} passing',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 8),
               AnimatedMeter(fraction: passed / scenarios.length, color: good),
               const SizedBox(height: 14),
@@ -125,17 +137,21 @@ class _ScenarioCard extends StatelessWidget {
     final (color, icon, label) = error != null
         ? (critical, Icons.error_rounded, 'Error')
         : result == null
-            ? (muted, Icons.hourglass_empty_rounded, 'Running')
-            : result!.passed
-                ? (good, Icons.check_circle_rounded, 'Pass')
-                : (critical, Icons.cancel_rounded, 'Fail');
+        ? (muted, Icons.hourglass_empty_rounded, 'Running')
+        : result!.passed
+        ? (good, Icons.check_circle_rounded, 'Pass')
+        : (critical, Icons.cancel_rounded, 'Fail');
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: result == null
             ? null
-            : () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => _ScenarioDetail(scenario: scenario, result: result!))),
+            : () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      _ScenarioDetail(scenario: scenario, result: result!),
+                ),
+              ),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
@@ -144,14 +160,24 @@ class _ScenarioCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(scenario.title,
-                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                    Text(
+                      scenario.title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
+                    ),
                     const SizedBox(height: 3),
-                    Text('${scenario.module} · ${scenario.useCase}',
-                        style: TextStyle(fontSize: 12, color: muted)),
+                    Text(
+                      '${scenario.module} · ${scenario.useCase}',
+                      style: TextStyle(fontSize: 12, color: muted),
+                    ),
                     if (error != null) ...[
                       const SizedBox(height: 3),
-                      Text(error!, style: const TextStyle(fontSize: 12, color: critical)),
+                      Text(
+                        error!,
+                        style: const TextStyle(fontSize: 12, color: critical),
+                      ),
                     ],
                   ],
                 ),
@@ -159,7 +185,13 @@ class _ScenarioCard extends StatelessWidget {
               const SizedBox(width: 10),
               Icon(icon, size: 18, color: color),
               const SizedBox(width: 4),
-              Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ],
           ),
         ),
@@ -183,7 +215,10 @@ class _ScenarioDetail extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
-          Text(scenario.title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+          Text(
+            scenario.title,
+            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 2),
           Text(scenario.module, style: TextStyle(fontSize: 12.5, color: muted)),
           const SectionTitle('Checks'),
@@ -194,11 +229,18 @@ class _ScenarioDetail extends StatelessWidget {
                   ListTile(
                     dense: true,
                     leading: Icon(
-                      c.passed ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                      c.passed
+                          ? Icons.check_circle_rounded
+                          : Icons.cancel_rounded,
                       color: c.passed ? good : critical,
                     ),
-                    title: Text(c.type, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text('Expected: ${c.expected}\nActual: ${c.actual}'),
+                    title: Text(
+                      c.type,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      'Expected: ${c.expected}\nActual: ${c.actual}',
+                    ),
                   ),
               ],
             ),
@@ -213,8 +255,10 @@ class _ScenarioDetail extends StatelessWidget {
                   for (final i in scenario.items)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: SelectableText('${i.channel} :: ${i.content}',
-                          style: const TextStyle(fontSize: 12.5)),
+                      child: SelectableText(
+                        '${i.channel} :: ${i.content}',
+                        style: const TextStyle(fontSize: 12.5),
+                      ),
                     ),
                 ],
               ),
@@ -231,12 +275,16 @@ class _ScenarioDetail extends StatelessWidget {
                       r.used == null
                           ? Icons.help_outline_rounded
                           : r.fallback
-                              ? Icons.alt_route_rounded
-                              : Icons.arrow_forward_rounded,
-                      color: r.used == null ? critical : (r.fallback ? warning : good),
+                          ? Icons.alt_route_rounded
+                          : Icons.arrow_forward_rounded,
+                      color: r.used == null
+                          ? critical
+                          : (r.fallback ? warning : good),
                     ),
-                    title: Text('${r.requested} → ${r.used ?? 'asks the user'}',
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    title: Text(
+                      '${r.requested} → ${r.used ?? 'asks the user'}',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     subtitle: r.fallback ? const Text('Fallback') : null,
                   ),
               ],
@@ -250,10 +298,17 @@ class _ScenarioDetail extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: ExpansionTile(
                   shape: const Border(),
-                  title: Text(stage.stage,
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  subtitle: Text('${stage.transactions.length} transactions',
-                      style: const TextStyle(fontSize: 12)),
+                  title: Text(
+                    stage.stage,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                  subtitle: Text(
+                    '${stage.transactions.length} transactions',
+                    style: const TextStyle(fontSize: 12),
+                  ),
                   children: [
                     for (final t in stage.transactions) TransactionTile(t),
                   ],
@@ -269,7 +324,10 @@ class _ScenarioDetail extends StatelessWidget {
           for (final q in result.report.questions)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Text('[${q.kind}] ${q.message}', style: const TextStyle(fontSize: 12.5)),
+              child: Text(
+                '[${q.kind}] ${q.message}',
+                style: const TextStyle(fontSize: 12.5),
+              ),
             ),
           for (final a in result.report.advice)
             Padding(

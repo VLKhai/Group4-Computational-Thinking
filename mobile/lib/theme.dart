@@ -19,15 +19,17 @@ const categoryStyles = <String, (Color, IconData)>{
 };
 
 (Color, IconData) categoryStyle(String? category) =>
-    categoryStyles[category] ?? (const Color(0xFF8A8A85), Icons.swap_horiz_rounded);
+    categoryStyles[category] ??
+    (const Color(0xFF8A8A85), Icons.swap_horiz_rounded);
 
 ThemeData buildTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
-  final scheme = ColorScheme.fromSeed(seedColor: brand, brightness: brightness).copyWith(
-    surface: dark ? const Color(0xFF111615) : const Color(0xFFF6F7F5),
-    surfaceContainerLow: dark ? const Color(0xFF1A201F) : Colors.white,
-    primary: dark ? const Color(0xFF5EEAD4) : brand,
-  );
+  final scheme = ColorScheme.fromSeed(seedColor: brand, brightness: brightness)
+      .copyWith(
+        surface: dark ? const Color(0xFF111615) : const Color(0xFFF6F7F5),
+        surfaceContainerLow: dark ? const Color(0xFF1A201F) : Colors.white,
+        primary: dark ? const Color(0xFF5EEAD4) : brand,
+      );
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
@@ -54,7 +56,10 @@ ThemeData buildTheme(Brightness brightness) {
       style: FilledButton.styleFrom(
         minimumSize: const Size(0, 52),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: const TextStyle(fontFamily: 'BeVietnamPro', fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(
+          fontFamily: 'BeVietnamPro',
+          fontWeight: FontWeight.w600,
+        ),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(

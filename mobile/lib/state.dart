@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
 import 'format.dart';
+import 'notify_stub.dart' if (dart.library.js_interop) 'notify_web.dart';
 
 class AppState extends ChangeNotifier {
   AppState._(this._prefs)
@@ -64,10 +65,13 @@ class AppState extends ChangeNotifier {
   /// Past months' spending per category, oldest first, for the month of [today].
   Map<String, List<int>> get pastMonths {
     final current = today.substring(0, 7);
-    final months = monthTotals.keys.where((m) => m.compareTo(current) < 0).toList()..sort();
+    final months =
+        monthTotals.keys.where((m) => m.compareTo(current) < 0).toList()
+          ..sort();
     final keys = {for (final m in months) ...monthTotals[m]!.keys};
     return {
-      for (final k in keys) k: [for (final m in months) monthTotals[m]![k] ?? 0],
+      for (final k in keys)
+        k: [for (final m in months) monthTotals[m]![k] ?? 0],
     };
   }
 
@@ -84,6 +88,67 @@ class AppState extends ChangeNotifier {
 
   /// The meal reminder showing on Home, as (title, message); null when there is none.
   (String, String)? reminderBanner;
+
+  bool get attentionNotifications =>
+      _prefs.getBool('attentionNotifications') ?? false;
+
+  void setAttentionNotifications(bool value) {
+    _prefs.setBool('attentionNotifications', value);
+    notifyListeners();
+    if (value) _notifyAttention();
+  }
+
+  void _notifyAttention() {
+    if (!attentionNotifications || accountName == null || error != null) return;
+    final r = report;
+    if (r == null) {
+      _prefs.remove('financialEventsV2');
+      return;
+    }
+    if (notificationPermission() != 'granted') return;
+    final events = <String, (String, String)>{};
+    final pending = r.questions
+        .where((q) => q.canAnswer || q.kind == 'unreadable')
+        .toList();
+    for (final q in pending) {
+      final key = jsonEncode(['record', q.kind, q.transactionId, q.message]);
+      events[key] = (
+        'Records need review',
+        'Open Pocket to confirm your records.',
+      );
+    }
+    for (final b in r.budget) {
+      if (b.level == 'Over budget' || b.percent >= 80) {
+        final over = b.level == 'Over budget';
+        events[jsonEncode([
+          'budget',
+          r.month,
+          b.category,
+          over ? 'over' : 'near',
+        ])] = (
+          over ? 'Budget exceeded' : 'Budget nearing limit',
+          'Review your category budget in Pocket.',
+        );
+      }
+    }
+    for (final f in r.forecast.where((f) => f.aboveAlert)) {
+      events[jsonEncode(['forecast', r.month, f.category])] = (
+        'Unusual spending',
+        'Review your spending trends in Pocket.',
+      );
+    }
+    final seen =
+        _prefs.getStringList('financialEventsV2')?.toSet() ?? <String>{};
+    final active = events.keys.toSet();
+    final fresh = active.difference(seen);
+    // Group new events by kind, not by transaction, to avoid notification bursts.
+    final groups = {for (final key in fresh) events[key]!};
+    for (final (title, body) in groups) {
+      showNotification('Pocket: $title', body);
+    }
+    // Retain active events only: a resolved issue can notify again if it recurs.
+    _prefs.setStringList('financialEventsV2', active.toList());
+  }
 
   String? month;
   Report? report;
@@ -127,6 +192,7 @@ class AppState extends ChangeNotifier {
     }
     busy = false;
     notifyListeners();
+    _notifyAttention();
   }
 
   void _saveItems() => _prefs.setStringList('items', [
@@ -258,6 +324,8 @@ class AppState extends ChangeNotifier {
       month = report!.month;
       clarificationAnswers = nextAnswers;
       _saveAnswers();
+      _rememberMonth(report!);
+      _notifyAttention();
     } on ApiException catch (e) {
       error = e.message;
       rethrow;
@@ -354,7 +422,8 @@ Map<String, Map<String, int>> _readMonthTotals(SharedPreferences prefs) {
     return {
       for (final m in raw.entries)
         m.key as String: {
-          for (final e in (m.value as Map).entries) e.key as String: e.value as int,
+          for (final e in (m.value as Map).entries)
+            e.key as String: e.value as int,
         },
     };
   } catch (_) {

@@ -43,10 +43,10 @@ Future<bool> answerQuestion(
     await state.answerQuestion(question, answer);
   } on ApiException catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
     }
+    return false;
   }
   return true;
 }
@@ -67,11 +67,7 @@ class _AnswerDialogState extends State<AnswerDialog> {
   @override
   void initState() {
     super.initState();
-    _selected = switch (widget.question.kind) {
-      'ambiguous' => 'income',
-      'unknown_category' => 'Food/Meals',
-      _ => null,
-    };
+    _selected = null;
   }
 
   Future<void> _pickDate() async {
@@ -84,7 +80,7 @@ class _AnswerDialogState extends State<AnswerDialog> {
       // Start on the month being analysed (it differs from today for the sample month).
       initialDate: DateTime.parse(_date ?? AppScope.of(context).today),
     );
-    if (picked != null) setState(() => _date = isoDate(picked));
+    if (picked != null && mounted) setState(() => _date = isoDate(picked));
   }
 
   @override
@@ -96,7 +92,8 @@ class _AnswerDialogState extends State<AnswerDialog> {
         'repayment': 'Repayment / shared money',
       },
       'unknown_category' => {
-        for (final category in categoryChoices) category: categoryLabel(category),
+        for (final category in categoryChoices)
+          category: categoryLabel(category),
       },
       _ => const <String, String>{},
     };
@@ -104,6 +101,7 @@ class _AnswerDialogState extends State<AnswerDialog> {
 
     return AlertDialog(
       title: Text(questionStyles[kind]?.$1 ?? 'Answer question'),
+      scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,7 +113,9 @@ class _AnswerDialogState extends State<AnswerDialog> {
               initialValue: _selected,
               isExpanded: true,
               decoration: InputDecoration(
-                labelText: kind == 'ambiguous' ? 'Choose an answer' : 'Category',
+                labelText: kind == 'ambiguous'
+                    ? 'Choose an answer'
+                    : 'Category',
               ),
               items: [
                 for (final entry in choices.entries)
