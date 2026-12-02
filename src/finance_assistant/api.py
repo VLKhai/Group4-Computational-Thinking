@@ -14,6 +14,7 @@ import os
 import re
 import tempfile
 from collections import defaultdict
+from collections.abc import Mapping
 from dataclasses import asdict
 from datetime import date
 from pathlib import Path
@@ -27,9 +28,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from finance_assistant.accounts import create_account, sign_in
-from finance_assistant.config import load_keywords, load_user
+from finance_assistant.config import load_history, load_keywords, load_user
 from finance_assistant.logic.forecast import spending_by_key
-from finance_assistant.models import Source, TxStatus, TxType
+from finance_assistant.models import Preferences, Source, TxStatus, TxType
 from finance_assistant.pipeline import (
     Report,
     answer_question,
@@ -40,6 +41,7 @@ from finance_assistant.pipeline import (
 )
 from finance_assistant.readers.ocr import read_image
 from finance_assistant.readers.voice import SpeechUnavailable, transcribe
+from finance_assistant.text_utils import normalize_text
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLE = ROOT / "data" / "samples" / "worked_example.txt"
@@ -74,6 +76,13 @@ class Item(BaseModel):
     content: str = Field(min_length=1, max_length=1000)
 
 
+class UserSettingsOverride(BaseModel):
+    savings_goal: int | None = Field(default=None, ge=0)
+    budget: dict[str, Annotated[int, Field(gt=0)]] | None = Field(default=None, max_length=50)
+    priority: dict[str, Literal["Essential", "Low"]] | None = Field(default=None, max_length=100)
+    keywords: dict[str, list[str]] | None = Field(default=None, max_length=100)
+
+
 class AnalyzeRequest(BaseModel):
     items: list[Item] = Field(min_length=1, max_length=500)
     today: date | None = None
@@ -82,6 +91,7 @@ class AnalyzeRequest(BaseModel):
     past_months: dict[str, list[Annotated[int, Field(ge=0)]]] = Field(
         default_factory=dict, max_length=20
     )
+    settings: UserSettingsOverride | None = None
 
 
 class ClarificationAnswer(BaseModel):
@@ -97,11 +107,14 @@ class AnswerRequest(AnalyzeRequest):
 class PreviewRequest(BaseModel):
     items: list[Item] = Field(min_length=1, max_length=50)
     today: date | None = None
+    settings: UserSettingsOverride | None = None
 
 
 class RememberRequest(BaseModel):
     merchant: str = Field(min_length=1, max_length=200)
-    category: str = Field(min_length=1, max_length=40)
+    category: str = Field(min_length=1, max_length=80)
+    valid_categories: list[str] | None = None
+    valid_subcategories: dict[str, list[str]] | None = None
 
 
 class SignInRequest(BaseModel):
@@ -139,16 +152,115 @@ def _serialize(report: Report, today: date) -> dict:
     }
 
 
+_RESERVED_CATEGORIES = {"income", "transfer"}
+
+
+def _clean_budget(raw: Mapping[str, int], default_other: int) -> dict[str, int]:
+    cleaned: dict[str, int] = {}
+    seen: set[str] = set()
+    for key, limit in raw.items():
+        name = key.strip()
+        lower = name.casefold()
+        if not name or "/" in name or lower in _RESERVED_CATEGORIES:
+            raise HTTPException(
+                status_code=422,
+                detail={"message": f"Invalid category name: '{key}'."},
+            )
+        if lower in seen:
+            raise HTTPException(
+                status_code=422,
+                detail={"message": f"Duplicate category name: '{name}'."},
+            )
+        seen.add(lower)
+        cleaned[name] = limit
+    if "other" not in seen:
+        cleaned["Other"] = default_other
+    return cleaned
+
+
+def _extract_subcategories(
+    valid_categories: list[str], *mappings: Mapping[str, object]
+) -> dict[str, list[str]]:
+    subs: dict[str, list[str]] = defaultdict(list)
+    allowed = {c.casefold(): c for c in valid_categories}
+    for mapping in mappings:
+        for key in mapping:
+            cat, sep, sub = key.partition("/")
+            sub = sub.strip()
+            if not sep or not sub:
+                continue
+            canonical = allowed.get(cat.strip().casefold())
+            if canonical and sub not in subs[canonical]:
+                subs[canonical].append(sub)
+    return dict(subs)
+
+
+def _resolve_user_config(
+    settings: UserSettingsOverride | None,
+) -> tuple[
+    dict[str, int],
+    Preferences,
+    dict[str, list[str]],
+    list[str] | None,
+    dict[str, list[str]] | None,
+]:
+    budget, prefs = load_user()
+    keywords = load_keywords()
+    if settings is None:
+        return budget, prefs, keywords, None, None
+
+    if settings.budget is not None:
+        budget = _clean_budget(settings.budget, budget.get("Other", 200_000))
+    priority = settings.priority if settings.priority is not None else prefs.priority
+    savings_goal = (
+        settings.savings_goal if settings.savings_goal is not None else prefs.savings_goal
+    )
+    prefs = Preferences(
+        savings_goal=savings_goal,
+        priority=priority,
+        own_accounts=prefs.own_accounts,
+    )
+    if settings.keywords is not None:
+        cleaned_kw: dict[str, list[str]] = {}
+        for key, words in settings.keywords.items():
+            seen_w: list[str] = []
+            for word in words:
+                norm = normalize_text(word)
+                if norm and norm not in seen_w:
+                    seen_w.append(norm)
+            cleaned_kw[key.strip()] = seen_w
+        keywords = cleaned_kw
+
+    if settings.budget is None and settings.priority is None and settings.keywords is None:
+        return budget, prefs, keywords, None, None
+    valid_categories = list(budget.keys())
+    valid_subcategories = _extract_subcategories(valid_categories, priority, keywords)
+    return budget, prefs, keywords, valid_categories, valid_subcategories
+
+
+def _filtered_history(valid_categories: list[str] | None) -> dict[str, str] | None:
+    if valid_categories is None:
+        return None
+    allowed = {c.casefold() for c in valid_categories}
+    return {
+        k: v
+        for k, v in load_history().items()
+        if v.partition("/")[0].casefold() in allowed
+    }
+
+
 def _analyze(
     items: list[tuple[str, str]],
     today: date,
     trace: list[dict] | None = None,
     answers: list[ClarificationAnswer] | None = None,
     past_months: dict[str, list[int]] | None = None,
+    settings: UserSettingsOverride | None = None,
 ) -> Report:
-    budget, prefs = load_user()
-    report = run(items, budget, prefs, load_keywords(), today=today, trace=trace,
-                 past_months=past_months)
+    budget, prefs, keywords, valid_categories, valid_subcategories = _resolve_user_config(settings)
+    history = _filtered_history(valid_categories)
+    report = run(items, budget, prefs, keywords, today=today, trace=trace,
+                 history=history, past_months=past_months)
     for saved in answers or []:
         question = next(
             (
@@ -163,7 +275,16 @@ def _analyze(
                 detail={"message": "This question no longer matches the current transactions."},
             )
         try:
-            report = answer_question(report, question, saved.answer, budget, prefs)
+            report = answer_question(
+                report,
+                question,
+                saved.answer,
+                budget,
+                prefs,
+                history=history,
+                valid_categories=valid_categories,
+                valid_subcategories=valid_subcategories,
+            )
         except ValueError as exc:
             raise HTTPException(status_code=422, detail={"message": str(exc)}) from exc
     return report
@@ -236,7 +357,13 @@ def signin(request: SignInRequest) -> dict:
 def get_config() -> dict:
     budget, prefs = load_user()
     month = date.today().isoformat()[:7]
-    return {"month": month, "budget": budget, "savings_goal": prefs.savings_goal}
+    return {
+        "month": month,
+        "budget": budget,
+        "savings_goal": prefs.savings_goal,
+        "priority": prefs.priority,
+        "keywords": load_keywords(),
+    }
 
 
 @app.get("/api/sample")
@@ -254,7 +381,13 @@ def get_sample() -> dict:
 def analyze(request: AnalyzeRequest) -> dict:
     items = [(i.channel, i.content) for i in request.items]
     today = request.today or date.today()
-    report = _analyze(items, today, answers=request.answers, past_months=request.past_months)
+    report = _analyze(
+        items,
+        today,
+        answers=request.answers,
+        past_months=request.past_months,
+        settings=request.settings,
+    )
     return _serialize(report, today)
 
 
@@ -262,14 +395,29 @@ def analyze(request: AnalyzeRequest) -> dict:
 def preview_items(request: PreviewRequest) -> dict:
     """How new items would be read, so the user confirms them before they are added."""
     items = [(i.channel, i.content) for i in request.items]
-    return {"items": preview(items, load_keywords(), request.today or date.today())}
+    _, _, keywords, valid_categories, _ = _resolve_user_config(request.settings)
+    return {
+        "items": preview(
+            items,
+            keywords,
+            request.today or date.today(),
+            history=_filtered_history(valid_categories),
+        )
+    }
 
 
 @app.post("/api/remember-category")
 def remember(request: RememberRequest) -> dict:
     """Store the category the user picked while confirming a new item (B4: past choice)."""
     try:
-        return {"category": remember_category(request.merchant, request.category)}
+        return {
+            "category": remember_category(
+                request.merchant,
+                request.category,
+                valid_categories=request.valid_categories,
+                valid_subcategories=request.valid_subcategories,
+            )
+        }
     except ValueError as exc:
         raise HTTPException(status_code=422, detail={"message": str(exc)}) from exc
 
@@ -279,7 +427,13 @@ def answer(request: AnswerRequest) -> dict:
     """Rebuild the report from its inputs and apply the saved clarification answers."""
     items = [(i.channel, i.content) for i in request.items]
     today = request.today or date.today()
-    report = _analyze(items, today, answers=request.answers, past_months=request.past_months)
+    report = _analyze(
+        items,
+        today,
+        answers=request.answers,
+        past_months=request.past_months,
+        settings=request.settings,
+    )
     return _serialize(report, today)
 
 

@@ -192,3 +192,98 @@ def test_every_scenario_runs_and_traces_all_stages(scenario):
         "A-B1 Read + normalise", "B2 Dedup", "B3 Transfers", "B4 Classify",
     ]
     assert all(isinstance(c["passed"], bool) for c in data["checks"])
+
+
+def test_config_returns_priority_and_keywords():
+    data = client.get("/api/config").json()
+    assert "budget" in data
+    assert "savings_goal" in data
+    assert "priority" in data
+    assert "keywords" in data
+
+
+def test_analyze_respects_savings_goal_and_custom_categories():
+    settings = {
+        "savings_goal": 2_000_000,
+        "budget": {"Pets": 200_000, "Other": 200_000},
+        "priority": {"Pets": "Low", "Other": "Essential"},
+        "keywords": {"Pets": ["petshop"], "Other": ["dien"]},
+    }
+    response = client.post(
+        "/api/analyze",
+        json={
+            "items": [
+                {"channel": "manual", "content": "01/10 | +3000000 | salary"},
+                {"channel": "manual", "content": "05/10 | 250000 | Petshop"},
+            ],
+            "today": "2026-10-20",
+            "settings": settings,
+        },
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["summary"]["savings_goal"] == 2_000_000
+    assert data["summary"]["goal_achieved"] is True
+    assert [b["category"] for b in data["budget"]] == ["Pets", "Other"]
+    pets = data["budget"][0]
+    assert pets["spent"] == 250_000
+    assert pets["level"] == "Over budget"
+    assert any("Pets (low priority)" in line for line in data["advice"])
+
+
+def test_preview_remember_and_answer_with_custom_category(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "finance_assistant.config.HISTORY_PATH",
+        tmp_path / "classification_history.json",
+    )
+    settings = {
+        "budget": {"Pets": 300_000, "Other": 200_000},
+        "priority": {"Pets": "Low", "Other": "Essential"},
+        "keywords": {"Pets": ["petshop"], "Other": []},
+    }
+    preview_res = client.post(
+        "/api/preview",
+        json={
+            "items": [{"channel": "manual", "content": "05/10 | 90k | Petshop"}],
+            "today": "2026-10-20",
+            "settings": settings,
+        },
+    )
+    assert preview_res.status_code == 200
+    assert preview_res.json()["items"][0]["category"] == "Pets"
+
+    remember_res = client.post(
+        "/api/remember-category",
+        json={
+            "merchant": "Meow Clinic",
+            "category": "pets",
+            "valid_categories": ["Pets", "Other"],
+        },
+    )
+    assert remember_res.status_code == 200
+    assert remember_res.json() == {"category": "Pets"}
+
+    answer_res = client.post(
+        "/api/answer",
+        json={
+            "items": [{"channel": "manual", "content": "06/10 | 120k | Unknown Vet"}],
+            "today": "2026-10-20",
+            "answers": [{"kind": "unknown_category", "transaction_id": "T01", "answer": "Pets"}],
+            "settings": settings,
+        },
+    )
+    assert answer_res.status_code == 200
+    tx = answer_res.json()["transactions"][0]
+    assert tx["category"] == "Pets"
+
+
+def test_analyze_rejects_reserved_category_name():
+    response = client.post(
+        "/api/analyze",
+        json={
+            "items": [{"channel": "manual", "content": "05/10 | 50k | test"}],
+            "today": "2026-10-20",
+            "settings": {"budget": {"Income": 100_000, "Other": 200_000}},
+        },
+    )
+    assert response.status_code == 422

@@ -47,3 +47,11 @@ def test_classify_uses_user_history_for_unknown_merchant():
 
     assert (record.category, record.subcategory) == ("Food", "Meals")
     assert questions == []
+
+
+def test_budget_status_zero_limit_does_not_divide_by_zero():
+    statuses = {b.category: b for b in budget_status([tx(50_000)], {"Food": 0, "Other": 0})}
+    assert statuses["Food"].level is BudgetLevel.OVER
+    assert statuses["Food"].percent == 100.0
+    assert statuses["Other"].level is BudgetLevel.OK
+    assert statuses["Other"].percent == 0.0
