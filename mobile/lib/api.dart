@@ -420,11 +420,16 @@ class ApiClient {
     String today,
     List<ClarificationAnswer> answers,
     Map<String, List<int>> pastMonths,
+    Map<String, int> budget,
+    int? savingsGoal,
   ) => {
     'items': [for (final i in items) i.toJson()],
     'today': today,
     'answers': [for (final answer in answers) answer.toJson()],
     'past_months': pastMonths,
+    // Left out until the user sets them, so the server's configured values apply.
+    if (budget.isNotEmpty) 'budget': budget,
+    'savings_goal': ?savingsGoal,
   };
 
   Future<Report> analyze(
@@ -432,10 +437,12 @@ class ApiClient {
     String today, {
     List<ClarificationAnswer> answers = const [],
     Map<String, List<int>> pastMonths = const {},
+    Map<String, int> budget = const {},
+    int? savingsGoal,
   }) async => Report(
     await _post(
       '/api/analyze',
-      _reportRequest(items, today, answers, pastMonths),
+      _reportRequest(items, today, answers, pastMonths, budget, savingsGoal),
     ),
   );
 
@@ -444,8 +451,13 @@ class ApiClient {
     String today,
     List<ClarificationAnswer> answers, {
     Map<String, List<int>> pastMonths = const {},
+    Map<String, int> budget = const {},
+    int? savingsGoal,
   }) async => Report(
-    await _post('/api/answer', _reportRequest(items, today, answers, pastMonths)),
+    await _post(
+      '/api/answer',
+      _reportRequest(items, today, answers, pastMonths, budget, savingsGoal),
+    ),
   );
 
   /// Reads new items without adding them, so the user can confirm them first.
