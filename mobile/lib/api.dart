@@ -29,97 +29,6 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-const defaultCategoryChoices = [
-  'Food/Meals',
-  'Food/Coffee',
-  'Food/Delivery',
-  'Food',
-  'Transport',
-  'Education',
-  'Entertainment',
-  'Shopping',
-  'Other',
-];
-
-class AccountSettings {
-  const AccountSettings({
-    required this.savingsGoal,
-    required this.budget,
-    required this.priority,
-    required this.keywords,
-  });
-
-  factory AccountSettings.fromJson(Map<String, dynamic> j) => AccountSettings(
-    savingsGoal: (j['savings_goal'] as num).toInt(),
-    budget: {
-      for (final e in (j['budget'] as Map? ?? const {}).entries)
-        e.key as String: (e.value as num).toInt(),
-    },
-    priority: {
-      for (final e in (j['priority'] as Map? ?? const {}).entries)
-        e.key as String: e.value as String,
-    },
-    keywords: {
-      for (final e in (j['keywords'] as Map? ?? const {}).entries)
-        e.key as String: [for (final w in e.value as List) w as String],
-    },
-  );
-
-  final int savingsGoal;
-  final Map<String, int> budget;
-  final Map<String, String> priority;
-  final Map<String, List<String>> keywords;
-
-  List<String> get categories => budget.keys.toList();
-
-  Map<String, List<String>> get subcategories {
-    final result = <String, List<String>>{};
-    final allowed = {for (final c in budget.keys) c.toLowerCase(): c};
-    for (final key in [...priority.keys, ...keywords.keys]) {
-      final idx = key.indexOf('/');
-      if (idx <= 0 || idx == key.length - 1) continue;
-      final cat = allowed[key.substring(0, idx).trim().toLowerCase()];
-      final sub = key.substring(idx + 1).trim();
-      if (cat != null && sub.isNotEmpty) {
-        final list = result.putIfAbsent(cat, () => []);
-        if (!list.contains(sub)) list.add(sub);
-      }
-    }
-    return result;
-  }
-
-  List<String> get categoryChoices {
-    final subs = subcategories;
-    final out = <String>[];
-    for (final cat in budget.keys) {
-      for (final sub in subs[cat] ?? const <String>[]) {
-        out.add('$cat/$sub');
-      }
-      out.add(cat);
-    }
-    return out;
-  }
-
-  AccountSettings copyWith({
-    int? savingsGoal,
-    Map<String, int>? budget,
-    Map<String, String>? priority,
-    Map<String, List<String>>? keywords,
-  }) => AccountSettings(
-    savingsGoal: savingsGoal ?? this.savingsGoal,
-    budget: budget ?? this.budget,
-    priority: priority ?? this.priority,
-    keywords: keywords ?? this.keywords,
-  );
-
-  Map<String, dynamic> toJson() => {
-    'savings_goal': savingsGoal,
-    'budget': budget,
-    'priority': priority,
-    'keywords': keywords,
-  };
-}
-
 class Item {
   const Item(this.channel, this.content);
 
@@ -510,14 +419,12 @@ class ApiClient {
     List<Item> items,
     String today,
     List<ClarificationAnswer> answers,
-    Map<String, List<int>> pastMonths, {
-    AccountSettings? settings,
-  }) => {
+    Map<String, List<int>> pastMonths,
+  ) => {
     'items': [for (final i in items) i.toJson()],
     'today': today,
     'answers': [for (final answer in answers) answer.toJson()],
     'past_months': pastMonths,
-    if (settings != null) 'settings': settings.toJson(),
   };
 
   Future<Report> analyze(
@@ -525,11 +432,10 @@ class ApiClient {
     String today, {
     List<ClarificationAnswer> answers = const [],
     Map<String, List<int>> pastMonths = const {},
-    AccountSettings? settings,
   }) async => Report(
     await _post(
       '/api/analyze',
-      _reportRequest(items, today, answers, pastMonths, settings: settings),
+      _reportRequest(items, today, answers, pastMonths),
     ),
   );
 
@@ -538,41 +444,25 @@ class ApiClient {
     String today,
     List<ClarificationAnswer> answers, {
     Map<String, List<int>> pastMonths = const {},
-    AccountSettings? settings,
   }) async => Report(
-    await _post(
-      '/api/answer',
-      _reportRequest(items, today, answers, pastMonths, settings: settings),
-    ),
+    await _post('/api/answer', _reportRequest(items, today, answers, pastMonths)),
   );
 
   /// Reads new items without adding them, so the user can confirm them first.
-  Future<List<PreviewItem>> preview(
-    List<Item> items,
-    String today, {
-    AccountSettings? settings,
-  }) async {
+  Future<List<PreviewItem>> preview(List<Item> items, String today) async {
     final j = await _post('/api/preview', {
       'items': [for (final i in items) i.toJson()],
       'today': today,
-      if (settings != null) 'settings': settings.toJson(),
     });
     return [for (final p in j['items']) PreviewItem(p)];
   }
 
   /// Remembers the category chosen for a merchant, so it is filed there from now on.
-  Future<void> rememberCategory(
-    String merchant,
-    String category, {
-    AccountSettings? settings,
-  }) => _post('/api/remember-category', {
-    'merchant': merchant,
-    'category': category,
-    if (settings != null) ...{
-      'valid_categories': settings.categories,
-      'valid_subcategories': settings.subcategories,
-    },
-  });
+  Future<void> rememberCategory(String merchant, String category) =>
+      _post('/api/remember-category', {
+        'merchant': merchant,
+        'category': category,
+      });
 
   Future<ReceiptDraft> readReceipt(Uint8List bytes, String mime) async {
     final parts = mime.split('/');

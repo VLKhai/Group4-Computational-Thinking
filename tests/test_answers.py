@@ -4,7 +4,6 @@ from pathlib import Path
 import pytest
 
 from finance_assistant.config import load_history, load_keywords, load_user, save_history
-from finance_assistant.logic.answers import canonical_category
 from finance_assistant.pipeline import answer_question, load_items, run
 
 SAMPLE = Path(__file__).resolve().parents[1] / "data" / "samples" / "worked_example.txt"
@@ -74,16 +73,3 @@ def test_classification_history_round_trip(tmp_path):
     save_history(history, history_path)
 
     assert load_history(history_path) == history
-
-
-def test_canonical_category_accepts_custom_categories():
-    assert canonical_category("pets", valid_categories=["Food", "Pets", "Other"]) == "Pets"
-    assert (
-        canonical_category(
-            "drinks/tea",
-            valid_categories=["Drinks", "Other"],
-            valid_subcategories={"Drinks": ["Tea", "Coffee"]},
-        )
-        == "Drinks/Tea"
-    )
-    assert canonical_category("Shopping", valid_categories=["Pets", "Other"]) is None

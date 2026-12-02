@@ -230,11 +230,7 @@ class _ConfirmStepState extends State<_ConfirmStep> {
   Future<void> _load() async {
     final state = AppScope.of(context);
     try {
-      final read = await state.api.preview(
-        widget.items,
-        state.today,
-        settings: state.accountSettings,
-      );
+      final read = await state.api.preview(widget.items, state.today);
       if (!mounted) return;
       setState(() {
         _drafts = [
@@ -261,11 +257,7 @@ class _ConfirmStepState extends State<_ConfirmStep> {
     try {
       for (final d in _kept) {
         if (d.preview.needsCategory && d.category != null) {
-          await state.api.rememberCategory(
-            d.note.text.trim(),
-            d.category!,
-            settings: state.accountSettings,
-          );
+          await state.api.rememberCategory(d.note.text.trim(), d.category!);
         }
       }
     } on ApiException catch (e) {
@@ -552,29 +544,21 @@ class _DraftCard extends StatelessWidget {
                     ),
                   ),
                   if (p.needsCategory)
-                    Builder(
-                      builder: (context) {
-                        final available = AppScope.of(context).categoryChoices;
-                        final current = available.contains(draft.category)
-                            ? draft.category
-                            : null;
-                        return DropdownButtonFormField<String>(
-                          initialValue: current,
-                          isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Which category?',
-                            helperText: 'Remembered for this shop next time',
-                            isDense: true,
-                          ),
-                          items: [
-                            for (final c in available)
-                              DropdownMenuItem(value: c, child: Text(categoryLabel(c))),
-                          ],
-                          onChanged: (value) {
-                            draft.category = value;
-                            onChanged();
-                          },
-                        );
+                    DropdownButtonFormField<String>(
+                      initialValue: draft.category,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Which category?',
+                        helperText: 'Remembered for this shop next time',
+                        isDense: true,
+                      ),
+                      items: [
+                        for (final c in categoryChoices)
+                          DropdownMenuItem(value: c, child: Text(categoryLabel(c))),
+                      ],
+                      onChanged: (value) {
+                        draft.category = value;
+                        onChanged();
                       },
                     )
                   else if (draft.category != null && draft.type == 'Expense')

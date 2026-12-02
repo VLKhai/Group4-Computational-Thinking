@@ -18,25 +18,8 @@ const categoryStyles = <String, (Color, IconData)>{
   'Income': (Color(0xFF16A34A), Icons.south_west_rounded),
 };
 
-const _customCategoryColors = <Color>[
-  Color(0xFF0EA5E9),
-  Color(0xFF8B5CF6),
-  Color(0xFFEC4899),
-  Color(0xFF14B8A6),
-  Color(0xFFF97316),
-  Color(0xFF6366F1),
-  Color(0xFF84CC16),
-];
-
-(Color, IconData) categoryStyle(String? category) {
-  if (category == null || category == 'Transfer') {
-    return (const Color(0xFF8A8A85), Icons.swap_horiz_rounded);
-  }
-  final builtIn = categoryStyles[category];
-  if (builtIn != null) return builtIn;
-  final color = _customCategoryColors[category.hashCode.abs() % _customCategoryColors.length];
-  return (color, Icons.label_rounded);
-}
+(Color, IconData) categoryStyle(String? category) =>
+    categoryStyles[category] ?? (const Color(0xFF8A8A85), Icons.swap_horiz_rounded);
 
 ThemeData buildTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;

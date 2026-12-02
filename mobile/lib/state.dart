@@ -10,7 +10,6 @@ class AppState extends ChangeNotifier {
   AppState._(this._prefs)
     : onboarded = _prefs.getBool('onboarded') ?? false,
       accountName = _prefs.getString('accountName'),
-      accountEmail = _prefs.getString('accountEmail'),
       serverUrl = _prefs.getString('serverUrl') ?? defaultServerUrl(),
       today = _prefs.getString('today') ?? isoDate(DateTime.now()),
       themeMode = ThemeMode.values[_prefs.getInt('themeMode') ?? 0],
@@ -29,12 +28,7 @@ class AppState extends ChangeNotifier {
       items = [
         for (final raw in _prefs.getStringList('items') ?? const <String>[])
           Item.fromJson(jsonDecode(raw)),
-      ] {
-    accountSettings = _readAccountSettings(_prefs, _settingsKey);
-  }
-
-  /// Creates an [AppState] backed by [prefs] without firing an initial network refresh.
-  static AppState fromPrefs(SharedPreferences prefs) => AppState._(prefs);
+      ];
 
   static Future<AppState> load() async {
     final state = AppState._(await SharedPreferences.getInstance());
@@ -47,10 +41,8 @@ class AppState extends ChangeNotifier {
 
   bool onboarded;
 
-  /// Display name and normalized email of the signed-in account; null while signed out.
+  /// Display name of the signed-in account; null while signed out.
   String? accountName;
-  String? accountEmail;
-  AccountSettings? accountSettings;
   String serverUrl;
   ThemeMode themeMode;
   List<Item> items;
@@ -100,29 +92,12 @@ class AppState extends ChangeNotifier {
 
   ApiClient get api => ApiClient(serverUrl);
 
-  String get _settingsKey => 'settings_${accountEmail ?? 'default'}';
-
-  List<String> get categoryChoices =>
-      accountSettings?.categoryChoices ?? defaultCategoryChoices;
-
-  void _saveAccountSettings() {
-    final settings = accountSettings;
-    if (settings == null) return;
-    _prefs.setString(_settingsKey, jsonEncode(settings.toJson()));
-  }
-
   Future<void> refresh() async {
     busy = true;
     error = null;
     notifyListeners();
     try {
       final config = await api.config();
-      if (accountSettings == null &&
-          config.containsKey('budget') &&
-          config.containsKey('savings_goal')) {
-        accountSettings = AccountSettings.fromJson(config);
-        _saveAccountSettings();
-      }
       report = items.isEmpty
           ? null
           : await api.analyze(
@@ -130,7 +105,6 @@ class AppState extends ChangeNotifier {
               today,
               answers: clarificationAnswers,
               pastMonths: pastMonths,
-              settings: accountSettings,
             );
       if (report != null) _rememberMonth(report!);
       month = report?.month ?? config['month'] as String;
@@ -141,12 +115,7 @@ class AppState extends ChangeNotifier {
         clarificationAnswers = [];
         _saveAnswers();
         try {
-          report = await api.analyze(
-            items,
-            today,
-            pastMonths: pastMonths,
-            settings: accountSettings,
-          );
+          report = await api.analyze(items, today, pastMonths: pastMonths);
           month = report!.month;
           error = 'An old saved answer expired. Please review the current questions.';
         } on ApiException catch (retryError) {
@@ -285,7 +254,6 @@ class AppState extends ChangeNotifier {
         today,
         nextAnswers,
         pastMonths: pastMonths,
-        settings: accountSettings,
       );
       month = report!.month;
       clarificationAnswers = nextAnswers;
@@ -313,261 +281,18 @@ class AppState extends ChangeNotifier {
 
   /// Signs in, or creates the account first when [name] is given. Throws [ApiException].
   Future<void> signIn(String email, String password, {String? name}) async {
-    final normalizedEmail = email.trim().toLowerCase();
     accountName = name == null
         ? await api.signIn(email, password)
         : await api.signUp(name, email, password);
-    accountEmail = normalizedEmail;
     _prefs.setString('accountName', accountName!);
-    _prefs.setString('accountEmail', normalizedEmail);
-    accountSettings = _readAccountSettings(_prefs, _settingsKey);
     recordDailyVisit();
-    refresh();
+    notifyListeners();
   }
 
   void signOut() {
     accountName = null;
-    accountEmail = null;
-    accountSettings = null;
     _prefs.remove('accountName');
-    _prefs.remove('accountEmail');
     notifyListeners();
-  }
-
-  Future<void> updateSavingsGoal(int goal) async {
-    if (goal < 0) throw ArgumentError('Savings goal must be non-negative.');
-    final current = accountSettings;
-    if (current == null) return;
-    accountSettings = current.copyWith(savingsGoal: goal);
-    _saveAccountSettings();
-    if (items.isNotEmpty) {
-      await refresh();
-    } else {
-      notifyListeners();
-    }
-  }
-
-  Future<void> addCategory({
-    required String name,
-    required int limit,
-    required String priority,
-    required List<String> keywords,
-  }) async {
-    final trimmed = name.trim();
-    final current = accountSettings;
-    if (current == null) return;
-    _validateCategoryName(trimmed, current.budget.keys);
-    if (limit <= 0) throw ArgumentError('Monthly limit must be greater than 0.');
-
-    final nextBudget = {...current.budget, trimmed: limit};
-    final nextPriority = {...current.priority, trimmed: priority};
-    final nextKeywords = {
-      ...current.keywords,
-      trimmed: _normalizeKeywords(keywords),
-    };
-    accountSettings = current.copyWith(
-      budget: nextBudget,
-      priority: nextPriority,
-      keywords: nextKeywords,
-    );
-    _saveAccountSettings();
-    if (items.isNotEmpty) {
-      await refresh();
-    } else {
-      notifyListeners();
-    }
-  }
-
-  Future<void> updateCategory({
-    required String oldName,
-    required String newName,
-    required int limit,
-    required String priority,
-    required List<String> keywords,
-    Map<String, String>? subPriorities,
-    Map<String, List<String>>? subKeywords,
-  }) async {
-    final current = accountSettings;
-    if (current == null || !current.budget.containsKey(oldName)) return;
-    final trimmed = newName.trim();
-    if (oldName.toLowerCase() == 'other' && trimmed.toLowerCase() != 'other') {
-      throw ArgumentError('The Other category cannot be renamed.');
-    }
-    _validateCategoryName(
-      trimmed,
-      current.budget.keys.where((k) => k != oldName),
-    );
-    if (limit <= 0) throw ArgumentError('Monthly limit must be greater than 0.');
-
-    final nextBudget = <String, int>{};
-    for (final entry in current.budget.entries) {
-      nextBudget[entry.key == oldName ? trimmed : entry.key] =
-          entry.key == oldName ? limit : entry.value;
-    }
-
-    final oldPrefix = '${oldName.toLowerCase()}/';
-    final nextPriority = <String, String>{};
-    for (final entry in current.priority.entries) {
-      if (entry.key == oldName) continue;
-      if (entry.key.toLowerCase().startsWith(oldPrefix)) {
-        final sub = entry.key.substring(oldPrefix.length);
-        nextPriority['$trimmed/$sub'] = subPriorities?[sub] ?? entry.value;
-      } else {
-        nextPriority[entry.key] = entry.value;
-      }
-    }
-    if (subPriorities != null) {
-      for (final entry in subPriorities.entries) {
-        nextPriority['$trimmed/${entry.key}'] = entry.value;
-      }
-    }
-    nextPriority[trimmed] = priority;
-
-    final nextKeywords = <String, List<String>>{};
-    for (final entry in current.keywords.entries) {
-      if (entry.key == oldName) continue;
-      if (entry.key.toLowerCase().startsWith(oldPrefix)) {
-        final sub = entry.key.substring(oldPrefix.length);
-        nextKeywords['$trimmed/$sub'] = _normalizeKeywords(
-          subKeywords?[sub] ?? entry.value,
-        );
-      } else {
-        nextKeywords[entry.key] = entry.value;
-      }
-    }
-    if (subKeywords != null) {
-      for (final entry in subKeywords.entries) {
-        nextKeywords['$trimmed/${entry.key}'] = _normalizeKeywords(entry.value);
-      }
-    }
-    nextKeywords[trimmed] = _normalizeKeywords(keywords);
-
-    if (oldName != trimmed) {
-      _migrateCategoryReferences(oldName, trimmed);
-    }
-
-    accountSettings = current.copyWith(
-      budget: nextBudget,
-      priority: nextPriority,
-      keywords: nextKeywords,
-    );
-    _saveAccountSettings();
-    if (items.isNotEmpty) {
-      await refresh();
-    } else {
-      notifyListeners();
-    }
-  }
-
-  Future<void> deleteCategory(String name) async {
-    final current = accountSettings;
-    if (current == null || !current.budget.containsKey(name)) return;
-    if (name.toLowerCase() == 'other') {
-      throw ArgumentError('The Other category cannot be deleted.');
-    }
-
-    final prefix = '${name.toLowerCase()}/';
-    final nextBudget = {...current.budget}..remove(name);
-    final nextPriority = {
-      for (final e in current.priority.entries)
-        if (e.key != name && !e.key.toLowerCase().startsWith(prefix))
-          e.key: e.value,
-    };
-    final nextKeywords = {
-      for (final e in current.keywords.entries)
-        if (e.key != name && !e.key.toLowerCase().startsWith(prefix))
-          e.key: e.value,
-    };
-
-    _migrateCategoryReferences(name, 'Other', stripSubcategory: true);
-
-    accountSettings = current.copyWith(
-      budget: nextBudget,
-      priority: nextPriority,
-      keywords: nextKeywords,
-    );
-    _saveAccountSettings();
-    if (items.isNotEmpty) {
-      await refresh();
-    } else {
-      notifyListeners();
-    }
-  }
-
-  Future<void> resetAccountSettings() async {
-    _prefs.remove(_settingsKey);
-    accountSettings = null;
-    await refresh();
-  }
-
-  void _migrateCategoryReferences(
-    String oldName,
-    String newName, {
-    bool stripSubcategory = false,
-  }) {
-    final oldLower = oldName.toLowerCase();
-    final oldPrefix = '$oldLower/';
-    var answersChanged = false;
-    final nextAnswers = <ClarificationAnswer>[];
-    for (final a in clarificationAnswers) {
-      if (a.kind == 'unknown_category') {
-        final ansLower = a.answer.toLowerCase();
-        if (ansLower == oldLower) {
-          nextAnswers.add(ClarificationAnswer(
-            kind: a.kind,
-            transactionId: a.transactionId,
-            answer: newName,
-          ));
-          answersChanged = true;
-          continue;
-        }
-        if (ansLower.startsWith(oldPrefix)) {
-          final sub = a.answer.substring(oldPrefix.length);
-          nextAnswers.add(ClarificationAnswer(
-            kind: a.kind,
-            transactionId: a.transactionId,
-            answer: stripSubcategory ? newName : '$newName/$sub',
-          ));
-          answersChanged = true;
-          continue;
-        }
-      }
-      nextAnswers.add(a);
-    }
-    if (answersChanged) {
-      clarificationAnswers = nextAnswers;
-      _saveAnswers();
-    }
-
-    if (!stripSubcategory) {
-      var totalsChanged = false;
-      final nextTotals = <String, Map<String, int>>{};
-      for (final monthEntry in monthTotals.entries) {
-        final updatedMonth = <String, int>{};
-        for (final catEntry in monthEntry.value.entries) {
-          final key = catEntry.key;
-          final keyLower = key.toLowerCase();
-          if (keyLower == oldLower) {
-            updatedMonth[newName] =
-                (updatedMonth[newName] ?? 0) + catEntry.value;
-            totalsChanged = true;
-          } else if (keyLower.startsWith(oldPrefix)) {
-            final sub = key.substring(oldPrefix.length);
-            final mapped = '$newName/$sub';
-            updatedMonth[mapped] =
-                (updatedMonth[mapped] ?? 0) + catEntry.value;
-            totalsChanged = true;
-          } else {
-            updatedMonth[key] = catEntry.value;
-          }
-        }
-        nextTotals[monthEntry.key] = updatedMonth;
-      }
-      if (totalsChanged) {
-        monthTotals = nextTotals;
-        _saveMonthTotals();
-      }
-    }
   }
 
   void finishOnboarding(bool done) {
@@ -649,38 +374,4 @@ List<double> _readJarPercentages(SharedPreferences prefs) {
   final percentages = [for (final value in values) value!];
   final total = percentages.fold<double>(0, (sum, value) => sum + value);
   return (total - 100).abs() <= 0.01 ? percentages : defaults;
-}
-
-AccountSettings? _readAccountSettings(SharedPreferences prefs, String key) {
-  final raw = prefs.getString(key);
-  if (raw == null || raw.isEmpty) return null;
-  try {
-    return AccountSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-  } catch (_) {
-    return null;
-  }
-}
-
-void _validateCategoryName(String name, Iterable<String> existing) {
-  final lower = name.toLowerCase();
-  if (name.isEmpty ||
-      name.contains('/') ||
-      lower == 'income' ||
-      lower == 'transfer') {
-    throw ArgumentError('Enter a valid category name (cannot be Income, Transfer, or contain /).');
-  }
-  if (existing.any((c) => c.toLowerCase() == lower)) {
-    throw ArgumentError('A category named "$name" already exists.');
-  }
-}
-
-List<String> _normalizeKeywords(List<String> raw) {
-  final seen = <String>[];
-  for (final word in raw) {
-    final cleaned = word.trim().toLowerCase();
-    if (cleaned.isNotEmpty && !seen.contains(cleaned)) {
-      seen.add(cleaned);
-    }
-  }
-  return seen;
 }

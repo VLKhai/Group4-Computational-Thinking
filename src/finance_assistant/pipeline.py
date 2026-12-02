@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import date
@@ -102,15 +101,9 @@ def preview(
     return result
 
 
-def remember_category(
-    merchant: str,
-    category: str,
-    history: dict[str, str] | None = None,
-    valid_categories: Sequence[str] | None = None,
-    valid_subcategories: Mapping[str, Sequence[str]] | None = None,
-) -> str:
+def remember_category(merchant: str, category: str, history: dict[str, str] | None = None) -> str:
     """Save the user's category for a merchant, as answering an unknown_category question does."""
-    key = canonical_category(category, valid_categories, valid_subcategories)
+    key = canonical_category(category)
     if key is None or not normalize_text(merchant):
         raise ValueError("Choose a valid category for a named merchant.")
     persist = history is None
@@ -234,8 +227,6 @@ def answer_question(
     budget: dict[str, int],
     prefs: Preferences,
     history: dict[str, str] | None = None,
-    valid_categories: Sequence[str] | None = None,
-    valid_subcategories: Mapping[str, Sequence[str]] | None = None,
 ) -> Report:
     """Apply a valid reply, close that question, and rebuild totals and advice."""
     persist_history = history is None
@@ -243,7 +234,7 @@ def answer_question(
     tx = next((r for r in report.transactions if r.id == question.transaction_id), None)
     if tx is None:
         raise ValueError("This question is not linked to a transaction.")
-    apply_answer(tx, question, answer, history, valid_categories, valid_subcategories)
+    apply_answer(tx, question, answer, history)
     if persist_history and question.kind == "unknown_category":
         save_history(history)
     open_questions = [q for q in report.questions if q is not question]
