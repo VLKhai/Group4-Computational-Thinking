@@ -14,7 +14,7 @@ import os
 import re
 import tempfile
 from collections import defaultdict
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
@@ -56,6 +56,8 @@ if os.getenv("TESSERACT_CMD"):
 SAMPLE_TODAY = date(2026, 10, 20)
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 IMAGE_SUFFIXES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
+MAX_VND = 10_000_000_000
+CategoryName = Literal["Food", "Transport", "Education", "Entertainment", "Shopping", "Other"]
 
 app = FastAPI(title="Smart Personal Finance Assistant")
 # `flutter run -d chrome` serves the app from a random localhost port.
@@ -82,6 +84,12 @@ class AnalyzeRequest(BaseModel):
     past_months: dict[str, list[Annotated[int, Field(ge=0)]]] = Field(
         default_factory=dict, max_length=20
     )
+    # The user's own limits and goal, set in the app. A category left out keeps the
+    # configured limit; a missing goal keeps the configured goal.
+    budget: dict[CategoryName, Annotated[int, Field(gt=0, le=MAX_VND)]] = Field(
+        default_factory=dict
+    )
+    savings_goal: Annotated[int, Field(ge=0, le=MAX_VND)] | None = None
 
 
 class ClarificationAnswer(BaseModel):
@@ -145,8 +153,13 @@ def _analyze(
     trace: list[dict] | None = None,
     answers: list[ClarificationAnswer] | None = None,
     past_months: dict[str, list[int]] | None = None,
+    user_budget: dict[str, int] | None = None,
+    savings_goal: int | None = None,
 ) -> Report:
     budget, prefs = load_user()
+    budget = {**budget, **(user_budget or {})}
+    if savings_goal is not None:
+        prefs = replace(prefs, savings_goal=savings_goal)
     report = run(items, budget, prefs, load_keywords(), today=today, trace=trace,
                  past_months=past_months)
     for saved in answers or []:
@@ -254,7 +267,8 @@ def get_sample() -> dict:
 def analyze(request: AnalyzeRequest) -> dict:
     items = [(i.channel, i.content) for i in request.items]
     today = request.today or date.today()
-    report = _analyze(items, today, answers=request.answers, past_months=request.past_months)
+    report = _analyze(items, today, answers=request.answers, past_months=request.past_months,
+                      user_budget=request.budget, savings_goal=request.savings_goal)
     return _serialize(report, today)
 
 
@@ -279,7 +293,8 @@ def answer(request: AnswerRequest) -> dict:
     """Rebuild the report from its inputs and apply the saved clarification answers."""
     items = [(i.channel, i.content) for i in request.items]
     today = request.today or date.today()
-    report = _analyze(items, today, answers=request.answers, past_months=request.past_months)
+    report = _analyze(items, today, answers=request.answers, past_months=request.past_months,
+                      user_budget=request.budget, savings_goal=request.savings_goal)
     return _serialize(report, today)
 
 
