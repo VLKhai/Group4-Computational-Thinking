@@ -4,6 +4,7 @@ import '../format.dart';
 import '../reminders.dart';
 import '../state.dart';
 import '../theme.dart';
+import 'categories.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -24,6 +25,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
+    final settings = state.accountSettings;
+    final totalBudget =
+        settings?.budget.values.fold<int>(0, (sum, value) => sum + value) ?? 0;
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
@@ -40,6 +44,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 },
                 child: const Text('Sign out'),
               ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.savings_rounded),
+                  title: const Text('Monthly savings goal'),
+                  subtitle: Text(
+                    settings == null
+                        ? 'Connect to server to load defaults'
+                        : vnd(settings.savingsGoal),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => settings == null
+                      ? state.refresh()
+                      : _editSavingsGoal(context, state, settings.savingsGoal),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.category_rounded),
+                  title: const Text('Category budgets & priorities'),
+                  subtitle: Text(
+                    settings == null
+                        ? 'Connect to server to load defaults'
+                        : '${settings.budget.length} categories · Total ${vnd(totalBudget)}',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const CategoriesScreen()),
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 18),
@@ -186,4 +224,111 @@ class _SettingsScreenState extends State<SettingsScreen> {
 bool _unread(AppState state, int index) {
   final routes = state.report?.routes;
   return routes != null && index < routes.length && routes[index].used == null;
+}
+
+Future<void> _editSavingsGoal(
+  BuildContext context,
+  AppState state,
+  int current,
+) async {
+  final nextGoal = await showDialog<int>(
+    context: context,
+    builder: (_) => _EditSavingsGoalDialog(initialGoal: current),
+  );
+  if (nextGoal != null) {
+    await state.updateSavingsGoal(nextGoal);
+  }
+}
+
+class _EditSavingsGoalDialog extends StatefulWidget {
+  const _EditSavingsGoalDialog({required this.initialGoal});
+
+  final int initialGoal;
+
+  @override
+  State<_EditSavingsGoalDialog> createState() => _EditSavingsGoalDialogState();
+}
+
+class _EditSavingsGoalDialogState extends State<_EditSavingsGoalDialog> {
+  late final _controller = TextEditingController(text: widget.initialGoal.toString());
+  String? _validationError;
+
+  static const _presets = [
+    (0, '0 ₫'),
+    (500000, '500k'),
+    (1000000, '1M'),
+    (2000000, '2M'),
+    (5000000, '5M'),
+  ];
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final parsed = int.tryParse(
+      _controller.text.replaceAll(RegExp(r'[,.\s]'), ''),
+    );
+    if (parsed == null || parsed < 0) {
+      setState(() => _validationError = 'Enter 0 or a positive amount');
+      return;
+    }
+    Navigator.pop(context, parsed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Monthly savings goal'),
+      content: SizedBox(
+        width: 340,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: _controller,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: 'Target savings (VND)',
+                errorText: _validationError,
+              ),
+              onChanged: (_) {
+                if (_validationError != null) {
+                  setState(() => _validationError = null);
+                }
+              },
+              onSubmitted: (_) => _submit(),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final (amount, label) in _presets)
+                  ActionChip(
+                    label: Text(label),
+                    onPressed: () {
+                      _controller.text = amount.toString();
+                      if (_validationError != null) {
+                        setState(() => _validationError = null);
+                      }
+                    },
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(onPressed: _submit, child: const Text('Save')),
+      ],
+    );
+  }
 }

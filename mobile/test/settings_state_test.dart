@@ -1,8 +1,11 @@
 import 'dart:convert';
 
 import 'package:finance_assistant/api.dart';
+import 'package:finance_assistant/screens/categories.dart';
+import 'package:finance_assistant/screens/settings.dart';
 import 'package:finance_assistant/state.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Map<String, dynamic> _sampleSettingsJson({int goal = 500000}) => {
@@ -88,5 +91,63 @@ void main() {
       () => state.updateCategorySettings(category: 'Transport', limit: 0),
       throwsArgumentError,
     );
+  });
+
+  testWidgets('SettingsScreen edits monthly savings goal via dialog', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'accountName': 'Alice',
+      'accountEmail': 'alice@example.com',
+      'settings_alice@example.com': jsonEncode(_sampleSettingsJson(goal: 500000)),
+    });
+    final state = AppState.fromPrefs(await SharedPreferences.getInstance());
+
+    await tester.pumpWidget(
+      AppScope(notifier: state, child: const MaterialApp(home: SettingsScreen())),
+    );
+    expect(find.text('Monthly savings goal'), findsOneWidget);
+    expect(find.text('500,000 ₫'), findsOneWidget);
+
+    await tester.tap(find.text('Monthly savings goal'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('1M'));
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(state.accountSettings!.savingsGoal, 1000000);
+    expect(find.text('1,000,000 ₫'), findsOneWidget);
+  });
+
+  testWidgets('CategoriesScreen edits budget limit and category priorities', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'accountName': 'Alice',
+      'accountEmail': 'alice@example.com',
+      'settings_alice@example.com': jsonEncode(_sampleSettingsJson()),
+    });
+    final state = AppState.fromPrefs(await SharedPreferences.getInstance());
+
+    await tester.pumpWidget(
+      AppScope(notifier: state, child: const MaterialApp(home: CategoriesScreen())),
+    );
+    expect(find.text('Transport'), findsOneWidget);
+
+    await tester.tap(find.text('Transport'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), '450000');
+    await tester.tap(find.text('Low'));
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(state.accountSettings!.budget['Transport'], 450000);
+    expect(state.accountSettings!.priority['Transport'], 'Low');
+
+    await tester.tap(find.text('Food'));
+    await tester.pumpAndSettle();
+    expect(find.text('Meals'), findsOneWidget);
+    expect(find.text('Coffee'), findsOneWidget);
+    expect(find.text('Delivery'), findsOneWidget);
   });
 }

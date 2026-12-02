@@ -227,7 +227,11 @@ def test_analyze_respects_goal_budget_and_priority_overrides():
     assert any("Transport (low priority)" in line for line in data["advice"])
 
 
-def test_answer_respects_settings_override():
+def test_answer_respects_settings_override(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "finance_assistant.config.HISTORY_PATH",
+        tmp_path / "classification_history.json",
+    )
     response = client.post(
         "/api/answer",
         json={
