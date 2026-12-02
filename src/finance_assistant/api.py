@@ -29,7 +29,14 @@ from pydantic import BaseModel, Field
 from finance_assistant.accounts import create_account, sign_in
 from finance_assistant.config import load_keywords, load_user
 from finance_assistant.logic.forecast import spending_by_key
-from finance_assistant.models import Source, TxStatus, TxType
+from finance_assistant.models import (
+    CATEGORIES,
+    FOOD_SUBCATEGORIES,
+    Preferences,
+    Source,
+    TxStatus,
+    TxType,
+)
 from finance_assistant.pipeline import (
     Report,
     answer_question,
@@ -74,6 +81,12 @@ class Item(BaseModel):
     content: str = Field(min_length=1, max_length=1000)
 
 
+class UserSettingsOverride(BaseModel):
+    savings_goal: int | None = Field(default=None, ge=0)
+    budget: dict[str, Annotated[int, Field(gt=0)]] | None = Field(default=None, max_length=20)
+    priority: dict[str, Literal["Essential", "Low"]] | None = Field(default=None, max_length=30)
+
+
 class AnalyzeRequest(BaseModel):
     items: list[Item] = Field(min_length=1, max_length=500)
     today: date | None = None
@@ -82,6 +95,7 @@ class AnalyzeRequest(BaseModel):
     past_months: dict[str, list[Annotated[int, Field(ge=0)]]] = Field(
         default_factory=dict, max_length=20
     )
+    settings: UserSettingsOverride | None = None
 
 
 class ClarificationAnswer(BaseModel):
@@ -139,14 +153,64 @@ def _serialize(report: Report, today: date) -> dict:
     }
 
 
+_ALLOWED_BUDGET_KEYS = {c.casefold(): c for c in CATEGORIES}
+_ALLOWED_PRIORITY_KEYS = {
+    **_ALLOWED_BUDGET_KEYS,
+    **{f"food/{s.casefold()}": f"Food/{s}" for s in FOOD_SUBCATEGORIES},
+}
+
+
+def _resolve_user_config(
+    settings: UserSettingsOverride | None,
+) -> tuple[dict[str, int], Preferences]:
+    budget, prefs = load_user()
+    if settings is None:
+        return budget, prefs
+
+    if settings.budget is not None:
+        merged_budget = dict(budget)
+        for key, limit in settings.budget.items():
+            canonical = _ALLOWED_BUDGET_KEYS.get(key.strip().casefold())
+            if canonical is None:
+                raise HTTPException(
+                    status_code=422,
+                    detail={"message": f"Unknown category in budget: '{key}'."},
+                )
+            merged_budget[canonical] = limit
+        budget = merged_budget
+
+    priority = prefs.priority
+    if settings.priority is not None:
+        merged_priority = dict(priority)
+        for key, level in settings.priority.items():
+            canonical = _ALLOWED_PRIORITY_KEYS.get(key.strip().casefold())
+            if canonical is None:
+                raise HTTPException(
+                    status_code=422,
+                    detail={"message": f"Unknown category in priority: '{key}'."},
+                )
+            merged_priority[canonical] = level
+        priority = merged_priority
+
+    savings_goal = (
+        settings.savings_goal if settings.savings_goal is not None else prefs.savings_goal
+    )
+    return budget, Preferences(
+        savings_goal=savings_goal,
+        priority=priority,
+        own_accounts=prefs.own_accounts,
+    )
+
+
 def _analyze(
     items: list[tuple[str, str]],
     today: date,
     trace: list[dict] | None = None,
     answers: list[ClarificationAnswer] | None = None,
     past_months: dict[str, list[int]] | None = None,
+    settings: UserSettingsOverride | None = None,
 ) -> Report:
-    budget, prefs = load_user()
+    budget, prefs = _resolve_user_config(settings)
     report = run(items, budget, prefs, load_keywords(), today=today, trace=trace,
                  past_months=past_months)
     for saved in answers or []:
@@ -236,7 +300,12 @@ def signin(request: SignInRequest) -> dict:
 def get_config() -> dict:
     budget, prefs = load_user()
     month = date.today().isoformat()[:7]
-    return {"month": month, "budget": budget, "savings_goal": prefs.savings_goal}
+    return {
+        "month": month,
+        "budget": budget,
+        "savings_goal": prefs.savings_goal,
+        "priority": prefs.priority,
+    }
 
 
 @app.get("/api/sample")
@@ -254,7 +323,13 @@ def get_sample() -> dict:
 def analyze(request: AnalyzeRequest) -> dict:
     items = [(i.channel, i.content) for i in request.items]
     today = request.today or date.today()
-    report = _analyze(items, today, answers=request.answers, past_months=request.past_months)
+    report = _analyze(
+        items,
+        today,
+        answers=request.answers,
+        past_months=request.past_months,
+        settings=request.settings,
+    )
     return _serialize(report, today)
 
 
@@ -279,7 +354,13 @@ def answer(request: AnswerRequest) -> dict:
     """Rebuild the report from its inputs and apply the saved clarification answers."""
     items = [(i.channel, i.content) for i in request.items]
     today = request.today or date.today()
-    report = _analyze(items, today, answers=request.answers, past_months=request.past_months)
+    report = _analyze(
+        items,
+        today,
+        answers=request.answers,
+        past_months=request.past_months,
+        settings=request.settings,
+    )
     return _serialize(report, today)
 
 

@@ -192,3 +192,83 @@ def test_every_scenario_runs_and_traces_all_stages(scenario):
         "A-B1 Read + normalise", "B2 Dedup", "B3 Transfers", "B4 Classify",
     ]
     assert all(isinstance(c["passed"], bool) for c in data["checks"])
+
+
+def test_config_returns_priority():
+    data = client.get("/api/config").json()
+    assert "budget" in data
+    assert "savings_goal" in data
+    assert "priority" in data
+
+
+def test_analyze_respects_goal_budget_and_priority_overrides():
+    response = client.post(
+        "/api/analyze",
+        json={
+            "items": [
+                {"channel": "manual", "content": "01/10 | +3000000 | salary"},
+                {"channel": "manual", "content": "05/10 | 250000 | xang"},
+            ],
+            "today": "2026-10-20",
+            "settings": {
+                "savings_goal": 2_800_000,
+                "budget": {"Transport": 200_000},
+                "priority": {"Transport": "Low"},
+            },
+        },
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["summary"]["savings_goal"] == 2_800_000
+    assert data["summary"]["goal_achieved"] is False
+    transport = next(b for b in data["budget"] if b["category"] == "Transport")
+    assert transport["limit"] == 200_000
+    assert transport["level"] == "Over budget"
+    assert any("Transport (low priority)" in line for line in data["advice"])
+
+
+def test_answer_respects_settings_override():
+    response = client.post(
+        "/api/answer",
+        json={
+            "items": [{"channel": "manual", "content": "05/10 | 400000 | quan moi"}],
+            "today": "2026-10-20",
+            "answers": [
+                {"kind": "unknown_category", "transaction_id": "T01", "answer": "Education"}
+            ],
+            "settings": {
+                "savings_goal": 1_000_000,
+                "budget": {"Education": 300_000},
+                "priority": {"Education": "Low"},
+            },
+        },
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["summary"]["savings_goal"] == 1_000_000
+    edu = next(b for b in data["budget"] if b["category"] == "Education")
+    assert edu["limit"] == 300_000
+    assert edu["level"] == "Over budget"
+    assert any("Education (low priority)" in line for line in data["advice"])
+
+
+def test_analyze_rejects_unknown_category_override():
+    res_budget = client.post(
+        "/api/analyze",
+        json={
+            "items": [{"channel": "manual", "content": "05/10 | 50k | test"}],
+            "today": "2026-10-20",
+            "settings": {"budget": {"Pets": 100_000}},
+        },
+    )
+    assert res_budget.status_code == 422
+
+    res_priority = client.post(
+        "/api/analyze",
+        json={
+            "items": [{"channel": "manual", "content": "05/10 | 50k | test"}],
+            "today": "2026-10-20",
+            "settings": {"priority": {"Pets": "Low"}},
+        },
+    )
+    assert res_priority.status_code == 422

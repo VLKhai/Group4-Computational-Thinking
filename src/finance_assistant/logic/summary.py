@@ -17,6 +17,8 @@ from finance_assistant.models import (
 
 def category_level(spent: int, limit: int) -> BudgetLevel:
     """OK (< 80%), Warning (80–100%), Over budget (> 100%)."""
+    if limit <= 0:
+        return BudgetLevel.OVER if spent > 0 else BudgetLevel.OK
     p = spent / limit
     if p < 0.80:
         return BudgetLevel.OK
@@ -42,7 +44,12 @@ def budget_status(
     statuses = []
     for c, limit in budget.items():
         level = category_level(spent[c], limit)
-        status = CategoryStatus(c, spent[c], limit, round(spent[c] / limit * 100, 1), level)
+        percent = (
+            round(spent[c] / limit * 100, 1)
+            if limit > 0
+            else (100.0 if spent[c] > 0 else 0.0)
+        )
+        status = CategoryStatus(c, spent[c], limit, percent, level)
         if today is not None:
             # Income arrives once a month, so a steady pace spends limit * day / days_in_month.
             days = monthrange(today.year, today.month)[1]
