@@ -204,9 +204,14 @@ def _read_with_groq(
 ) -> Draft | None:
     """Use Qwen vision to extract fields from a difficult receipt image.
 
+    This cloud fallback is disabled unless GROQ_RECEIPT_FALLBACK is explicitly enabled.
     When a key is rate-limited or rejected, the next backup key is tried, so a busy free
     tier does not stop receipt reading.
     """
+    enabled = os.getenv("GROQ_RECEIPT_FALLBACK", "").strip().lower()
+    if enabled not in {"1", "true", "yes"}:
+        return None
+
     keys = _groq_keys()
     if not keys:
         return None

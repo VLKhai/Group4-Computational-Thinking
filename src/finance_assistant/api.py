@@ -319,12 +319,12 @@ async def receipt(file: UploadFile) -> dict:
                 detail={"message": "The uploaded file is not a valid readable image."},
             ) from exc
         except (pytesseract.TesseractNotFoundError, pytesseract.TesseractError) as exc:
-            # Only reached when Tesseract is missing AND the Groq vision call gave nothing.
             raise HTTPException(
                 status_code=503,
-                detail={"message": "The receipt could not be read right now: the vision model "
-                        "did not answer (busy, or GROQ_API_KEY missing in .env) and Tesseract is "
-                        "not installed. Try again in a minute or enter it by hand."},
+                detail={"message": "Receipt reading needs Tesseract with Vietnamese language "
+                        "data. Install it or enter the receipt by hand. You can also explicitly "
+                        "enable the optional Groq fallback with GROQ_RECEIPT_FALLBACK=true and "
+                        "a GROQ_API_KEY; this sends receipt images to that service."},
             ) from exc
     return {
         "amount": draft.amount,

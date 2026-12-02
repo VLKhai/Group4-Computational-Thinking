@@ -50,7 +50,8 @@ Each use case is a test scenario. "Capability" maps to the course requirements
 - Languages: Vietnamese (with or without accents) and English.
 - Six fixed categories (Food with Meals / Coffee / Delivery, Transport, Education, Entertainment, Shopping, Other).
 - Every number shown to the user is computed by deterministic code.
-- Personal data stays local; no cloud AI service is used (ADR 0005).
+- Receipt and speech processing are local by default. An optional Groq receipt fallback is
+  available only when explicitly enabled; enabling it sends receipt images to Groq.
 - Runs on a student laptop; free/offline tools first (Tesseract, Vosk/Whisper).
 
 ## Success criteria

@@ -11,19 +11,22 @@ local. R4 asks for at least one justified AI/ML capability, not specifically an 
 
 ## Decision
 
-- The AI capabilities are OCR for images and speech-to-text for voice, running without a paid
-  service.
+- By default, OCR for images and speech-to-text for voice run locally without a paid service.
 - A low-confidence or unreadable image asks the user to retake or enter it. An unknown merchant
   asks the user for a category, and the choice is remembered.
+- An optional Groq vision fallback is available for receipts only. It is disabled unless
+  `GROQ_RECEIPT_FALLBACK=true` is set; enabling it sends receipt images to Groq.
 - Advice sentences come from templates.
 - A local model through Ollama may be tried only after OCR works, and only kept if measured as
   better than OCR alone.
 
-Alternatives considered: the Claude API (paid), a free tier from a cloud provider (data leaves the
-device, quota could affect the demo), and Ollama as the main path (depends on each machine).
+Alternatives considered: the Claude API (paid), a cloud free tier as the default path (receipt
+data leaves the machine and quota could affect the demo), and Ollama as the main path (depends on
+each machine). The optional Groq fallback is an explicit override, not part of the default path.
 
 ## Consequences
 
-- No cost, no API key and no network dependency for AI during the demo.
+- The default demo has no API key or network dependency for AI. Groq use requires explicit
+  configuration and sends receipt images outside the machine running the API.
 - Receipt data stays on the machine running the API.
 - Hard images need more manual entry. Report this limitation with numbers from the evaluation.
