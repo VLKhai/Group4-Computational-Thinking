@@ -10,6 +10,7 @@ class AppState extends ChangeNotifier {
   AppState._(this._prefs)
     : onboarded = _prefs.getBool('onboarded') ?? false,
       accountName = _prefs.getString('accountName'),
+      accountEmail = _prefs.getString('accountEmail'),
       serverUrl = _prefs.getString('serverUrl') ?? defaultServerUrl(),
       today = _prefs.getString('today') ?? isoDate(DateTime.now()),
       themeMode = ThemeMode.values[_prefs.getInt('themeMode') ?? 0],
@@ -28,7 +29,12 @@ class AppState extends ChangeNotifier {
       items = [
         for (final raw in _prefs.getStringList('items') ?? const <String>[])
           Item.fromJson(jsonDecode(raw)),
-      ];
+      ] {
+    accountSettings = _readAccountSettings(_prefs, _settingsKey);
+  }
+
+  /// Creates an [AppState] backed by [prefs] without firing an initial network refresh.
+  static AppState fromPrefs(SharedPreferences prefs) => AppState._(prefs);
 
   static Future<AppState> load() async {
     final state = AppState._(await SharedPreferences.getInstance());
@@ -41,8 +47,10 @@ class AppState extends ChangeNotifier {
 
   bool onboarded;
 
-  /// Display name of the signed-in account; null while signed out.
+  /// Display name and normalized email of the signed-in account; null while signed out.
   String? accountName;
+  String? accountEmail;
+  AccountSettings? accountSettings;
   String serverUrl;
   ThemeMode themeMode;
   List<Item> items;
@@ -92,12 +100,26 @@ class AppState extends ChangeNotifier {
 
   ApiClient get api => ApiClient(serverUrl);
 
+  String get _settingsKey => 'settings_${accountEmail ?? 'default'}';
+
+  void _saveAccountSettings() {
+    final settings = accountSettings;
+    if (settings == null) return;
+    _prefs.setString(_settingsKey, jsonEncode(settings.toJson()));
+  }
+
   Future<void> refresh() async {
     busy = true;
     error = null;
     notifyListeners();
     try {
       final config = await api.config();
+      if (accountSettings == null &&
+          config.containsKey('budget') &&
+          config.containsKey('savings_goal')) {
+        accountSettings = AccountSettings.fromJson(config);
+        _saveAccountSettings();
+      }
       report = items.isEmpty
           ? null
           : await api.analyze(
@@ -105,6 +127,7 @@ class AppState extends ChangeNotifier {
               today,
               answers: clarificationAnswers,
               pastMonths: pastMonths,
+              settings: accountSettings,
             );
       if (report != null) _rememberMonth(report!);
       month = report?.month ?? config['month'] as String;
@@ -115,7 +138,12 @@ class AppState extends ChangeNotifier {
         clarificationAnswers = [];
         _saveAnswers();
         try {
-          report = await api.analyze(items, today, pastMonths: pastMonths);
+          report = await api.analyze(
+            items,
+            today,
+            pastMonths: pastMonths,
+            settings: accountSettings,
+          );
           month = report!.month;
           error = 'An old saved answer expired. Please review the current questions.';
         } on ApiException catch (retryError) {
@@ -254,6 +282,7 @@ class AppState extends ChangeNotifier {
         today,
         nextAnswers,
         pastMonths: pastMonths,
+        settings: accountSettings,
       );
       month = report!.month;
       clarificationAnswers = nextAnswers;
@@ -281,18 +310,80 @@ class AppState extends ChangeNotifier {
 
   /// Signs in, or creates the account first when [name] is given. Throws [ApiException].
   Future<void> signIn(String email, String password, {String? name}) async {
+    final normalizedEmail = email.trim().toLowerCase();
     accountName = name == null
         ? await api.signIn(email, password)
         : await api.signUp(name, email, password);
+    accountEmail = normalizedEmail;
     _prefs.setString('accountName', accountName!);
+    _prefs.setString('accountEmail', normalizedEmail);
+    accountSettings = _readAccountSettings(_prefs, _settingsKey);
     recordDailyVisit();
-    notifyListeners();
+    refresh();
   }
 
   void signOut() {
     accountName = null;
+    accountEmail = null;
+    accountSettings = null;
     _prefs.remove('accountName');
+    _prefs.remove('accountEmail');
     notifyListeners();
+  }
+
+  Future<void> updateSavingsGoal(int goal) async {
+    if (goal < 0) throw ArgumentError('Savings goal must be non-negative.');
+    final current = accountSettings;
+    if (current == null) return;
+    accountSettings = current.copyWith(savingsGoal: goal);
+    _saveAccountSettings();
+    if (items.isNotEmpty) {
+      await refresh();
+    } else {
+      notifyListeners();
+    }
+  }
+
+  Future<void> updateCategorySettings({
+    required String category,
+    required int limit,
+    String? priority,
+    Map<String, String>? subPriorities,
+  }) async {
+    final current = accountSettings;
+    if (current == null || !current.budget.containsKey(category)) return;
+    if (limit <= 0) throw ArgumentError('Monthly limit must be greater than 0.');
+
+    final nextBudget = {...current.budget, category: limit};
+    final nextPriority = {...current.priority};
+    if (priority != null) {
+      nextPriority[category] = priority;
+    }
+    if (subPriorities != null) {
+      for (final entry in subPriorities.entries) {
+        final key = entry.key.startsWith('$category/')
+            ? entry.key
+            : '$category/${entry.key}';
+        nextPriority[key] = entry.value;
+      }
+    }
+
+    accountSettings = current.copyWith(
+      budget: nextBudget,
+      priority: nextPriority,
+    );
+    _saveAccountSettings();
+    if (items.isNotEmpty) {
+      await refresh();
+    } else {
+      notifyListeners();
+    }
+  }
+
+  Future<void> resetAccountSettings() async {
+    _prefs.remove(_settingsKey);
+    accountSettings = null;
+    await refresh();
   }
 
   void finishOnboarding(bool done) {
@@ -374,4 +465,14 @@ List<double> _readJarPercentages(SharedPreferences prefs) {
   final percentages = [for (final value in values) value!];
   final total = percentages.fold<double>(0, (sum, value) => sum + value);
   return (total - 100).abs() <= 0.01 ? percentages : defaults;
+}
+
+AccountSettings? _readAccountSettings(SharedPreferences prefs, String key) {
+  final raw = prefs.getString(key);
+  if (raw == null || raw.isEmpty) return null;
+  try {
+    return AccountSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+  } catch (_) {
+    return null;
+  }
 }

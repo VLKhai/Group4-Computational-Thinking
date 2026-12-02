@@ -29,6 +29,58 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
+class AccountSettings {
+  const AccountSettings({
+    required this.savingsGoal,
+    required this.budget,
+    required this.priority,
+  });
+
+  factory AccountSettings.fromJson(Map<String, dynamic> j) => AccountSettings(
+    savingsGoal: (j['savings_goal'] as num).toInt(),
+    budget: {
+      for (final e in (j['budget'] as Map? ?? const {}).entries)
+        e.key as String: (e.value as num).toInt(),
+    },
+    priority: {
+      for (final e in (j['priority'] as Map? ?? const {}).entries)
+        e.key as String: e.value as String,
+    },
+  );
+
+  final int savingsGoal;
+  final Map<String, int> budget;
+  final Map<String, String> priority;
+
+  /// Returns subcategory keys for [category] (e.g. `Food/Meals`) if any exist;
+  /// otherwise returns `[category]` when present in [priority].
+  List<String> priorityKeysFor(String category) {
+    final prefix = '$category/';
+    final subs = [
+      for (final key in priority.keys)
+        if (key.startsWith(prefix)) key,
+    ];
+    if (subs.isNotEmpty) return subs;
+    return [if (priority.containsKey(category)) category];
+  }
+
+  AccountSettings copyWith({
+    int? savingsGoal,
+    Map<String, int>? budget,
+    Map<String, String>? priority,
+  }) => AccountSettings(
+    savingsGoal: savingsGoal ?? this.savingsGoal,
+    budget: budget ?? this.budget,
+    priority: priority ?? this.priority,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'savings_goal': savingsGoal,
+    'budget': budget,
+    'priority': priority,
+  };
+}
+
 class Item {
   const Item(this.channel, this.content);
 
@@ -419,12 +471,14 @@ class ApiClient {
     List<Item> items,
     String today,
     List<ClarificationAnswer> answers,
-    Map<String, List<int>> pastMonths,
-  ) => {
+    Map<String, List<int>> pastMonths, {
+    AccountSettings? settings,
+  }) => {
     'items': [for (final i in items) i.toJson()],
     'today': today,
     'answers': [for (final answer in answers) answer.toJson()],
     'past_months': pastMonths,
+    if (settings != null) 'settings': settings.toJson(),
   };
 
   Future<Report> analyze(
@@ -432,10 +486,11 @@ class ApiClient {
     String today, {
     List<ClarificationAnswer> answers = const [],
     Map<String, List<int>> pastMonths = const {},
+    AccountSettings? settings,
   }) async => Report(
     await _post(
       '/api/analyze',
-      _reportRequest(items, today, answers, pastMonths),
+      _reportRequest(items, today, answers, pastMonths, settings: settings),
     ),
   );
 
@@ -444,8 +499,12 @@ class ApiClient {
     String today,
     List<ClarificationAnswer> answers, {
     Map<String, List<int>> pastMonths = const {},
+    AccountSettings? settings,
   }) async => Report(
-    await _post('/api/answer', _reportRequest(items, today, answers, pastMonths)),
+    await _post(
+      '/api/answer',
+      _reportRequest(items, today, answers, pastMonths, settings: settings),
+    ),
   );
 
   /// Reads new items without adding them, so the user can confirm them first.
