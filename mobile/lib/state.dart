@@ -19,6 +19,8 @@ class AppState extends ChangeNotifier {
           ClarificationAnswer.fromJson(jsonDecode(raw)),
       ],
       jarPercentages = _readJarPercentages(_prefs),
+      userBudget = _readUserBudget(_prefs),
+      userSavingsGoal = _prefs.getInt('userSavingsGoal'),
       noTransactionDays =
           _prefs.getStringList('noTransactionDays')?.toSet() ?? <String>{},
       lastActiveDate = _prefs.getString('lastActiveDate'),
@@ -48,6 +50,13 @@ class AppState extends ChangeNotifier {
   List<Item> items;
   List<ClarificationAnswer> clarificationAnswers;
   List<double> jarPercentages;
+
+  /// Monthly limit per category set by the user, VND. Empty until the user sets it,
+  /// so the server's configured limits apply.
+  Map<String, int> userBudget;
+
+  /// Savings goal set by the user, VND; null keeps the server's configured goal.
+  int? userSavingsGoal;
   Set<String> noTransactionDays;
 
   /// Last local calendar date on which the signed-in user opened the app.
@@ -105,6 +114,8 @@ class AppState extends ChangeNotifier {
               today,
               answers: clarificationAnswers,
               pastMonths: pastMonths,
+              budget: userBudget,
+              savingsGoal: userSavingsGoal,
             );
       if (report != null) _rememberMonth(report!);
       month = report?.month ?? config['month'] as String;
@@ -115,7 +126,13 @@ class AppState extends ChangeNotifier {
         clarificationAnswers = [];
         _saveAnswers();
         try {
-          report = await api.analyze(items, today, pastMonths: pastMonths);
+          report = await api.analyze(
+            items,
+            today,
+            pastMonths: pastMonths,
+            budget: userBudget,
+            savingsGoal: userSavingsGoal,
+          );
           month = report!.month;
           error = 'An old saved answer expired. Please review the current questions.';
         } on ApiException catch (retryError) {
@@ -152,6 +169,18 @@ class AppState extends ChangeNotifier {
       jarPercentages.map((value) => value.toString()).toList(),
     );
     notifyListeners();
+  }
+
+  /// Saves the user's category limits and savings goal, then rebuilds the report.
+  Future<void> setBudgetAndGoal(Map<String, int> budget, int savingsGoal) async {
+    if (budget.values.any((limit) => limit <= 0) || savingsGoal < 0) {
+      throw ArgumentError('Limits must be above 0 and the goal cannot be negative.');
+    }
+    userBudget = Map<String, int>.of(budget);
+    userSavingsGoal = savingsGoal;
+    _prefs.setString('userBudget', jsonEncode(userBudget));
+    _prefs.setInt('userSavingsGoal', savingsGoal);
+    await refresh();
   }
 
   void markNoTransactions(String date) {
@@ -254,6 +283,8 @@ class AppState extends ChangeNotifier {
         today,
         nextAnswers,
         pastMonths: pastMonths,
+        budget: userBudget,
+        savingsGoal: userSavingsGoal,
       );
       month = report!.month;
       clarificationAnswers = nextAnswers;
@@ -357,6 +388,16 @@ Map<String, Map<String, int>> _readMonthTotals(SharedPreferences prefs) {
           for (final e in (m.value as Map).entries) e.key as String: e.value as int,
         },
     };
+  } catch (_) {
+    return {};
+  }
+}
+
+Map<String, int> _readUserBudget(SharedPreferences prefs) {
+  try {
+    final raw = jsonDecode(prefs.getString('userBudget') ?? '{}') as Map;
+    final budget = {for (final e in raw.entries) e.key as String: e.value as int};
+    return budget.values.every((limit) => limit > 0) ? budget : {};
   } catch (_) {
     return {};
   }
