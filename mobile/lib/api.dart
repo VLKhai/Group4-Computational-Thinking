@@ -397,6 +397,13 @@ class ApiClient {
     return Map<String, int>.from(response['budget'] as Map);
   }
 
+  Future<int> updateSavingsGoal(int savingsGoal) async {
+    final response = await _put('/api/config/savings-goal', {
+      'savings_goal': savingsGoal,
+    });
+    return response['savings_goal'] as int;
+  }
+
   /// Returns the account's display name.
   Future<String> signUp(String name, String email, String password) async =>
       (await _post('/api/signup', {

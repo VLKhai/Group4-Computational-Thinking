@@ -45,6 +45,8 @@ class BudgetScreen extends StatelessWidget {
           ),
           _SixJarsCard(income: report?.income ?? 0),
           const SizedBox(height: 14),
+          _SavingsGoalCard(goal: state.savingsGoal),
+          const SizedBox(height: 14),
           SectionTitle(
             'Monthly category limits',
             trailing: TextButton.icon(
@@ -176,6 +178,27 @@ class _SixJarsCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SavingsGoalCard extends StatelessWidget {
+  const _SavingsGoalCard({required this.goal});
+
+  final int goal;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.savings_outlined),
+        title: const Text('Monthly savings goal'),
+        subtitle: Text(vnd(goal)),
+        trailing: TextButton(
+          onPressed: () => _editSavingsGoal(context, goal),
+          child: const Text('Edit'),
         ),
       ),
     );
@@ -338,6 +361,81 @@ Future<void> _editBudgets(
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Could not save budget: ${e.message}')),
+      );
+    }
+  }
+}
+
+Future<void> _editSavingsGoal(BuildContext context, int current) async {
+  final controller = TextEditingController(text: current.toString());
+  final state = AppScope.of(context);
+  final goal = await showDialog<int>(
+    context: context,
+    builder: (dialogContext) {
+      String? error;
+      return StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Set monthly savings goal'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'This goal updates the savings progress and advice in your report.',
+                style: TextStyle(fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: 'Savings goal',
+                  suffixText: 'VND',
+                  errorText: error,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final value = int.tryParse(
+                  controller.text.replaceAll(',', '').trim(),
+                );
+                if (value == null || value <= 0 || value > 100_000_000_000) {
+                  setDialogState(
+                    () => error =
+                        'Enter a positive VND amount up to 100 billion.',
+                  );
+                  return;
+                }
+                Navigator.pop(dialogContext, value);
+              },
+              child: const Text('Save goal'),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+  controller.dispose();
+  if (goal == null || !context.mounted) return;
+
+  try {
+    await state.saveSavingsGoal(goal);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Savings goal saved.')));
+    }
+  } on ApiException catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not save savings goal: ${e.message}')),
       );
     }
   }

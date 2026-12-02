@@ -50,6 +50,24 @@ def save_budget(budget: dict[str, int], path: Path | None = None) -> dict[str, i
     return data["budget"]
 
 
+def save_savings_goal(goal: int, path: Path | None = None) -> int:
+    """Persist the monthly savings goal without changing category limits or preferences."""
+    if type(goal) is not int or goal <= 0:
+        raise ValueError("Savings goal must be a positive whole number of VND.")
+
+    target = path or CONFIG_DIR / "user.json"
+    source = target if target.exists() else CONFIG_DIR / "user.example.json"
+    data = _load(source)
+    data["savings_goal"] = goal
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_suffix(target.suffix + ".tmp")
+    temporary.write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    temporary.replace(target)
+    return goal
+
+
 def load_keywords(path: Path | None = None) -> dict[str, list[str]]:
     return _load(path or CONFIG_DIR / "keywords.json")
 

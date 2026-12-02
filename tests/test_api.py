@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from finance_assistant.api import app
-from finance_assistant.models import Draft, Source
+from finance_assistant.models import CATEGORIES, Draft, Source
 
 client = TestClient(app)
 SCENARIOS = Path(__file__).resolve().parents[1] / "data" / "samples" / "scenarios.json"
@@ -31,6 +31,47 @@ def test_sign_up_then_sign_in(tmp_path, monkeypatch):
     wrong = client.post("/api/signin", json=login | {"password": "secret124"})
     assert wrong.status_code == 401
     assert wrong.json()["detail"]["message"] == "Wrong email or password."
+
+
+def test_budget_and_savings_goal_settings_persist_together(tmp_path, monkeypatch):
+    example = Path(__file__).resolve().parents[1] / "config" / "user.example.json"
+    (tmp_path / "user.example.json").write_text(
+        example.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    keywords = Path(__file__).resolve().parents[1] / "config" / "keywords.json"
+    (tmp_path / "keywords.json").write_text(
+        keywords.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    monkeypatch.setattr("finance_assistant.config.CONFIG_DIR", tmp_path)
+
+    budget = {category: 250_000 for category in CATEGORIES}
+    assert client.put("/api/config/budget", json={"budget": budget}).json() == {
+        "budget": budget,
+    }
+    assert client.put(
+        "/api/config/savings-goal", json={"savings_goal": 1_250_000}
+    ).json() == {"savings_goal": 1_250_000}
+
+    saved = json.loads((tmp_path / "user.json").read_text(encoding="utf-8"))
+    assert saved["budget"] == budget
+    assert saved["savings_goal"] == 1_250_000
+    assert saved["priority"] and saved["own_accounts"]
+    config = client.get("/api/config").json()
+    assert config["budget"] == budget
+    assert config["savings_goal"] == 1_250_000
+    report = client.post(
+        "/api/analyze",
+        json={
+            "items": [{"channel": "manual", "content": "1/10, 50k, lunch"}],
+            "today": "2026-10-15",
+        },
+    ).json()
+    assert report["summary"]["savings_goal"] == 1_250_000
+
+
+def test_savings_goal_rejects_zero():
+    response = client.put("/api/config/savings-goal", json={"savings_goal": 0})
+    assert response.status_code == 422
 
 
 def test_sample_analyses_to_pipeline_totals():

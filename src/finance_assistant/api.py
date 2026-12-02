@@ -27,7 +27,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from finance_assistant.accounts import create_account, sign_in
-from finance_assistant.config import load_keywords, load_user, save_budget
+from finance_assistant.config import (
+    load_keywords,
+    load_user,
+    save_budget,
+    save_savings_goal,
+)
 from finance_assistant.logic.forecast import spending_by_key
 from finance_assistant.models import Source, TxStatus, TxType
 from finance_assistant.pipeline import (
@@ -115,6 +120,10 @@ class SignUpRequest(SignInRequest):
 
 class BudgetRequest(BaseModel):
     budget: dict[str, Annotated[int, Field(strict=True, gt=0, le=100_000_000_000)]]
+
+
+class SavingsGoalRequest(BaseModel):
+    savings_goal: Annotated[int, Field(strict=True, gt=0, le=100_000_000_000)]
 
 
 def _serialize(report: Report, today: date) -> dict:
@@ -255,6 +264,20 @@ def update_budget(request: BudgetRequest) -> dict:
             detail={"message": "Could not save the budget on this server."},
         ) from exc
     return {"budget": budget}
+
+
+@app.put("/api/config/savings-goal")
+def update_savings_goal(request: SavingsGoalRequest) -> dict:
+    try:
+        goal = save_savings_goal(request.savings_goal)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"message": str(exc)}) from exc
+    except OSError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail={"message": "Could not save the savings goal on this server."},
+        ) from exc
+    return {"savings_goal": goal}
 
 
 @app.get("/api/sample")
