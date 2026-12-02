@@ -14,17 +14,7 @@ const questionStyles = <String, (String, IconData)>{
   'routed': ('Read another way', Icons.alt_route_rounded),
 };
 
-const categoryChoices = [
-  'Food/Meals',
-  'Food/Coffee',
-  'Food/Delivery',
-  'Food',
-  'Transport',
-  'Education',
-  'Entertainment',
-  'Shopping',
-  'Other',
-];
+const categoryChoices = defaultCategoryChoices;
 
 String categoryLabel(String key) => key.replaceAll('/', ' · ');
 
@@ -63,13 +53,17 @@ class AnswerDialog extends StatefulWidget {
 class _AnswerDialogState extends State<AnswerDialog> {
   String? _selected;
   String? _date;
+  bool _initialized = false;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
+    final available = AppScope.of(context).categoryChoices;
     _selected = switch (widget.question.kind) {
       'ambiguous' => 'income',
-      'unknown_category' => 'Food/Meals',
+      'unknown_category' => available.isNotEmpty ? available.first : 'Other',
       _ => null,
     };
   }
@@ -90,17 +84,22 @@ class _AnswerDialogState extends State<AnswerDialog> {
   @override
   Widget build(BuildContext context) {
     final kind = widget.question.kind;
+    final availableCategories = AppScope.of(context).categoryChoices;
     final choices = switch (kind) {
       'ambiguous' => const {
         'income': 'Income',
         'repayment': 'Repayment / shared money',
       },
       'unknown_category' => {
-        for (final category in categoryChoices) category: categoryLabel(category),
+        for (final category in availableCategories)
+          category: categoryLabel(category),
       },
       _ => const <String, String>{},
     };
-    final answer = choices.isNotEmpty ? _selected : _date;
+    final selected = choices.containsKey(_selected)
+        ? _selected
+        : (choices.isNotEmpty ? choices.keys.first : null);
+    final answer = choices.isNotEmpty ? selected : _date;
 
     return AlertDialog(
       title: Text(questionStyles[kind]?.$1 ?? 'Answer question'),
@@ -112,7 +111,7 @@ class _AnswerDialogState extends State<AnswerDialog> {
           const SizedBox(height: 16),
           if (choices.isNotEmpty)
             DropdownButtonFormField<String>(
-              initialValue: _selected,
+              initialValue: selected,
               isExpanded: true,
               decoration: InputDecoration(
                 labelText: kind == 'ambiguous' ? 'Choose an answer' : 'Category',
