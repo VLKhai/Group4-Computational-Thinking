@@ -7,6 +7,7 @@ import '../api.dart';
 import '../format.dart';
 import '../state.dart';
 import '../theme.dart';
+import '../widgets/budget_dialog.dart';
 import '../widgets/common.dart' hide Banner;
 
 const _levels = <String, (Color, IconData)>{
@@ -27,11 +28,22 @@ class BudgetScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         children: [
-          const Padding(
-            padding: EdgeInsets.only(left: 4, bottom: 12),
-            child: Text(
-              'Budget',
-              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 12),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Budget',
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () => editBudgetAndGoal(context),
+                  icon: const Icon(Icons.tune_rounded, size: 18),
+                  label: const Text('Limits & goal'),
+                ),
+              ],
             ),
           ),
           _SixJarsCard(income: report?.income ?? 0),
