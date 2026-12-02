@@ -4,6 +4,7 @@ import '../format.dart';
 import '../reminders.dart';
 import '../state.dart';
 import '../theme.dart';
+import '../widgets/budget_dialog.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -93,6 +94,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     );
                     if (picked != null) state.setToday(isoDate(picked));
                   },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.savings_rounded),
+                  title: const Text('Budget and savings goal'),
+                  subtitle: Text(
+                    state.userSavingsGoal == null
+                        ? 'Using the default limits'
+                        : 'Goal ${vnd(state.userSavingsGoal!)} · limits for 6 categories',
+                  ),
+                  onTap: () => editBudgetAndGoal(context),
                 ),
                 SwitchListTile(
                   secondary: const Icon(Icons.notifications_active_rounded),
