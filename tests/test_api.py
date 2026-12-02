@@ -192,3 +192,56 @@ def test_every_scenario_runs_and_traces_all_stages(scenario):
         "A-B1 Read + normalise", "B2 Dedup", "B3 Transfers", "B4 Classify",
     ]
     assert all(isinstance(c["passed"], bool) for c in data["checks"])
+
+
+def _coffee_month(extra: dict) -> dict:
+    items = [{
+        "channel": "bank",
+        "content": "VCB: TK 0123xxx -450,000VND luc 09:00 10/10/2026. ND: HIGHLANDS COFFEE",
+    }]
+    return {"items": items, "today": "2026-10-20"} | extra
+
+
+def test_user_budget_and_goal_from_the_app_replace_the_config():
+    response = client.post("/api/analyze", json=_coffee_month({
+        "budget": {"Food": 400_000},
+        "savings_goal": 2_000_000,
+    }))
+    assert response.status_code == 200
+    data = response.json()
+    food = next(b for b in data["budget"] if b["category"] == "Food")
+    assert food["limit"] == 400_000
+    assert food["level"] == "Over budget"
+    # Categories the user did not set keep the configured limit.
+    transport = next(b for b in data["budget"] if b["category"] == "Transport")
+    assert transport["limit"] == 300_000
+    assert data["summary"]["savings_goal"] == 2_000_000
+
+
+def test_answer_endpoint_also_uses_the_user_budget():
+    items = [{
+        "channel": "bank",
+        "content": "VCB: TK 0123xxx +150,000VND luc 16:00 21/10/2026. ND: tra tien",
+    }]
+    response = client.post("/api/answer", json={
+        "items": items,
+        "today": "2026-10-20",
+        "answers": [{"kind": "ambiguous", "transaction_id": "T01", "answer": "income"}],
+        "budget": {"Food": 700_000},
+        "savings_goal": 100_000,
+    })
+    assert response.status_code == 200
+    data = response.json()
+    assert next(b for b in data["budget"] if b["category"] == "Food")["limit"] == 700_000
+    assert data["summary"]["savings_goal"] == 100_000
+    assert data["summary"]["goal_achieved"] is True
+
+
+@pytest.mark.parametrize("extra", [
+    {"budget": {"Food": 0}},
+    {"budget": {"Food": -1}},
+    {"budget": {"Coffee": 100_000}},
+    {"savings_goal": -5},
+])
+def test_rejects_invalid_budget_or_goal(extra):
+    assert client.post("/api/analyze", json=_coffee_month(extra)).status_code == 422
