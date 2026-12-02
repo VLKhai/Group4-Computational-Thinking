@@ -363,6 +363,14 @@ class ApiClient {
     ),
   );
 
+  Future<dynamic> _put(String path, Object body) => _send(
+    () => http.put(
+      Uri.parse('$baseUrl$path'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(body),
+    ),
+  );
+
   Future<dynamic> _upload(
     String path,
     Uint8List bytes,
@@ -383,6 +391,11 @@ class ApiClient {
   });
 
   Future<Map<String, dynamic>> config() async => await _get('/api/config');
+
+  Future<Map<String, int>> updateBudget(Map<String, int> budget) async {
+    final response = await _put('/api/config/budget', {'budget': budget});
+    return Map<String, int>.from(response['budget'] as Map);
+  }
 
   /// Returns the account's display name.
   Future<String> signUp(String name, String email, String password) async =>

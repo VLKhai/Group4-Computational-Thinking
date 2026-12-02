@@ -15,6 +15,15 @@ const _levels = <String, (Color, IconData)>{
   'Over budget': (critical, Icons.error_rounded),
 };
 
+const _budgetCategories = [
+  'Food',
+  'Transport',
+  'Education',
+  'Entertainment',
+  'Shopping',
+  'Other',
+];
+
 class BudgetScreen extends StatelessWidget {
   const BudgetScreen({super.key});
 
@@ -36,6 +45,38 @@ class BudgetScreen extends StatelessWidget {
           ),
           _SixJarsCard(income: report?.income ?? 0),
           const SizedBox(height: 14),
+          SectionTitle(
+            'Monthly category limits',
+            trailing: TextButton.icon(
+              onPressed: state.categoryBudgets.isEmpty
+                  ? null
+                  : () => _editBudgets(context, state.categoryBudgets),
+              icon: const Icon(Icons.edit_rounded, size: 17),
+              label: const Text('Edit'),
+            ),
+          ),
+          Card(
+            child: report == null
+                ? Column(
+                    children: [
+                      for (final category in _budgetCategories)
+                        ListTile(
+                          dense: true,
+                          title: Text(category),
+                          trailing: Text(
+                            vnd(state.categoryBudgets[category] ?? 0),
+                          ),
+                        ),
+                    ],
+                  )
+                : Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [for (final b in report.budget) _BudgetRow(b)],
+                    ),
+                  ),
+          ),
+          const SizedBox(height: 14),
           if (report == null)
             const Padding(
               padding: EdgeInsets.only(top: 100),
@@ -44,14 +85,6 @@ class BudgetScreen extends StatelessWidget {
           else ...[
             if (report.expenses > 0) _SpendingDonut(report: report).rise(0),
             const SizedBox(height: 14),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [for (final b in report.budget) _BudgetRow(b)],
-                ),
-              ),
-            ).rise(1),
             if (report.forecast.isNotEmpty) ...[
               const SizedBox(height: 16),
               const SectionTitle('Compared with your usual month').rise(2),
@@ -206,6 +239,108 @@ Future<void> _editJars(BuildContext context, List<double> current) async {
     controller.dispose();
   }
   if (values != null) state.setJarPercentages(values);
+}
+
+Future<void> _editBudgets(
+  BuildContext context,
+  Map<String, int> current,
+) async {
+  final controllers = [
+    for (final category in _budgetCategories)
+      TextEditingController(text: (current[category] ?? 0).toString()),
+  ];
+  final state = AppScope.of(context);
+  final values = await showDialog<Map<String, int>>(
+    context: context,
+    builder: (dialogContext) {
+      String? error;
+      return StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Set monthly limits'),
+          content: SizedBox(
+            width: 360,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Limits are saved on this server and used in your budget report.',
+                    style: TextStyle(fontSize: 13),
+                  ),
+                  const SizedBox(height: 12),
+                  for (var i = 0; i < _budgetCategories.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: TextField(
+                        controller: controllers[i],
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: _budgetCategories[i],
+                          suffixText: 'VND',
+                        ),
+                      ),
+                    ),
+                  if (error != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final parsed = [
+                  for (final controller in controllers)
+                    int.tryParse(controller.text.replaceAll(',', '').trim()),
+                ];
+                if (parsed.any((value) => value == null || value <= 0)) {
+                  setDialogState(
+                    () => error =
+                        'Enter a positive whole VND amount for every category.',
+                  );
+                  return;
+                }
+                Navigator.pop(dialogContext, {
+                  for (var i = 0; i < _budgetCategories.length; i++)
+                    _budgetCategories[i]: parsed[i]!,
+                });
+              },
+              child: const Text('Save limits'),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+  for (final controller in controllers) {
+    controller.dispose();
+  }
+  if (values == null || !context.mounted) return;
+
+  try {
+    await state.saveBudgets(values);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Budget limits saved.')));
+    }
+  } on ApiException catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not save budget: ${e.message}')),
+      );
+    }
+  }
 }
 
 class _SpendingDonut extends StatefulWidget {

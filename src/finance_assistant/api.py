@@ -27,7 +27,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from finance_assistant.accounts import create_account, sign_in
-from finance_assistant.config import load_keywords, load_user
+from finance_assistant.config import load_keywords, load_user, save_budget
 from finance_assistant.logic.forecast import spending_by_key
 from finance_assistant.models import Source, TxStatus, TxType
 from finance_assistant.pipeline import (
@@ -111,6 +111,10 @@ class SignInRequest(BaseModel):
 
 class SignUpRequest(SignInRequest):
     name: str = Field(max_length=100)
+
+
+class BudgetRequest(BaseModel):
+    budget: dict[str, Annotated[int, Field(strict=True, gt=0, le=100_000_000_000)]]
 
 
 def _serialize(report: Report, today: date) -> dict:
@@ -237,6 +241,20 @@ def get_config() -> dict:
     budget, prefs = load_user()
     month = date.today().isoformat()[:7]
     return {"month": month, "budget": budget, "savings_goal": prefs.savings_goal}
+
+
+@app.put("/api/config/budget")
+def update_budget(request: BudgetRequest) -> dict:
+    try:
+        budget = save_budget(request.budget)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"message": str(exc)}) from exc
+    except OSError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail={"message": "Could not save the budget on this server."},
+        ) from exc
+    return {"budget": budget}
 
 
 @app.get("/api/sample")
