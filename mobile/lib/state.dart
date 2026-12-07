@@ -96,6 +96,8 @@ class AppState extends ChangeNotifier {
 
   String? month;
   Report? report;
+  Map<String, int> categoryBudgets = {};
+  int savingsGoal = 0;
   bool busy = false;
   String? error;
 
@@ -107,6 +109,8 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     try {
       final config = await api.config();
+      categoryBudgets = Map<String, int>.from(config['budget'] as Map);
+      savingsGoal = config['savings_goal'] as int;
       report = items.isEmpty
           ? null
           : await api.analyze(
@@ -144,6 +148,18 @@ class AppState extends ChangeNotifier {
     }
     busy = false;
     notifyListeners();
+  }
+
+  Future<void> saveBudgets(Map<String, int> budgets) async {
+    categoryBudgets = await api.updateBudget(budgets);
+    notifyListeners();
+    await refresh();
+  }
+
+  Future<void> saveSavingsGoal(int goal) async {
+    savingsGoal = await api.updateSavingsGoal(goal);
+    notifyListeners();
+    await refresh();
   }
 
   void _saveItems() => _prefs.setStringList('items', [
@@ -385,7 +401,8 @@ Map<String, Map<String, int>> _readMonthTotals(SharedPreferences prefs) {
     return {
       for (final m in raw.entries)
         m.key as String: {
-          for (final e in (m.value as Map).entries) e.key as String: e.value as int,
+          for (final e in (m.value as Map).entries)
+            e.key as String: e.value as int,
         },
     };
   } catch (_) {

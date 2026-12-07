@@ -112,12 +112,21 @@ def test_printed_receipt_date_is_read_day_first(tmp_path, monkeypatch):
     image = tmp_path / "r.png"
     Image.new("RGB", (10, 10), "white").save(image)
     monkeypatch.setenv("GROQ_API_KEY", "test")
+    monkeypatch.setenv("GROQ_RECEIPT_FALLBACK", "true")
     answer = ('{"merchant": "THE COFFEE HOUSE", "date_text": "02/11/2026", '
               '"date": "2026-02-11", "total_amount": 55000}')
     with patch("groq.Groq") as groq:
         groq.return_value.chat.completions.create.return_value = _groq_answer(answer)
         draft = ocr._read_with_groq(image, Source.RECEIPT)
     assert draft.date == date(2026, 11, 2) and draft.amount == -55_000
+
+
+def test_groq_receipt_fallback_is_disabled_unless_opted_in(monkeypatch, tmp_path):
+    from finance_assistant.readers import ocr
+
+    monkeypatch.setenv("GROQ_API_KEY", "test")
+    monkeypatch.delenv("GROQ_RECEIPT_FALLBACK", raising=False)
+    assert ocr._read_with_groq(tmp_path / "unused.png", Source.RECEIPT) is None
 
 
 def test_rate_limited_key_falls_back_to_the_next(tmp_path, monkeypatch):
@@ -132,6 +141,7 @@ def test_rate_limited_key_falls_back_to_the_next(tmp_path, monkeypatch):
     Image.new("RGB", (10, 10), "white").save(image)
     monkeypatch.setenv("GROQ_API_KEY", "first")
     monkeypatch.setenv("GROQ_API_KEY_2", "second")
+    monkeypatch.setenv("GROQ_RECEIPT_FALLBACK", "true")
     busy = RateLimitError("busy", response=httpx.Response(
         429, request=httpx.Request("POST", "https://api.groq.com")), body=None)
     answer = _groq_answer('{"merchant": "WINMART", "date_text": "31/10/2026", '

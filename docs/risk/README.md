@@ -15,7 +15,9 @@
 
 - No bank APIs; data entered by the user only.
 - Real data stays in `data/raw/` (gitignored). Only synthetic samples are committed.
-- No data leaves the device for cloud AI (ADR 0005). Secrets only in `.env`.
+- Receipt and voice processing are local by default. If `GROQ_RECEIPT_FALLBACK=true` is set,
+  unreadable receipts may be sent to Groq; do not enable it for private receipts. Keep API keys
+  only in `.env`.
 
 ## TODO
 

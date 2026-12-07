@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from finance_assistant.models import Preferences
+from finance_assistant.models import CATEGORIES, Preferences
 
 CONFIG_DIR = Path(__file__).resolve().parents[2] / "config"
 HISTORY_PATH = CONFIG_DIR / "classification_history.json"
@@ -30,6 +30,42 @@ def load_user(path: Path | None = None) -> tuple[dict[str, int], Preferences]:
         own_accounts=data["own_accounts"],
     )
     return data["budget"], prefs
+
+
+def save_budget(budget: dict[str, int], path: Path | None = None) -> dict[str, int]:
+    """Persist category limits while retaining the rest of the user's config."""
+    if set(budget) != set(CATEGORIES):
+        raise ValueError(f"Budget must include exactly these categories: {', '.join(CATEGORIES)}.")
+    if any(type(value) is not int or value <= 0 for value in budget.values()):
+        raise ValueError("Each budget limit must be a positive whole number of VND.")
+
+    target = path or CONFIG_DIR / "user.json"
+    source = target if target.exists() else CONFIG_DIR / "user.example.json"
+    data = _load(source)
+    data["budget"] = {category: budget[category] for category in CATEGORIES}
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_suffix(target.suffix + ".tmp")
+    temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    temporary.replace(target)
+    return data["budget"]
+
+
+def save_savings_goal(goal: int, path: Path | None = None) -> int:
+    """Persist the monthly savings goal without changing category limits or preferences."""
+    if type(goal) is not int or goal <= 0:
+        raise ValueError("Savings goal must be a positive whole number of VND.")
+
+    target = path or CONFIG_DIR / "user.json"
+    source = target if target.exists() else CONFIG_DIR / "user.example.json"
+    data = _load(source)
+    data["savings_goal"] = goal
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_suffix(target.suffix + ".tmp")
+    temporary.write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    temporary.replace(target)
+    return goal
 
 
 def load_keywords(path: Path | None = None) -> dict[str, list[str]]:

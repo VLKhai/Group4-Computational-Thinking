@@ -27,7 +27,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from finance_assistant.accounts import create_account, sign_in
-from finance_assistant.config import load_keywords, load_user
+from finance_assistant.config import (
+    load_keywords,
+    load_user,
+    save_budget,
+    save_savings_goal,
+)
 from finance_assistant.logic.forecast import spending_by_key
 from finance_assistant.models import Source, TxStatus, TxType
 from finance_assistant.pipeline import (
@@ -119,6 +124,14 @@ class SignInRequest(BaseModel):
 
 class SignUpRequest(SignInRequest):
     name: str = Field(max_length=100)
+
+
+class BudgetRequest(BaseModel):
+    budget: dict[str, Annotated[int, Field(strict=True, gt=0, le=100_000_000_000)]]
+
+
+class SavingsGoalRequest(BaseModel):
+    savings_goal: Annotated[int, Field(strict=True, gt=0, le=100_000_000_000)]
 
 
 def _serialize(report: Report, today: date) -> dict:
@@ -252,6 +265,34 @@ def get_config() -> dict:
     return {"month": month, "budget": budget, "savings_goal": prefs.savings_goal}
 
 
+@app.put("/api/config/budget")
+def update_budget(request: BudgetRequest) -> dict:
+    try:
+        budget = save_budget(request.budget)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"message": str(exc)}) from exc
+    except OSError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail={"message": "Could not save the budget on this server."},
+        ) from exc
+    return {"budget": budget}
+
+
+@app.put("/api/config/savings-goal")
+def update_savings_goal(request: SavingsGoalRequest) -> dict:
+    try:
+        goal = save_savings_goal(request.savings_goal)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"message": str(exc)}) from exc
+    except OSError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail={"message": "Could not save the savings goal on this server."},
+        ) from exc
+    return {"savings_goal": goal}
+
+
 @app.get("/api/sample")
 def get_sample() -> dict:
     items = load_items(SAMPLE.read_text(encoding="utf-8"))
@@ -316,12 +357,12 @@ async def receipt(file: UploadFile) -> dict:
                 detail={"message": "The uploaded file is not a valid readable image."},
             ) from exc
         except (pytesseract.TesseractNotFoundError, pytesseract.TesseractError) as exc:
-            # Only reached when Tesseract is missing AND the Groq vision call gave nothing.
             raise HTTPException(
                 status_code=503,
-                detail={"message": "The receipt could not be read right now: the vision model "
-                        "did not answer (busy, or GROQ_API_KEY missing in .env) and Tesseract is "
-                        "not installed. Try again in a minute or enter it by hand."},
+                detail={"message": "Receipt reading needs Tesseract with Vietnamese language "
+                        "data. Install it or enter the receipt by hand. You can also explicitly "
+                        "enable the optional Groq fallback with GROQ_RECEIPT_FALLBACK=true and "
+                        "a GROQ_API_KEY; this sends receipt images to that service."},
             ) from exc
     return {
         "amount": draft.amount,

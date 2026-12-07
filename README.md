@@ -183,9 +183,10 @@ uvicorn --app-dir src finance_assistant.api:app --port 8000
 
 ### Ghi chú
 
-- Mọi xử lý, kể cả nhận dạng giọng nói và đọc hoá đơn, chạy trên máy tính, không dùng dịch vụ
-  trả phí. Đổi kích thước model giọng nói bằng `WHISPER_MODEL` trong `.env` (`base` nhanh hơn,
-  `medium` chính xác hơn).
+- Mặc định, OCR và nhận dạng giọng nói chạy trên máy tính; lần đầu tải model Whisper cần Internet.
+  Có thể bật Groq vision dự phòng cho hoá đơn bằng `GROQ_RECEIPT_FALLBACK=true` trong `.env`;
+  khi bật, ảnh hoá đơn sẽ được gửi tới Groq. Đổi kích thước Whisper bằng `WHISPER_MODEL`
+  (`base` nhanh hơn, `medium` chính xác hơn).
 - Tài khoản chỉ dùng để mở khoá app. Tài khoản lưu ở `data/users.json` (không đưa lên git, mật
   khẩu đã được băm). Dữ liệu giao dịch lưu trong trình duyệt, nên mọi người dùng chung một trình
   duyệt sẽ thấy chung dữ liệu.
