@@ -14,7 +14,9 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  late final _server = TextEditingController(text: AppScope.of(context).serverUrl);
+  late final _server = TextEditingController(
+    text: AppScope.of(context).serverUrl,
+  );
 
   @override
   void dispose() {
@@ -63,7 +65,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Row(
             children: [
               Icon(
-                state.error == null ? Icons.check_circle_rounded : Icons.cloud_off_rounded,
+                state.error == null
+                    ? Icons.check_circle_rounded
+                    : Icons.cloud_off_rounded,
                 size: 16,
                 color: state.error == null ? good : critical,
               ),
@@ -106,6 +110,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => editBudgetAndGoal(context),
                 ),
                 SwitchListTile(
+                  secondary: const Icon(Icons.notifications_outlined),
+                  title: const Text('Financial review notifications'),
+                  subtitle: const Text(
+                    'Optional alerts for new review items, budget thresholds and unusual spending while Pocket is open.',
+                  ),
+                  value: state.attentionNotifications,
+                  onChanged: (on) async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    if (on) {
+                      final permission = await requestNotificationPermission();
+                      if (permission != 'granted') {
+                        messenger.showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Browser notifications unavailable or blocked. Check site permissions.',
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+                    }
+                    state.setAttentionNotifications(on);
+                  },
+                ),
+                SwitchListTile(
                   secondary: const Icon(Icons.notifications_active_rounded),
                   title: const Text('Meal reminders'),
                   subtitle: Text(
@@ -119,12 +148,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     if (!on) return;
                     final permission = await requestNotificationPermission();
                     if (permission != 'granted') {
-                      messenger.showSnackBar(const SnackBar(
-                        content: Text(
-                          'Notifications are not allowed here, so reminders show '
-                          'on the Home screen while the app is open.',
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Notifications are not allowed here, so reminders show '
+                            'on the Home screen while the app is open.',
+                          ),
                         ),
-                      ));
+                      );
                     }
                   },
                 ),
@@ -136,9 +167,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     underline: const SizedBox.shrink(),
                     onChanged: (m) => state.setThemeMode(m!),
                     items: const [
-                      DropdownMenuItem(value: ThemeMode.system, child: Text('System')),
-                      DropdownMenuItem(value: ThemeMode.light, child: Text('Light')),
-                      DropdownMenuItem(value: ThemeMode.dark, child: Text('Dark')),
+                      DropdownMenuItem(
+                        value: ThemeMode.system,
+                        child: Text('System'),
+                      ),
+                      DropdownMenuItem(
+                        value: ThemeMode.light,
+                        child: Text('Light'),
+                      ),
+                      DropdownMenuItem(
+                        value: ThemeMode.dark,
+                        child: Text('Dark'),
+                      ),
                     ],
                   ),
                 ),
@@ -152,7 +192,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   leading: const Icon(Icons.delete_outline_rounded),
                   title: const Text('Clear all records'),
                   // Back to the real month after the sample moved the date to October.
-                  onTap: () => state.replaceItems(const [], date: isoDate(DateTime.now())),
+                  onTap: () => state.replaceItems(
+                    const [],
+                    date: isoDate(DateTime.now()),
+                  ),
                 ),
                 ListTile(
                   leading: const Icon(Icons.replay_rounded),
@@ -176,9 +219,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
               margin: const EdgeInsets.only(bottom: 6),
               child: ListTile(
                 dense: true,
-                tileColor: _unread(state, i) ? critical.withValues(alpha: 0.12) : null,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-                title: Text(item.content, maxLines: 2, overflow: TextOverflow.ellipsis),
+                tileColor: _unread(state, i)
+                    ? critical.withValues(alpha: 0.12)
+                    : null,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                title: Text(
+                  item.content,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 subtitle: Text(item.channel),
                 trailing: IconButton(
                   tooltip: 'Remove',

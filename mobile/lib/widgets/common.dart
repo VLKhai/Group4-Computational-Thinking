@@ -9,7 +9,12 @@ extension Entrance on Widget {
   /// The staggered rise-in used for content on every screen.
   Widget rise(int index) => animate(delay: (60 * index).ms)
       .fadeIn(duration: 380.ms, curve: Curves.easeOut)
-      .slideY(begin: 0.08, end: 0, duration: 380.ms, curve: Curves.easeOutCubic);
+      .slideY(
+        begin: 0.08,
+        end: 0,
+        duration: 380.ms,
+        curve: Curves.easeOutCubic,
+      );
 }
 
 class CountUp extends StatelessWidget {
@@ -34,7 +39,12 @@ class CountUp extends StatelessWidget {
 }
 
 class AnimatedMeter extends StatelessWidget {
-  const AnimatedMeter({super.key, required this.fraction, required this.color, this.track});
+  const AnimatedMeter({
+    super.key,
+    required this.fraction,
+    required this.color,
+    this.track,
+  });
 
   final double fraction;
   final Color color;
@@ -52,7 +62,8 @@ class AnimatedMeter extends StatelessWidget {
           value: v,
           minHeight: 8,
           color: color,
-          backgroundColor: track ?? Theme.of(context).colorScheme.surfaceContainerHighest,
+          backgroundColor:
+              track ?? Theme.of(context).colorScheme.surfaceContainerHighest,
         ),
       ),
     );
@@ -134,10 +145,16 @@ class TransactionTile extends StatelessWidget {
               if (outside)
                 const Padding(
                   padding: EdgeInsets.only(right: 3),
-                  child: Icon(Icons.warning_amber_rounded, size: 13, color: warning),
+                  child: Icon(
+                    Icons.warning_amber_rounded,
+                    size: 13,
+                    color: warning,
+                  ),
                 ),
-              Text(shortDate(t.date),
-                  style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+              Text(
+                shortDate(t.date),
+                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+              ),
             ],
           ),
         ],
@@ -147,7 +164,13 @@ class TransactionTile extends StatelessWidget {
 }
 
 class Banner extends StatelessWidget {
-  const Banner({super.key, required this.message, required this.color, this.icon, this.action});
+  const Banner({
+    super.key,
+    required this.message,
+    required this.color,
+    this.icon,
+    this.action,
+  });
 
   final String message;
   final Color color;
@@ -187,7 +210,10 @@ class SectionTitle extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          ),
           ?trailing,
         ],
       ),
