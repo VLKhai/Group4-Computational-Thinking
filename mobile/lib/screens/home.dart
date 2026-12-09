@@ -85,7 +85,7 @@ class HomeScreen extends StatelessWidget {
                         _CheckInCard(state: state),
                       ],
                     );
-                    if (constraints.maxWidth < 780)
+                    if (constraints.maxWidth < 780) {
                       return Column(
                         children: [
                           primary,
@@ -93,6 +93,7 @@ class HomeScreen extends StatelessWidget {
                           secondary,
                         ],
                       );
+                    }
                     return Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -309,8 +310,9 @@ class _CheckInCard extends StatelessWidget {
                       ],
                     ),
                   );
-                  if (confirmed == true && !state.hasTransactionsOn(today))
+                  if (confirmed == true && !state.hasTransactionsOn(today)) {
                     state.markNoTransactions(today);
+                  }
                 },
                 child: const Text('No transactions today'),
               ),
@@ -379,7 +381,7 @@ class _AttentionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final count = _actionQuestions(report).length;
     final scheme = Theme.of(context).colorScheme;
-    if (count == 0)
+    if (count == 0) {
       return Card(
         child: ListTile(
           leading: const Icon(Icons.check_circle_outline, color: good),
@@ -389,6 +391,7 @@ class _AttentionCard extends StatelessWidget {
           trailing: const Icon(Icons.chevron_right),
         ),
       );
+    }
     return Card(
       color: warning.withValues(alpha: .10),
       child: Padding(
@@ -533,13 +536,14 @@ class _AttentionInbox extends StatelessWidget {
                                       state,
                                       q,
                                     );
-                                    if (ok && context.mounted)
+                                    if (ok && context.mounted) {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
                                             const SnackBar(
                                               content: Text('Record updated'),
                                             ),
                                           );
+                                    }
                                   },
                             child: const Text('Review'),
                           ),
