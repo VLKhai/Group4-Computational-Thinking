@@ -17,7 +17,10 @@ enum AddTab { text, receipt, voice, platformText }
 
 /// Opens the add sheet. Whatever the user confirms is added, and any question about the
 /// new transactions (e.g. is this money income or a repayment?) is asked straight away.
-Future<void> showAddSheet(BuildContext context, {AddTab tab = AddTab.text}) async {
+Future<void> showAddSheet(
+  BuildContext context, {
+  AddTab tab = AddTab.text,
+}) async {
   final state = AppScope.of(context);
   final added = await showModalBottomSheet<List<Item>>(
     context: context,
@@ -120,8 +123,7 @@ class _AddSheetState extends State<_AddSheet> {
                       key: const ValueKey('platform_text'),
                       channel: 'platform_text',
                       hint: 'Paste GrabFood, MoMo, Shopee or CGV text.',
-                      placeholder:
-                          'GrabFood\nOrder date: 14/11/2026\nTotal payment: 185,000 VND',
+                      placeholder: 'GrabFood\nOrder date: 14/11/2026\nTotal payment: 185,000 VND',
                       splitLines: false,
                       onAdd: _review,
                     ),
@@ -329,7 +331,9 @@ class _ConfirmStepState extends State<_ConfirmStep> {
           onPressed: ready && !_saving ? _confirm : null,
           icon: const Icon(Icons.check_rounded),
           label: Text(
-            kept.length > 1 ? 'Confirm and add ${kept.length}' : 'Confirm and add',
+            kept.length > 1
+                ? 'Confirm and add ${kept.length}'
+                : 'Confirm and add',
           ),
         ),
         if (drafts != null && !ready && kept.isNotEmpty)
@@ -364,7 +368,8 @@ class _Draft {
   bool removed = false;
 
   bool get isTransfer => preview.type == 'Transfer';
-  int? get amountValue => int.tryParse(amount.text.replaceAll(RegExp(r'[,.\s]'), ''));
+  int? get amountValue =>
+      int.tryParse(amount.text.replaceAll(RegExp(r'[,.\s]'), ''));
 
   bool get complete =>
       (amountValue ?? 0) > 0 &&
@@ -424,7 +429,9 @@ class _DraftCard extends StatelessWidget {
       helpText: 'When did this happen?',
       firstDate: first,
       lastDate: last,
-      initialDate: current.isBefore(first) || current.isAfter(last) ? now : current,
+      initialDate: current.isBefore(first) || current.isAfter(last)
+          ? now
+          : current,
     );
     if (picked != null) {
       draft.date = isoDate(picked);
@@ -447,7 +454,9 @@ class _DraftCard extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  p.readable ? Icons.check_circle_outline_rounded : Icons.help_outline_rounded,
+                  p.readable
+                      ? Icons.check_circle_outline_rounded
+                      : Icons.help_outline_rounded,
                   size: 18,
                   color: p.readable ? good : warning,
                 ),
@@ -459,7 +468,10 @@ class _DraftCard extends StatelessWidget {
                         : "Couldn't read: ${draft.item.content}",
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -534,7 +546,9 @@ class _DraftCard extends StatelessWidget {
                           ? TextButton.styleFrom(foregroundColor: warning)
                           : null,
                       icon: Icon(
-                        missingDate ? Icons.event_busy_rounded : Icons.event_rounded,
+                        missingDate
+                            ? Icons.event_busy_rounded
+                            : Icons.event_rounded,
                       ),
                       label: Text(
                         missingDate
@@ -554,7 +568,10 @@ class _DraftCard extends StatelessWidget {
                       ),
                       items: [
                         for (final c in categoryChoices)
-                          DropdownMenuItem(value: c, child: Text(categoryLabel(c))),
+                          DropdownMenuItem(
+                            value: c,
+                            child: Text(categoryLabel(c)),
+                          ),
                       ],
                       onChanged: (value) {
                         draft.category = value;
@@ -564,7 +581,10 @@ class _DraftCard extends StatelessWidget {
                   else if (draft.category != null && draft.type == 'Expense')
                     Text(
                       'Category: ${categoryLabel(draft.category!)}',
-                      style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                   if (p.ambiguous && draft.type == 'Income')
                     const Padding(

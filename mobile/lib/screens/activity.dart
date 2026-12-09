@@ -23,32 +23,36 @@ class _ActivityScreenState extends State<ActivityScreen> {
     final report = state.report;
     final rows = (report?.transactions ?? []).where((t) {
       if (_filter == 'Not counted' && t.counted) return false;
-      if ((_filter == 'Income' || _filter == 'Expense') && (t.type != _filter || !t.counted)) {
+      if ((_filter == 'Income' || _filter == 'Expense') &&
+          (t.type != _filter || !t.counted)) {
         return false;
       }
       final text = '${t.merchant} ${t.category ?? ''}'.toLowerCase();
       return text.contains(_query.trim().toLowerCase());
-    }).toList()
-      ..sort((a, b) => b.date.compareTo(a.date));
+    }).toList()..sort((a, b) => b.date.compareTo(a.date));
 
     final children = <Widget>[];
     String? day;
     for (final t in rows) {
       if (t.date != day) {
         day = t.date;
-        children.add(Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-          child: Text(
-            longDate(t.date),
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+        children.add(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+            child: Text(
+              longDate(t.date),
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
-        ));
+        );
       }
-      children.add(TransactionTile(t, outside: report!.outsideMonth.contains(t.id)));
+      children.add(
+        TransactionTile(t, outside: report!.outsideMonth.contains(t.id)),
+      );
     }
 
     return SafeArea(
@@ -58,7 +62,10 @@ class _ActivityScreenState extends State<ActivityScreen> {
         children: [
           const Padding(
             padding: EdgeInsets.fromLTRB(20, 16, 20, 12),
-            child: Text('Activity', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+            child: Text(
+              'Activity',
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -92,8 +99,12 @@ class _ActivityScreenState extends State<ActivityScreen> {
             child: rows.isEmpty
                 ? Center(
                     child: Text(
-                      report == null ? 'Add a record to see it here.' : 'No transactions match.',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      report == null
+                          ? 'Add a record to see it here.'
+                          : 'No transactions match.',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   )
                 : ListView(

@@ -628,7 +628,10 @@ class _BudgetRow extends StatelessWidget {
                         child: Text(
                           'Ahead of pace: a steady month would be at '
                           '${vnd(b.expectedByToday!)} by today',
-                          style: const TextStyle(fontSize: 11.5, color: warning),
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: warning,
+                          ),
                         ),
                       ),
                     ],
@@ -834,7 +837,9 @@ class _RecurringCard extends StatelessWidget {
           for (final r in recurring)
             ListTile(
               leading: Icon(
-                r.type == 'Income' ? Icons.south_west_rounded : Icons.event_repeat_rounded,
+                r.type == 'Income'
+                    ? Icons.south_west_rounded
+                    : Icons.event_repeat_rounded,
               ),
               title: Text(r.merchant),
               subtitle: Text(

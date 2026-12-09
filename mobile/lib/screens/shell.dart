@@ -25,17 +25,56 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeScreen(onSeeAll: () => setState(() => _tab = 1)),
+      HomeScreen(
+        onSeeAll: () => setState(() => _tab = 1),
+        onBudget: () => setState(() => _tab = 2),
+      ),
       const ActivityScreen(),
       const BudgetScreen(),
       const CalendarScreen(),
       if (_showLab) const LabScreen(),
     ];
+    final wide = MediaQuery.sizeOf(context).width >= 1000;
+    final destinations = <(IconData, IconData, String)>[
+      (Icons.home_outlined, Icons.home_rounded, 'Home'),
+      (Icons.receipt_long_outlined, Icons.receipt_long_rounded, 'Activity'),
+      (Icons.pie_chart_outline_rounded, Icons.pie_chart_rounded, 'Budget'),
+      (Icons.calendar_month_outlined, Icons.calendar_month_rounded, 'Calendar'),
+      if (_showLab) (Icons.science_outlined, Icons.science_rounded, 'Test Lab'),
+    ];
+    final page = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 240),
+      child: KeyedSubtree(key: ValueKey(_tab), child: pages[_tab]),
+    );
     return Scaffold(
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 240),
-        child: KeyedSubtree(key: ValueKey(_tab), child: pages[_tab]),
-      ),
+      body: wide
+          ? Row(
+              children: [
+                NavigationRail(
+                  selectedIndex: _tab,
+                  extended: true,
+                  onDestinationSelected: (t) => setState(() => _tab = t),
+                  destinations: [
+                    for (final (icon, selected, label) in destinations)
+                      NavigationRailDestination(
+                        icon: Icon(icon),
+                        selectedIcon: Icon(selected),
+                        label: Text(label),
+                      ),
+                  ],
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1160),
+                      child: page,
+                    ),
+                  ),
+                ),
+              ],
+            )
+          : page,
       floatingActionButton: _showLab && _tab == pages.length - 1
           ? null
           : FloatingActionButton.extended(
@@ -43,38 +82,20 @@ class _ShellState extends State<Shell> {
               icon: const Icon(Icons.add_rounded),
               label: const Text('Add'),
             ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (t) => setState(() => _tab = t),
-        destinations: [
-          ...const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded),
-              label: 'Home',
+      bottomNavigationBar: wide
+          ? null
+          : NavigationBar(
+              selectedIndex: _tab,
+              onDestinationSelected: (t) => setState(() => _tab = t),
+              destinations: [
+                for (final (icon, selected, label) in destinations)
+                  NavigationDestination(
+                    icon: Icon(icon),
+                    selectedIcon: Icon(selected),
+                    label: label,
+                  ),
+              ],
             ),
-            NavigationDestination(
-              icon: Icon(Icons.receipt_long_outlined),
-              selectedIcon: Icon(Icons.receipt_long_rounded),
-              label: 'Activity',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.pie_chart_outline_rounded),
-              selectedIcon: Icon(Icons.pie_chart_rounded),
-              label: 'Budget'),
-          NavigationDestination(
-              icon: Icon(Icons.calendar_month_outlined),
-              selectedIcon: Icon(Icons.calendar_month_rounded),
-              label: 'Calendar'),
-          ],
-          if (_showLab)
-            const NavigationDestination(
-              icon: Icon(Icons.science_outlined),
-              selectedIcon: Icon(Icons.science_rounded),
-              label: 'Test Lab',
-            ),
-        ],
-      ),
     );
   }
 }
